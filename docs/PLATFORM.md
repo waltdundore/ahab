@@ -138,7 +138,6 @@ reimplements.
 | **Tailscale** | the private network — reach your fleet without exposing it |
 | **Gitea** *(GitHub interim)* | the forge — where changes become gated commits |
 | **AWX** *(optional)* | big-fleet scheduling/execution — convenience, not a dependency |
-| **Sentry** *(optional)* | the "why did it throw" channel — complements Kuma's "is it up" |
 
 Each tool's live status is a fact, and facts live in one place:
 **[BLUEPRINT](../BLUEPRINT.md)**. This table is *what a piece is for*, not

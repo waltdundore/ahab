@@ -12,7 +12,7 @@ doc)* where the full, authoritative definition lives if you want the detail.
 > **Live facts are not kept here, on purpose.** Fleet state, service health,
 > traces, and file contents change minute to minute, so an agent fetches them
 > from the MCP context channels (`fleet-state`, `uptime-kuma`, `netbox`,
-> `sentry`, `filesystem`, `context7`) instead of from a page that would go
+> `filesystem`, `context7`) instead of from a page that would go
 > stale. See [AGENTS.md](../AGENTS.md). This page holds *vocabulary*, which is
 > meant to last.
 
@@ -163,9 +163,8 @@ idles the whole program.
 secrets. A core dependency that must be Ansible-owned and *asserted*, never
 assumed (a local folder silently shadowing it is a known failure class, D-02).
 
-**DSN / Sentry** — the application error/trace channel ("why did it throw,"
-complementing Kuma's "is it up"). Ahab *machinery* a module only enables and
-parameterizes; the DSN is vaulted per service.
+**DSN / Sentry** — *RETIRED 2026-10-01* (quota exhausted, errors unread): the former
+application error/trace channel; ahab owns no such channel and no DSN injection today.
 
 ## Operating profiles (who a session is)
 

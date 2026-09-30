@@ -123,7 +123,7 @@ whole point of writing it down.
 
 The full machine-context contract is **[AGENTS.md](AGENTS.md)** — it lists the
 MCP channels that carry your live context (fleet-state, netbox, uptime-kuma,
-sentry, filesystem, context7). The essentials, to stay grounded:
+filesystem, context7). The essentials, to stay grounded:
 
 - **Read order:** this page → [GLOSSARY](docs/GLOSSARY.md) → the
   **Truth Hierarchy** + **Documentation Hierarchy** in

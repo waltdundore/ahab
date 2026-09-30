@@ -47,7 +47,6 @@ If no — fix it or let it be archived. Never silently restore an archived file.
 | **fleet-state** | current fleet/machine state, repo/git state, LLM + kuma status | live |
 | **uptime-kuma** | "is it up?" — monitors, service health | scaffolded; **fails loudly until M0** lattice is live |
 | **netbox** | IPAM + inventory/assets — the overall SSoT | scaffolded; **fails loudly until M3** |
-| **sentry** | "why did it throw?" — errors, traces | org exists; DSNs on until services run |
 | **filesystem** | the actual committed files (ground truth of *desired* state) | live |
 | **context7** | current library/framework docs — never trust memory for API syntax | live |
 

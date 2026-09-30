@@ -205,7 +205,6 @@ components:
       industry_standard: true
       notable_users:
         - "Stripe - Uses property-based testing for payment processing correctness"
-        - "Sentry - Uses Hypothesis for testing error handling and data processing"
         - "Django - Uses Hypothesis in their test suite for framework correctness"
         - "Mercurial - Uses property-based testing for version control operations"
         - "Many financial services companies for correctness-critical code"

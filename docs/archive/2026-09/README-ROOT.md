@@ -1,3 +1,7 @@
+> **ARCHIVED 2026-09 — not the entry point.** This is a superseded copy of the root
+> README; nothing below is verified, and commands it names (e.g. `make ui`, which this
+> repo never had as a target) may not exist. Current entry point: [`README.md`](../../../README.md).
+
 <div align="center">
 
 # Ahab

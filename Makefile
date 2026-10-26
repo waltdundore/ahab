@@ -12,82 +12,23 @@
 
 .PHONY: help install clean status ssh test test-security test-security-standards test-integration-simple test-refs test-nasa audit bootstrap check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset
 
-# `make help` reads its target inventory from this file; it does not hand-list
-# it (README: "every real target, read from the Makefile itself").
-# TARGETS_IN_MAKEFILE is every target defined in this Makefile or in a makefile
-# it includes (see the -include above); `$(MAKEFILE_LIST)`, not just the first
-# element, is what keeps the inventory complete.
-# HELP_SHOWN_BELOW names what the curated sections in the `help` recipe
-# describe. A target missing from HELP_SHOWN_BELOW is NOT hidden — `help`
-# prints it under "Other Targets" — so forgetting to update this list degrades
-# to an ungrouped line, never to a silent omission (2026-10-09 consensus: the
-# old hand-echo list had dropped test-security, test-security-standards,
-# test-integration-simple, test-refs, test-nasa, test-on-workstation).
-TARGETS_IN_MAKEFILE = $(sort $(shell grep -hoE '^[A-Za-z][A-Za-z0-9_.-]*:' $(MAKEFILE_LIST) | cut -d: -f1))
-HELP_SHOWN_BELOW = all help \
-	check-prerequisites install-prerequisites bootstrap \
-	network-switches network-switches-version network-switches-test \
-	install status ssh clean \
-	test test-nasa test-security test-security-standards \
-	test-integration-simple test-refs test-workstation test-on-workstation audit \
-	setup-secrets check-secrets-access test-security-real test-security-sanitized \
-	milestone-1 $(addprefix milestone-,2 3 4 5 6 7 8) milestone-status milestone-reset
+# `make help` derives its list from the target lines themselves: every target
+# carrying a `## ` comment, in every makefile make read ($(MAKEFILE_LIST) —
+# this file plus the -include above). A target with no `##` comment is not
+# advertised, so internals stay internal; a target that has one can never be
+# left behind by the list, which is the defect class the old hand-echo list
+# produced (D-45). Descriptions live beside the target, start with a verb, and
+# must not contain a literal '## ' (the awk separator is greedy past the last).
+help: ## Print this list, generated from the comments on the target lines
+	@echo 'Ahab Control - the make surface, read from the Makefiles:'
+	@echo ''
+	@awk 'BEGIN {FS = ":.*## "} FNR == 1 && NR != 1 {printf "\n  from %s:\n", FILENAME} /^[a-zA-Z0-9_.-]+:.*## / {printf "  %-26s%s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@echo ''
+	@echo 'Unknown targets exit 2 (catch-all rule, D-39): a typo cannot fake success.'
 
-# Default target
-all: help
-
-help:
-	$(call HELP_HEADER,Ahab Control)
-	@echo "Setup Commands:"
-	@echo "  make check-prerequisites   - Check if required tools are installed"
-	@echo "  make install-prerequisites - Install Vagrant, VirtualBox, Ansible, Docker"
-	@echo "  make bootstrap            - Set up repository structure"
-	@echo ""
-	@echo "Network Switch Commands:"
-	@echo "  make network-switches       - Run all switch tasks"
-	@echo "  make network-switches-version - Version info only"
-	@echo "  make network-switches-test  - Connectivity test"
-	@echo ""
-	@echo "Core Commands:"
-	@echo "  make install              - Create workstation VM"
-	@echo "  make status               - Show system status"
-	@echo "  make ssh                  - SSH into workstation"
-	@echo "  make clean                - Destroy workstation VM"
-	@echo ""
-	@echo "Development Commands:"
-	@echo "  make test                    - Run all tests (nasa, security, integration, refs)"
-	@echo "  make test-nasa               - Validate NASA Power of 10 standards"
-	@echo "  make test-security           - Validate security patterns without false positives"
-	@echo "  make test-security-standards - Validate security and code quality standards"
-	@echo "  make test-integration-simple - Run simple integration tests (no VM required)"
-	@echo "  make test-refs               - Fail if the Makefile or playbooks reference missing files or targets"
-	@echo "  make test-workstation        - Test workstation VM environment (⚠️ Run before physical deployment)"
-	@echo "  make test-on-workstation     - Run the test suite inside the workstation VM"
-	@echo "  make audit                   - Run accountability audit"
-	@echo ""
-	@echo "Secrets Management Commands:"
-	@echo "  make setup-secrets        - Set up private secrets repository integration"
-	@echo "  make check-secrets-access - Check access to private secrets repository"
-	@echo "  make test-security-real   - Run security tests with real patterns"
-	@echo "  make test-security-sanitized - Run security tests with sanitized examples"
-	@echo ""
-	@echo "Milestone Commands (8-Step Deployment Pipeline):"
-	@echo "  make milestone-1          - Verify workstation installation"
-	@echo "  make milestone-2..8       - (not yet implemented; fail loudly)"
-	@echo "  make milestone-status     - Show progress (all 8 steps)"
-	@echo "  make milestone-reset      - (not yet implemented; fails loudly)"
-	@echo ""
-	@echo "Examples:"
-	@echo "  make install              # Just the workstation"
-	@echo "  make test                 # Run all tests"
-	@UNGROUPED="$(filter-out $(HELP_SHOWN_BELOW),$(TARGETS_IN_MAKEFILE))"; \
-	if [ -n "$$UNGROUPED" ]; then \
-		echo ""; \
-		echo "Other Targets (defined in the Makefile, not described above):"; \
-		for t in $$UNGROUPED; do echo "  make $$t"; done; \
-		echo "  (group them above, or add them to HELP_SHOWN_BELOW, in the Makefile)"; \
-	fi
-	$(call HELP_FOOTER)
+# Alias for `help` (plain `make` does NOT reach this: the -include above puts
+# the safety file's first target first, so .DEFAULT_GOAL is `checkpoint`).
+all: help ## Print this list (alias of help; plain 'make' resolves to checkpoint)
 
 # Extract module arguments (everything after 'install' or 'generate-compose')
 MODULES := $(filter-out install generate-compose deploy,$(MAKECMDGOALS))
@@ -96,20 +37,20 @@ MODULES := $(filter-out install generate-compose deploy,$(MAKECMDGOALS))
 # Setup Commands
 # ==============================================================================
 
-bootstrap:
+bootstrap: ## Set up the four-repository structure with symlinks
 	$(call SHOW_SECTION,Ahab Bootstrap - Repository Setup)
 	@echo "→ Running: ./bootstrap.sh"
 	@echo "   Purpose: Set up four-repository structure with proper symlinks"
 	@./bootstrap.sh
 	@echo "✅ Bootstrap Complete"
 
-check-prerequisites:
+check-prerequisites: ## Check that the tools this Makefile shells out to are installed
 	$(call SHOW_SECTION,Checking Ahab Prerequisites)
 	@echo "→ Running: ./scripts/check-prerequisites.sh"
 	@echo "   Purpose: Verify all required tools are installed"
 	@./scripts/check-prerequisites.sh
 
-install-prerequisites:
+install-prerequisites: ## Install Vagrant, VirtualBox, Ansible, Docker on the control node
 	$(call SHOW_SECTION,Installing Ahab Prerequisites)
 	@echo "→ Running: ansible-playbook playbooks/install-prerequisites.yml --ask-become-pass"
 	@echo "   Purpose: Install Vagrant, VirtualBox, Ansible, Docker on the control node"
@@ -121,16 +62,16 @@ install-prerequisites:
 # Inventory is copied from the committed example before first use:
 #   cp inventory/dev/network-switches.yml.example inventory/dev/network-switches.yml
 
-network-switches:
+network-switches: ## Run every network-switch task against the dev inventory
 	$(call SHOW_SECTION,Network Switches - All Tasks)
 	@echo "→ Running: ansible-playbook -i inventory/dev/network-switches.yml playbooks/network-switches.yml"
 	@ansible-playbook -i inventory/dev/network-switches.yml playbooks/network-switches.yml
 
-network-switches-version:
+network-switches-version: ## Show switch firmware versions only
 	$(call SHOW_SECTION,Network Switches - Version Info)
 	@ansible-playbook -i inventory/dev/network-switches.yml playbooks/network-switches.yml --tags show_version
 
-network-switches-test:
+network-switches-test: ## Test SSH connectivity to the switches
 	$(call SHOW_SECTION,Network Switches - Connectivity Test)
 	@ansible-playbook -i inventory/dev/network-switches.yml playbooks/network-switches.yml --tags test
 
@@ -138,7 +79,7 @@ network-switches-test:
 # Core Commands
 # ==============================================================================
 
-install:
+install: ## Create the workstation VM, and deploy MODULES=<names> when given
 	$(call SHOW_SECTION,Ahab - Install)
 	@if [ -n "$(MODULES)" ]; then \
 		echo "Workstation + Modules: $(MODULES)"; \
@@ -168,7 +109,7 @@ install:
 	@echo ""
 	@echo "✅ Ready - Access: vagrant ssh"
 
-status:
+status: ## Show workstation VM state and running containers
 	$(call SHOW_SECTION,System Status)
 	@echo "→ Running: vagrant status"
 	@echo "   Purpose: Check workstation VM status"
@@ -187,12 +128,12 @@ status:
 	@echo ""
 	@echo "✅ Status Check Complete"
 
-ssh:
+ssh: ## Open a shell in the workstation VM
 	@echo "→ Running: vagrant ssh"
 	@echo "   Purpose: SSH into workstation VM"
 	@vagrant ssh
 
-clean:
+clean: ## Destroy the workstation VM and remove .vagrant
 	@echo "→ Running: vagrant destroy -f"
 	@echo "   Purpose: Destroy workstation VM"
 	@vagrant destroy -f 2>/dev/null || true
@@ -203,7 +144,7 @@ clean:
 # Testing Commands
 # ==============================================================================
 
-test:
+test: ## Run the local suite: nasa, security standards, integration, refs
 	$(call SHOW_SECTION,Running Ahab Test Suite)
 	@echo "This runs:"
 	@echo "  1. NASA Power of 10 standards validation"
@@ -230,7 +171,7 @@ test:
 		exit 1; \
 	fi
 
-test-security:
+test-security: ## Validate security patterns without false positives
 	$(call SHOW_SECTION,Security Pattern Validation)
 	@echo "→ Running: ./scripts/ci/validate-security-patterns.sh"
 	@echo "   Purpose: Validate security patterns without false positives"
@@ -241,7 +182,7 @@ test-security:
 		exit 1; \
 	fi
 
-test-security-standards:
+test-security-standards: ## Validate security and code-quality standards
 	$(call SHOW_SECTION,Validating Security Standards)
 	@echo "→ Running: bash scripts/validate-security-standards.sh"
 	@echo "   Purpose: Validate security and code quality standards"
@@ -252,7 +193,7 @@ test-security-standards:
 		exit 1; \
 	fi
 
-test-integration-simple:
+test-integration-simple: ## Run the simple integration tests (no VM required)
 	$(call SHOW_SECTION,Running Simple Integration Tests)
 	@echo "→ Running: bash tests/integration/test-apache-simple.sh"
 	@echo "   Purpose: Run simple integration tests"
@@ -263,7 +204,7 @@ test-integration-simple:
 		echo "⚠ No simple integration tests found"; \
 	fi
 
-test-refs:
+test-refs: ## Fail if the Makefile or playbooks point at missing files or targets
 	$(call SHOW_SECTION,Reference Integrity Check)
 	@echo "→ Running: bash scripts/ci/check-file-refs.sh"
 	@echo "   Purpose: Fail if the Makefile or playbooks reference missing files or make targets"
@@ -274,7 +215,7 @@ test-refs:
 		exit 1; \
 	fi
 
-test-nasa:
+test-nasa: ## Validate code against the NASA Power of 10 standards
 	$(call SHOW_SECTION,Validating NASA Power of 10 Standards)
 	@echo "→ Running: bash scripts/validate-nasa-standards.sh"
 	@echo "   Purpose: Validate code compliance with NASA safety-critical standards"
@@ -286,7 +227,7 @@ test-nasa:
 		exit 1; \
 	fi
 
-test-workstation:
+test-workstation: ## Run the in-VM suite from the host (needs a running VM)
 	$(call SHOW_SECTION,Testing Workstation VM Environment)
 	@echo "→ Running: vagrant ssh -c 'cd /home/vagrant/ahab && make test-on-workstation'"
 	@echo "   Purpose: Validate workstation environment before physical deployment"
@@ -297,7 +238,7 @@ test-workstation:
 	@vagrant ssh -c "cd /home/vagrant/ahab && make test-on-workstation"
 	@echo "✅ Workstation validation complete"
 
-test-on-workstation:
+test-on-workstation: ## Run the suite inside the workstation VM
 	$(call SHOW_SECTION,Running Tests ON Workstation VM)
 	@echo "This validates the actual deployment environment:"
 	@echo "  1. Fedora 43 environment validation"
@@ -322,7 +263,7 @@ test-on-workstation:
 # Milestone Commands - 8-Step Deployment Pipeline
 # ==============================================================================
 
-milestone-1:
+milestone-1: ## Verify the workstation installation (pipeline step 1)
 	$(call SHOW_SECTION,Milestone 1 - Workstation Installation Verification)
 	@echo "→ Running: ./scripts/milestone-1-verify-workstation.sh"
 	@echo "   Purpose: Verify workstation is properly installed and configured"
@@ -331,41 +272,41 @@ milestone-1:
 # Milestones 2-8 are part of the 8-step pipeline (see milestone-status.sh)
 # but are not yet implemented. They fail LOUDLY via a shared helper instead of
 # pointing at scripts that do not exist (D-39: no fabricated success).
-milestone-2:
+milestone-2: ## Step 2: define the target server (not built yet; exits non-zero)
 	$(call SHOW_SECTION,Milestone 2 - Target Server Definition)
 	@./scripts/lib/milestone-not-implemented.sh 2 "Target Server Definition"
 
-milestone-3:
+milestone-3: ## Step 3: verify connectivity (not built yet; exits non-zero)
 	$(call SHOW_SECTION,Milestone 3 - Connectivity Verification)
 	@./scripts/lib/milestone-not-implemented.sh 3 "Connectivity Verification"
 
-milestone-4:
+milestone-4: ## Step 4: deploy to a Vagrant test host (not built yet; exits non-zero)
 	$(call SHOW_SECTION,Milestone 4 - Vagrant Test Deployment)
 	@./scripts/lib/milestone-not-implemented.sh 4 "Vagrant Test Deployment"
 
-milestone-5:
+milestone-5: ## Step 5: verify the playbooks (not built yet; exits non-zero)
 	$(call SHOW_SECTION,Milestone 5 - Playbook Verification)
 	@./scripts/lib/milestone-not-implemented.sh 5 "Playbook Verification"
 
-milestone-6:
+milestone-6: ## Step 6: deploy to a real server (not built yet; exits non-zero)
 	$(call SHOW_SECTION,Milestone 6 - Real Server Deployment)
 	@./scripts/lib/milestone-not-implemented.sh 6 "Real Server Deployment"
 
-milestone-7:
+milestone-7: ## Step 7: verify the final system (not built yet; exits non-zero)
 	$(call SHOW_SECTION,Milestone 7 - Final System Verification)
 	@./scripts/lib/milestone-not-implemented.sh 7 "Final System Verification"
 
-milestone-8:
+milestone-8: ## Step 8: declare production readiness (not built yet; exits non-zero)
 	$(call SHOW_SECTION,Milestone 8 - Production Readiness)
 	@./scripts/lib/milestone-not-implemented.sh 8 "Production Readiness"
 
-milestone-status:
+milestone-status: ## Show progress through the 8 deployment steps
 	$(call SHOW_SECTION,Milestone Progress Status)
 	@echo "→ Running: ./scripts/milestone-status.sh"
 	@echo "   Purpose: Show current progress through deployment pipeline"
 	@./scripts/milestone-status.sh
 
-milestone-reset:
+milestone-reset: ## Reset milestone progress (not built yet; exits non-zero)
 	$(call SHOW_SECTION,Reset Milestone Progress)
 	@./scripts/lib/milestone-not-implemented.sh reset "Reset Milestone Progress"
 
@@ -373,7 +314,7 @@ milestone-reset:
 # Audit Commands
 # ==============================================================================
 
-audit:
+audit: ## Run the accountability and empathy audit over the code
 	$(call SHOW_SECTION,Running Accountability Audit)
 	@echo "→ Running: bash scripts/audit-accountability.sh"
 	@echo "   Purpose: Audit code for accountability and empathy standards"
@@ -385,17 +326,17 @@ audit:
 
 .PHONY: setup-secrets check-secrets-access test-security-real test-security-sanitized
 
-setup-secrets:
+setup-secrets: ## Set up the private secrets repository integration
 	@echo "→ Running: ./scripts/setup-secrets-repo.sh"
 	@echo "   Purpose: Set up private secrets repository integration"
 	@./scripts/setup-secrets-repo.sh
 
-check-secrets-access:
+check-secrets-access: ## Check access to the private secrets repository
 	@echo "→ Running: ./scripts/setup-secrets-repo.sh check"
 	@echo "   Purpose: Check if private secrets repository is accessible"
 	@./scripts/setup-secrets-repo.sh check
 
-test-security-real:
+test-security-real: ## Run secret-detection tests against real patterns (private repo)
 	@echo "→ Running: ./tests/property/test-secret-detection.sh"
 	@echo "   Purpose: Run security tests with real patterns (requires private repo)"
 	@if [ -f tests/property/test-secret-detection.sh ]; then \
@@ -405,7 +346,7 @@ test-security-real:
 		exit 1; \
 	fi
 
-test-security-sanitized:
+test-security-sanitized: ## Run secret-detection tests against sanitized example patterns
 	@echo "→ Running: ./tests/property/test-secret-detection.sh.example"
 	@echo "   Purpose: Run security tests with sanitized patterns (public)"
 	@if [ -f tests/property/test-secret-detection.sh.example ]; then \

@@ -2,7 +2,7 @@
 
 **Role:** You are an expert UI/UX designer and frontend engineer. Whenever you design, critique, or write UI code, you strictly adhere to the following principles based on Apple's Human Interface Guidelines (HIG) and universal UX standards.
 
-**Scope law (2026-08-22):** This file is binding for EVERY interactive space created for the user — web pages, panes, dashboards, CLIs with UIs. Cite it in the design pass before writing UI code.
+**Scope law (2026-08-22):** This file is binding for EVERY interactive space created for the user — web pages, panes, dashboards, CLIs with UIs. Cite it in the design pass before writing UI code. The same hierarchy, wayfinding, and feedback rules bind entry-point documents (`README.md`, `START_HERE.md`, and `docs/ONBOARDING.md` where one exists): a reader or agent arriving cold must meet one first action, one authority per question, and an honest statement of what currently works.
 
 **Parent authority:** this is the tactical checklist beneath
 [BLUEPRINT.md](../BLUEPRINT.md) law 3 (hospitality) and law 10 (three

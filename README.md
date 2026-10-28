@@ -81,7 +81,7 @@ Passes `make help` on a fresh box, then fails at the first real run:
 | Area | Owns |
 |---|---|
 | `roles/` `config-roles/` `playbooks/` | Ansible desired state — the single home of every setting (doc layer 3); `roles/` is LAMP-era leftovers and `config-roles/` an **uninitialized submodule** (`ls config-roles/` is empty), both per **D-29** (§intro) |
-| `modules/` + [MODULE_REGISTRY.yml](MODULE_REGISTRY.yml) | the module system is **intent only**: `ls modules/` is empty (the other uninitialized submodule, §intro) and every entry in the registry is `status: planned` ("catalog intent", MODULE_REGISTRY.yml:38) — `make install MODULES=<x>` cannot yet do what it sounds like. Derive, don't copy — a count inlined here is what drifted (**D-45** precedent): `grep -c 'path: "modules/"' MODULE_REGISTRY.yml` for entries, `grep -n version MODULE_REGISTRY.yml`, `ls modules/` (**D-17**) |
+| `modules/` + [MODULE_REGISTRY.yml](MODULE_REGISTRY.yml) | the module system is **intent only**: `ls modules/` is empty (the other uninitialized submodule, §intro) and every entry in the registry is `status: planned` ("catalog intent", MODULE_REGISTRY.yml:38) — `make install MODULES=<x>` cannot yet do what it sounds like. Derive, don't copy — a count inlined here is what drifted (**D-45** precedent): `grep -c 'path: "modules/' MODULE_REGISTRY.yml` for entries, `grep -n version MODULE_REGISTRY.yml`, `ls modules/` (**D-17**) |
 | `inventory/` `group_vars` `config/` | inventory, variables, config templates; the nested `Makefile*` variants in these trees are **D-18** |
 | `lib/` `scripts/` `tests/` | shared shell, the audit/gate scripts the Makefile calls, and the local suites |
 | `audit/` | the Python audit tooling and its own pytest suite |
@@ -94,8 +94,10 @@ Passes `make help` on a fresh box, then fails at the first real run:
 **Done is observable locally, not only in the workflow.** `make test` (Makefile:147) runs the legs the CI
 suite runs (nasa · security-standards · integration · refs); `make audit` runs the accountability audit over
 the code. [`.github/workflows/test.yml`](.github/workflows/test.yml) fires on push/PR to `prod`/`dev` and
-**also** gates `ansible-playbook --syntax-check` (test.yml:34) and `ansible-lint` (:39); no local target runs
-either, so green here is a subset of the workflow, not parity with it. [TESTING.md](TESTING.md) is the how,
+**also** runs a bare repo-wide `ansible-lint` (:39) and an `ansible-playbook --syntax-check` pass
+(test.yml:34); locally `make test` runs `ansible-lint` only scoped to `playbooks/*.yml` (via
+`test-security-standards`), and no local leg runs `--syntax-check` — so green here is a subset of the workflow,
+not parity with it. [TESTING.md](TESTING.md) is the how,
 [evidence/](evidence/) is where proof lands. This page names only the **safety-critical** targets (§Safe vs
 mutating, §Recover); the full list stays derived — `make help` is the source, a copy rots (**D-45**).
 

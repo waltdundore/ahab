@@ -61,6 +61,14 @@ Before writing a single line of code or placing a button, ensure the design alig
 *   **Primary vs. Secondary Actions:** Clearly distinguish the primary action on a screen (e.g., solid fill color) from secondary actions (e.g., outlined or text-only buttons).
 *   **Touch Targets:** Ensure all tappable areas are at least 44x44 points (or 48x48 pixels) to prevent accidental mis-taps. Leave ample space between interactive elements.
 
+### 5. Contrast Measurement
+
+*   **A claim binds only the state and the surface it was measured on.** "4.5:1" is not a property of a component; it is a property of one rendered state on one background. Write the state and the surface into the claim or it will be read as broader than it is.
+*   **Measure `:focus-visible` and `:hover`, not just the resting state.** Bootstrap's `.btn:focus-visible` paints its own fill (`#6c757d` for `.btn-outline-secondary`), so an ink that clears 4.5:1 against the page background can fall to **1.18:1** the moment it is focused — the state only keyboard users see. Real case: a skip link measured `rgb(90,107,120)` on `rgb(108,117,125)`; after giving the focus state its own fill, **9.16:1** light / **6.37:1** dark.
+*   **Compare an element's colour against its own computed `background-color`.** Reach for the page background only when the element's computes to `rgba(0, 0, 0, 0)`; anything else, including a translucent fill, is the surface the text actually sits on.
+*   **Re-sample roughly 1s after focusing.** Transitions report intermediate alpha (`rgba(245,241,232,0.23)`) while they run, and one early sample produced a false failure.
+*   **A ratio derived from source CSS is a hypothesis.** Cascade, inherited fills, and component styles can all move the real numbers; only a measurement taken from the deployed page closes it.
+
 When asked to generate code, critique a design, or write a UX spec, apply
 these rules: ground every decision in the core philosophies (Part 1),
 execute with the tactical rules (Part 2).

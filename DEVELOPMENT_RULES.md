@@ -428,7 +428,7 @@ Small commits with clear messages.
 - Error queue pattern
 
 ### Container-First
-- `make deploy-apache` uses Docker
+- `make install apache` uses Docker
 - Native requires confirmation
 - Targeting Fedora Silverblue
 
@@ -445,7 +445,7 @@ Small commits with clear messages.
 ```bash
 make install              # Create workstation
 make verify-install       # Verify installation
-make deploy-apache        # Deploy Apache (Docker)
+make install apache       # Deploy Apache (Docker)
 make test                 # Run tests
 make clean                # Destroy VM
 make help                 # Show all commands

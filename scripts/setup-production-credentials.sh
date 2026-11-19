@@ -5,8 +5,7 @@
 # This script configures Ansible credentials for production deployments
 # (non-Vagrant environments where you need to specify an admin user)
 #
-# Usage: ./setup-production-credentials.sh
-#        make setup-production
+# Usage: ./scripts/setup-production-credentials.sh   (run directly; there is no make target for it)
 #
 # What it does:
 # 1. Validates admin user has sudo access

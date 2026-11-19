@@ -130,7 +130,7 @@ Before promoting dev to prod:
 - [ ] Verify output is EMPTY (no commits)
 - [ ] If not empty, STOP and cherry-pick those commits to dev first
 - [ ] Run: `make test` on dev
-- [ ] Run: `make release-check` on dev
+- [ ] Run: `./scripts/pre-release-check.sh` on dev
 - [ ] Verify all tests pass
 - [ ] Update CHANGELOG.md
 - [ ] Tag the release

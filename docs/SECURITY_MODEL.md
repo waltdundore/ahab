@@ -428,7 +428,7 @@ Ahab is designed for **development and education** using Vagrant VMs. However, y
 **1. Run setup script**:
 ```bash
 cd ahab
-make setup-production
+./scripts/setup-production-credentials.sh
 ```
 
 **2. Choose credential method**:
@@ -438,7 +438,7 @@ make setup-production
 
 **3. Verify configuration**:
 ```bash
-make test-production
+ansible all -i inventory/production -m ping
 ```
 
 **4. Deploy as normal**:
@@ -488,7 +488,7 @@ ansible-vault rekey inventory/group_vars/all.yml
 ansible-vault edit inventory/group_vars/all.yml
 
 # 3. Test new credentials
-make test-production
+ansible all -i inventory/production -m ping
 ```
 
 ### Troubleshooting

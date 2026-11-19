@@ -53,7 +53,7 @@ production-config.yml (source of truth)
 **Setup**:
 ```bash
 cd ahab
-make setup-production
+./scripts/setup-production-credentials.sh
 # Choose option 1: Passwordless sudo
 ```
 
@@ -70,7 +70,7 @@ make setup-production
 **Setup**:
 ```bash
 cd ahab
-make setup-production
+./scripts/setup-production-credentials.sh
 # Choose option 2: Password prompt
 ```
 
@@ -87,7 +87,7 @@ make setup-production
 **Setup**:
 ```bash
 cd ahab
-make setup-production
+./scripts/setup-production-credentials.sh
 # Choose option 3: Ansible Vault
 ```
 
@@ -154,11 +154,11 @@ User clicks "Save and Apply"
     ↓
 GUI writes production-config.yml
     ↓
-GUI calls make setup-production
+GUI calls ./scripts/setup-production-credentials.sh
     ↓
 Templates regenerated
     ↓
-GUI runs make test-production
+GUI runs ansible all -i inventory/production -m ping
     ↓
 Success or error feedback
 ```
@@ -179,7 +179,7 @@ If user misconfigures:
 
 ```bash
 cd ahab
-make setup-production
+./scripts/setup-production-credentials.sh
 ```
 
 Follow the prompts to configure:
@@ -197,10 +197,10 @@ vim config/production-config.yml
 make validate-production-config
 
 # Apply changes (regenerates templates)
-make setup-production
+./scripts/setup-production-credentials.sh
 
 # Test configuration
-make test-production
+ansible all -i inventory/production -m ping
 ```
 
 ### Viewing Current Configuration
@@ -244,7 +244,7 @@ validation:
 
 ```bash
 # Test Ansible connection
-make test-production
+ansible all -i inventory/production -m ping
 
 # Test sudo access
 cd ahab
@@ -318,7 +318,7 @@ ansible localhost -m ping -b
 ```bash
 # Regenerate from templates
 cd ahab
-make setup-production
+./scripts/setup-production-credentials.sh
 
 # Verify files were updated
 ls -la ansible.cfg inventory/production
@@ -350,7 +350,7 @@ sudo cat /etc/sudoers.d/ahab
 grep admin_user config/production-config.yml
 
 # Regenerate sudoers
-make setup-production
+./scripts/setup-production-credentials.sh
 ```
 
 ### Vault Password Issues
@@ -366,7 +366,7 @@ ls -la .vault_pass
 ansible-vault view inventory/group_vars/all.yml
 
 # Regenerate vault
-make setup-production
+./scripts/setup-production-credentials.sh
 # Choose option 3: Ansible Vault
 ```
 

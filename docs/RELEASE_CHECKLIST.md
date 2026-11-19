@@ -7,7 +7,7 @@
 Run this before every push to dev/main:
 
 ```bash
-make release-check
+./scripts/pre-release-check.sh
 ```
 
 ## Manual Checklist
@@ -34,12 +34,12 @@ make release-check
 ## Release Types
 
 ### Dev Branch Push
-- Run: `make release-check`
+- Run: `./scripts/pre-release-check.sh`
 - Commit message: Clear, descriptive
 - Tag: Not required
 
 ### Main Branch Push (Production)
-- Run: `make release-check`
+- Run: `./scripts/pre-release-check.sh`
 - Run: `make audit` (must pass)
 - Tag: Required (v0.x.x)
 - CHANGELOG: Required
@@ -82,6 +82,6 @@ After pushing:
 ## Contact
 
 If stuck: Open issue with:
-- Output of `make release-check`
+- Output of `./scripts/pre-release-check.sh`
 - Git log: `git log --oneline -5`
 - Error messages

@@ -28,12 +28,12 @@ For experienced users who want to get started quickly:
 cd ahab
 
 # 2. Run setup script
-make setup-production
+./scripts/setup-production-credentials.sh
 
 # 3. Follow prompts to configure credentials
 
 # 4. Verify configuration
-make test-production
+ansible all -i inventory/production -m ping
 
 # 5. Deploy workstation
 make install
@@ -84,7 +84,7 @@ The setup script will guide you through credential configuration:
 
 ```bash
 cd ahab
-make setup-production
+./scripts/setup-production-credentials.sh
 ```
 
 **What the script does**:
@@ -236,26 +236,15 @@ Enter sudo password for admin user: ********
 After setup completes, verify everything works:
 
 ```bash
-make test-production
+ansible all -i inventory/production -m ping
 ```
 
-**Expected output**:
+**Expected output** (one `SUCCESS` line per host; `./scripts/setup-production-credentials.sh` runs this same check as its last step, after validating `inventory/production` with `ansible-inventory --list`):
 ```
-========================================
-Testing Production Configuration
-========================================
-
-✓ ansible.cfg exists
-✓ ansible.cfg is valid
-✓ inventory/production exists
-✓ Ansible can connect to localhost
-✓ Ansible can escalate privileges
-✓ Sudo configuration valid
-✓ Vault configuration (if applicable)
-
-========================================
-All production credential tests passed
-========================================
+127.0.0.1 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
 ```
 
 **If tests fail**, see [Troubleshooting](#troubleshooting) section.
@@ -432,7 +421,7 @@ mv .vault_pass.new .vault_pass
 chmod 600 .vault_pass
 
 # 4. Test configuration
-make test-production
+ansible all -i inventory/production -m ping
 ```
 
 ### Sudo Configuration
@@ -528,7 +517,7 @@ ansible-vault edit inventory/group_vars/all.yml \
 # (Edit the file, save, and exit)
 
 # 4. Test new password
-make test-production
+ansible all -i inventory/production -m ping
 ```
 
 ### Rotate Vault Password
@@ -547,7 +536,7 @@ mv .vault_pass.new .vault_pass
 chmod 600 .vault_pass
 
 # 4. Test configuration
-make test-production
+ansible all -i inventory/production -m ping
 
 # 5. Update vault password in secure storage
 # (Update password manager, secret management system, etc.)
@@ -868,7 +857,7 @@ jobs:
 
 | Feature | Development (Vagrant) | Production (Real Workstation) |
 |---------|----------------------|-------------------------------|
-| **Setup** | `make install` | `make setup-production` + `make install` |
+| **Setup** | `make install` | `./scripts/setup-production-credentials.sh` + `make install` |
 | **User** | vagrant (built-in) | Custom admin user |
 | **Sudo** | Passwordless (built-in) | Configured (passwordless/prompt/vault) |
 | **Connection** | ansible_local (inside VM) | local or SSH |
@@ -896,9 +885,9 @@ jobs:
 **Production deployment in 5 steps**:
 
 1. **Verify prerequisites**: Linux workstation, admin user with sudo, Ahab cloned
-2. **Run setup**: `make setup-production`
+2. **Run setup**: `./scripts/setup-production-credentials.sh`
 3. **Choose credentials**: Passwordless (dev), Password prompt (manual), or Vault (production)
-4. **Verify**: `make test-production`
+4. **Verify**: `ansible all -i inventory/production -m ping`
 5. **Deploy**: `make install`
 
 **Security priorities**:

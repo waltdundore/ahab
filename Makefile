@@ -10,7 +10,7 @@
 # Include safety system (optional - for advanced safety checks)
 -include docs/development/Makefile.safety
 
-.PHONY: help install clean status ssh test test-security test-security-standards test-integration-simple test-refs test-nasa audit bootstrap check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset
+.PHONY: help install clean status ssh test test-suite test-security test-security-standards test-integration-simple test-refs test-nasa audit bootstrap check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset
 
 # `make help` derives its list from the target lines themselves: every target
 # carrying a `## ` comment, in every makefile make read ($(MAKEFILE_LIST) —
@@ -152,16 +152,13 @@ test: ## Run the local suite: nasa, security standards, integration, refs
 	@echo "  3. Simple integration tests (no VM required)"
 	@echo "  4. Reference integrity (Makefile + playbooks point at real files/targets)"
 	@echo ""
-	@if $(MAKE) test-nasa && $(MAKE) test-security-standards && $(MAKE) test-integration-simple && $(MAKE) test-refs; then \
-		echo ""; \
-		echo "=========================================="; \
-		echo "✅ All Tests Passed"; \
-		echo "=========================================="; \
-		echo ""; \
-		echo "Additional test commands:"; \
-		echo "  make audit             - Run accountability audit"; \
-		bash scripts/record-test-pass.sh; \
-	else \
+# Note: make runs a recipe line containing $(MAKE) even under -n, so this line
+# only launches the suite and records on failure (the child, inheriting -n,
+# echoes and exits 0, so the failure branch is not taken either). The success
+# recording lives in `test-suite` below, whose recipe has no $(MAKE) in it and
+# is therefore echoed, not run, by a dry run: `make -n test` no longer writes
+# the tracked .test-status file, while a real run still records it.
+	@$(MAKE) --no-print-directory test-suite || { \
 		echo ""; \
 		echo "=========================================="; \
 		echo "❌ Tests Failed"; \
@@ -169,7 +166,20 @@ test: ## Run the local suite: nasa, security standards, integration, refs
 		echo ""; \
 		bash scripts/record-test-fail.sh; \
 		exit 1; \
-	fi
+	}
+
+# The suite itself, in order, then the pass record. Sequential: no -j in this
+# make surface (CI runs a plain `make test`), so prerequisites keep the order
+# the previous &&-chain had.
+test-suite: test-nasa test-security-standards test-integration-simple test-refs
+	@echo ""
+	@echo "=========================================="
+	@echo "✅ All Tests Passed"
+	@echo "=========================================="
+	@echo ""
+	@echo "Additional test commands:"
+	@echo "  make audit             - Run accountability audit"
+	@bash scripts/record-test-pass.sh
 
 test-security: ## Validate security patterns without false positives
 	$(call SHOW_SECTION,Security Pattern Validation)

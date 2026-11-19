@@ -216,7 +216,7 @@ Schools and non-profits face impossible choices:
 ### Now: Simple Commands
 ```bash
 make install         # Create workstation
-make deploy-apache   # Deploy Apache in Docker
+make install apache  # Deploy Apache in Docker
 ```
 
 ### Future: Menu-Driven Interface
@@ -589,7 +589,7 @@ ansible-playbook playbook.yml --vault-password-file .vault_pass
 **Step 1: Quick Start**
 ```bash
 make install
-make deploy-apache
+make install apache
 ```
 Learn by doing. See it work.
 

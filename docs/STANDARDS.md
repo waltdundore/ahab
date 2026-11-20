@@ -111,7 +111,7 @@ function_name() {
 **Validation** (MANDATORY):
 ```bash
 # Run before every commit
-make validate-scripts  # Must pass
+./scripts/validate-scripts.sh  # Must pass
 shellcheck script.sh   # Must have no warnings
 bash -n script.sh      # Must have no syntax errors
 ```
@@ -198,6 +198,37 @@ done
 - Arguments: What each parameter means
 - Returns: What it returns
 - Example: Working example
+
+---
+
+### 2.3 Documentation Law (MANDATORY)
+
+Moved out of `AGENTS.md` so the auto-loaded file stays short; these still bind
+every contribution.
+
+- **Mechanical? It's code, not prose.** If a prerequisite is a step you had to
+  *do*, the fix belongs in **Ansible** so the next newcomer never reads about it
+  or remembers it. The ideal teaching document is one that deletes itself into a
+  role. Docs keep only what code can't carry.
+- **Leave breadcrumbs.** When you rename, retire, restructure, or archive a doc,
+  another agent may be mid-read on the old page. **Add a redirect banner**
+  pointing to the new home — never silently yank a path out from under a reader,
+  and never silently restore an archived file from `docs/archive/`.
+- **Pull first, push small and often.** Shared docs have concurrent writers:
+  `git pull --rebase` before writing, and commit focused changes with a message
+  that says *what / why / evidence* (§7.1). Over-communicate in the diff.
+- **A doc may assert only what a verifier can prove.** Prose that lies about the
+  tree — a command with no rule, a green badge with no monitor — is drift:
+  register a D-row, fix the doc, move on (BLUEPRINT law 12).
+- **Human prose and machine context are kept apart on purpose.** Prose holds the
+  map, the why, the feeling, the judgment; anything that changes minute to minute
+  — fleet state, service health, traces, file contents, library APIs — is
+  **fetched live from the MCP channels, never copied into a document**. A doc
+  that hard-codes a live fact rots the moment it's true; one that points at the
+  live source stays true.
+- **A channel that errors is telling you something** (a prerequisite isn't up),
+  not asking you to work around it. Report it; don't paper over it, and don't
+  substitute a guess for the answer the channel would have given.
 
 ---
 
@@ -627,7 +658,7 @@ fixed stuff
 - [ ] Code passes `shellcheck` with no warnings
 - [ ] Code passes `bash -n` syntax check
 - [ ] All tests pass: `make test`
-- [ ] NASA standards validated: `make validate-nasa`
+- [ ] NASA standards validated: `make test-nasa`
 - [ ] Documentation updated
 - [ ] Error messages are helpful
 - [ ] Commit message follows format
@@ -652,9 +683,9 @@ fixed stuff
 
 ```bash
 # Pre-commit hook
-make validate-scripts  # Must pass
+./scripts/validate-scripts.sh  # Must pass
 make test              # Must pass
-make validate-nasa     # Must pass
+make test-nasa         # Must pass
 ```
 
 ### Code Review (MANDATORY):

@@ -507,6 +507,25 @@ ansible all -i inventory/production -m ping
 
 ---
 
+## Agent Credential Discipline (D-54 addendum, 2026-09-14)
+
+Moved out of `AGENTS.md` so the auto-loaded file stays short; this rule still
+binds every agent session (BLUEPRINT D-54 names it as the codified fix).
+
+- Authenticate **only** as a service account explicitly delegated for agent use
+  (`awx-runner` today). An operator's personal credential is off-limits — never
+  probed, pair-guessed, or used, not even read-only.
+- **Finding a credential is not an invitation to try it.** Discovery path:
+  ledger (`inventory/secrets.yml`) → canonical store (OpenBao). Never
+  guess-and-probe against a live service.
+- One attempt per named pair; on `401` record the receipt and stop — no retry
+  roulette.
+- Read secret values at the call site. They never enter argv literals, prompts,
+  files, commits, or logs — values live in the vault (OpenBao / `/nas/secrets`),
+  git carries *references* only, not even as examples.
+
+---
+
 ## Related Documentation
 
 - [Production Setup Guide](PRODUCTION_SETUP.md) - Step-by-step production deployment

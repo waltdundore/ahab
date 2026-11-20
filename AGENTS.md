@@ -1,111 +1,54 @@
-# AGENTS.md — the model-context contract
+# AGENTS.md — rules auto-loaded into every agent session
 
-For AI agents and models operating this repo (and its sibling site repos).
-Humans: you can skim this; it's mostly here so machines behave themselves.
+Humans: this is machine context — read [README.md](README.md), then
+[START_HERE.md](START_HERE.md). This file carries only what changes agent
+behaviour in every session; everything else is on demand in the files at the end.
 
-**The one idea that makes this work:** *human docs and machine context are kept
-apart on purpose.* Prose holds the **map, the why, the feeling, the judgment**.
-Everything that **changes minute to minute** — fleet state, service health,
-traces, file contents, library APIs — is **fetched live from the MCP channels
-below, never copied into a document.** A doc that hard-codes a live fact rots
-the moment it's true; a doc that points you at the live source stays true
-forever. This split is why the human docs can stay calm and premium instead of
-crammed with operational folklore.
+Ahab is the tier-1 **control repo** of a homelab program: program authority
+([BLUEPRINT.md](BLUEPRINT.md)), module intent, gate scripts, Makefile/CI
+templates. Site repos (tier 2, `../dundore-homelab`) carry inventory and site
+roles; application repos (tier 3) carry only code.
 
-## The Delta law (law 12) — binding on every contribution (operator ruling 2026-09-12)
+## Branch and GitOps model
 
-The method in one line: **show an 8th-grader how to get from nothing to a
-working DevOps homelab, one step at a time, describing and testing as you go** —
-and it is all true because the same code builds everything and the network
-reports on itself. Two live channels make that possible; they are the program's
-eyes, ears, and mouth, and they have been ignored long enough:
+Trunk is `prod` / `dev` — **never assume `main`**; probe `git branch -r`. Work
+lands on `dev` and reaches `prod` only through the gates below and the promotion
+checks in [BRANCHING_STRATEGY.md](BRANCHING_STRATEGY.md), recorded in
+[docs/PROMOTIONS.md](docs/PROMOTIONS.md). Commits stay local; push only when the
+operator asks.
 
-- **NetBox (interim: the fleet table / inventory) = DESIRED state = the
-  planner's voice.** Before a machine, address, role, or service changes, it
-  has a desired-state row. A change that cannot name its desired-state row is
-  a guess — file it, don't build it.
-- **Uptime-Kuma = CURRENT state = the auditor's answer.** No document or
-  report writes "X is up/down" from memory or a one-off probe: the claim earns
-  its place by having a **monitor**; no monitor exists → create it or file the
-  unit that does, and link it. A status without a monitor is a rumor.
+## Destructive-action gate
 
-Docs show the delta being closed: *here is desired, here is current, here is
-the one change that moves current toward desired, here is the monitor proving
-it moved* — written so both the 8th-grade human and the next model session can
-follow it; they read the **same** code, table, and monitors.
+Before any destructive target (destroy, reap, reset, branch delete, live-host
+apply): `make checkpoint` (requires `MSG="why"`), then `make safety-check` — it
+fails while the tree is uncommitted; `make rollback-last` undoes the most recent
+checkpoint. A decision you cannot make — security posture, irreversible data,
+public DNS, credential custody — is **parked, never guessed**: file it in
+`../dundore-homelab/docs/OPEN-QUESTIONS.md` with what it blocks, the options,
+and your recommendation, then work an unblocked thread (BLUEPRINT law 8).
 
-**A sweep is coming now (queue 15): every doc not aligned to this doctrine is
-archived** to `docs/archive/2026-09/` with a redirect banner. Before you write
-or edit any doc, ask: does it teach the next step, name its desired-state row
-and its current-state monitor (or flag the gap honestly), and prove its claims?
-If no — fix it or let it be archived. Never silently restore an archived file.
+## Dogfood the make interface
 
-## Where live truth lives (call these, don't recall them)
+Run everything through `make` — never raw `vagrant`, `ansible-playbook`, or
+`scripts/*.sh`, in your work and in every doc example (`make install
+MODULES=apache`, not `vagrant up`). `make help` lists the targets; `make
+test-refs` fails if the Makefile or playbooks point at a missing file or target,
+so verify a target before you cite it. Bare `make` resolves to `checkpoint`, and
+any test run rewrites the tracked `.test-status` file — `git checkout --
+.test-status` before committing.
 
-| Channel | Answer to | Status you must expect |
-|---|---|---|
-| **fleet-state** | current fleet/machine state, repo/git state, LLM + kuma status | live |
-| **uptime-kuma** | "is it up?" — monitors, service health | scaffolded; **fails loudly until M0** lattice is live |
-| **netbox** | IPAM + inventory/assets — the overall SSoT | scaffolded; **fails loudly until M3** |
-| **sentry** | "why did it throw?" — errors, traces | org exists; DSNs on until services run |
-| **filesystem** | the actual committed files (ground truth of *desired* state) | live |
-| **context7** | current library/framework docs — never trust memory for API syntax | live |
+## Running the tests
 
-A channel that errors is **telling you something** (a prerequisite isn't up),
-not asking you to work around it. Report it; don't paper over it.
+`make test` is the pre-commit gate (`test-nasa`, `test-security-standards`,
+`test-integration-simple`, `test-refs`); `make test-workstation` runs the in-VM
+suite; `make audit` runs the accountability audit.
 
-The binding rules for every contribution are in [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) —
-the root copy is canonical; the files under `docs/developer/` are pointer stubs, not rules.
+## Where the rest lives
 
-## Authority order (follow top to bottom)
-
-1. **Live state** → the MCP channels above. Never guess an IP, hostname, port,
-   or secret — resolve it, or say "unknown."
-2. **Desired state** → the committed code (`filesystem`) + [SPEC.md](SPEC.md).
-3. **Program truth** → [BLUEPRINT.md](BLUEPRINT.md): laws, milestones,
-   blockers, the D/B registers. The only "what's true / what's next."
-4. **Vocabulary** → [docs/GLOSSARY.md](docs/GLOSSARY.md).
-
-**History is not authority.** `CONTEXT.md`, `todo.md`, `docs/FROZEN.md`, and any
-file with a date in its name are append-only history — useful, never true.
-`docs/PLATFORM.md` is the *product*, not a status.
-
-## Standing rules for agents
-
-- **One question, one home.** Follow the link; don't reconstruct an answer a doc
-  already owns. If two docs disagree, the older one is a defect — **file a
-  D-row**, don't argue with it.
-- **A doc may assert only what a verifier can prove.** If you find prose that
-  lies about the tree (a command with no rule, a green badge with no monitor),
-  that's drift — register it, fix the doc, move on.
-- **Mechanical? It's code, not prose.** If a prerequisite is a step you had to
-  *do*, the fix belongs in **Ansible** so the next newcomer never reads about it
-  or remembers it. The ideal teaching document is one that deletes itself into a
-  role. Docs keep only what code can't carry.
-- **Leave breadcrumbs.** When you rename, retire, or restructure a doc, another
-  agent may be mid-read on the old page. **Add a redirect banner** pointing to
-  the new home — never silently yank a path out from under a reader.
-- **Pull first, push small and often.** Shared docs have concurrent writers.
-  `git pull --rebase` before writing; commit focused changes with a message that
-  says *what/why/evidence*. Over-communicate in the diff.
-- **Secrets:** values live in the vault (OpenBao / `/nas/secrets`), only
-  *references* in git. Never write a secret value into a file, a prompt, a
-  commit, or a log — not even as an example.
-- **Credential discipline (D-54 addendum 2026-09-14).** Authenticate ONLY as a
-  service account explicitly delegated for agent use (`awx-runner` today);
-  an operator's personal credential is off-limits — never probed, pair-guessed,
-  or used, not even read-only. Finding a credential = ledger
-  (`inventory/secrets.yml`) → canonical store (OpenBao), never guess-and-probe
-  against a live service. One attempt per named pair; on 401 record the receipt
-  and stop — no retry roulette. Read values at the call site; they never enter
-  argv literals, prompts, files, commits, or logs.
-- **Trunk is `prod`/`dev`** (probe `git branch -r`; never assume `main`).
-
-## Working model (who does what)
-
-The PM plans and delegates; `spark-builder` executes isolated units with a
-fully-factored brief; `spark-auditor` grants `AUDITED` — nothing self-certifies.
-The full delegation contract lives in
-`dundore-homelab/.opencode/skills/spark-delegation/`.
-
-*New human? Ignore this file and go to [START_HERE.md](START_HERE.md).*
+Authority order and live-state channels: [BLUEPRINT.md](BLUEPRINT.md) ·
+[START_HERE.md](START_HERE.md) · `../dundore-homelab/docs/mcp-channels.md`.
+Documentation law: [docs/STANDARDS.md](docs/STANDARDS.md) §2.3. Secrets and
+agent credential discipline: [docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md).
+Delegation (PM / builder / auditor):
+`../dundore-homelab/.opencode/skills/spark-delegation/`. History (`docs/archive/`,
+dated files) is never authority.

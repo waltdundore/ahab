@@ -366,4 +366,18 @@ CHANGELOG.md (What we did)
 
 ---
 
+## History and Dated Records
+
+Read-only records of past sessions. They are **not** authoritative for current state — the tables above
+and `BLUEPRINT.md` are. They are indexed here so the history stays findable instead of scattered.
+
+| Record | What it captures |
+|--------|------------------|
+| [SESSION_SUMMARY_2024-12-08.md](SESSION_SUMMARY_2024-12-08.md) | Dec 8 2025 session: web content out of YAML, git-push error handling, color-code dedup (the docs it cites now live under `docs/archive/`) |
+| [SESSION_SUMMARY_2025-12-08.md](SESSION_SUMMARY_2025-12-08.md) | Same-day development session summary |
+| [QUEUE_PROCESSING_2025-12-08.md](QUEUE_PROCESSING_2025-12-08.md) | Improvement-queue run that produced the IMP-000/006/007/008 single-source-of-truth fixes recorded in the tables above |
+| [docs/development/SHELL_LIBRARY_CONSOLIDATION.md](development/SHELL_LIBRARY_CONSOLIDATION.md) | Record of the shell-library dedup and the function-ownership rules it settled; the live library is `scripts/lib/common.sh` (`shell-common.sh` was never landed) |
+| [docs/archive/](archive/) · [docs/archive/module-system/](archive/module-system/) | Retired doc set; browse, don't update |
+| [docs/audits/](audits/) · [../evidence/](../evidence/) | Audit reports and dated verification evidence, append-only |
+
 *This map prevents documentation drift and ensures consistency.*

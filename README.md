@@ -112,8 +112,9 @@ gate*. `make milestone-status` shows where the pipeline stands.
   documentation work; [BRANCHING_STRATEGY.md](BRANCHING_STRATEGY.md) carries the incident and its count.
 - **Every inconsistency takes the register path**: register → fix in code → converge → spark-audit → close; manual fixes are the drift (**BLUEPRINT.md § Convergence Law**). Look an id up instead of memorizing one: `grep -n 'D-55' BLUEPRINT.md`.
 - **Nested `Makefile*` variants and dangling includes remain** — derive them, don't copy a number: `find . -maxdepth 3 -name 'Makefile*' -not -path './.git/*'` (**D-18**). Top-level doc vintage is likewise derived: `ls *.md | wc -l`.
-- **`docs/archive/` is the retired set** — read-only history that teaches the old doc set; cite it as
-  provenance, and go to the live doc for truth.
+- **[docs/archive/](docs/archive/)** and **[docs/archive/module-system/](docs/archive/module-system/)** are the retired
+  set — read-only history that teaches the old doc set; cite it as provenance, and go to the live doc for truth.
+  Individual archived files are deliberately not indexed one by one; browse the directory.
 
 ## Recover
 
@@ -137,6 +138,8 @@ gate*. `make milestone-status` shows where the pipeline stands.
 | educational-standards mapping (archived 2026-09: teaches the retired doc set) | [standards-registry.yml](standards-registry.yml), [feature-standards-map.yml](feature-standards-map.yml), [docs/archive/2026-09/GEORGIA_STANDARDS_VERIFICATION.md](docs/archive/2026-09/GEORGIA_STANDARDS_VERIFICATION.md) |
 | audit plan, reports, tooling | [AUDIT_PLAN.md](AUDIT_PLAN.md), [docs/audits/](docs/audits/), [audit/README.md](audit/README.md) |
 | debt and release history | [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md), [CHANGELOG.md](CHANGELOG.md) |
+| unscheduled ideas and where each would plug in | [docs/FUTURE_FEATURES.md](docs/FUTURE_FEATURES.md) |
+| how a past session got here (2025-12 records, read-only) | [docs/DOCUMENTATION_MAP.md](docs/DOCUMENTATION_MAP.md#history-and-dated-records) |
 | past probes and live state | [docs/state/](docs/state/) (append-only, not authoritative), [evidence/](evidence/) |
 | the why of this entrypoint: the 2026-09-11 cold audit and the README it removed, claims unre-verified | [docs/FROZEN.md](docs/FROZEN.md) |
 | license terms: Apache-2.0, commercial use, patent grant (relicense closed **B-011** — the B-register carries the date) | [LICENSE](LICENSE) |

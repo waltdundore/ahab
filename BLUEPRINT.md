@@ -1,7 +1,22 @@
 # BLUEPRINT — Program Master Record
 
+**For humans in one paragraph:** this is the program's master ledger — what AHAB
+(Automated Host Administration & Build) is trying to become, what is actually true
+today with evidence, what is drifting (`D-##` rows), and what is blocked (`B-###`
+rows). You don't read it end to end: use the navigation index below, jump to the
+section that answers your question, and look up register rows by id with grep.
+Day-to-day routing lives in [README.md](README.md); this file is where claims come
+to be proven or die.
+
 **This file is the single source of truth for direction, milestones, audited
 state, and blockers.** If it is not written here with evidence, it is not true.
+
+**Path legend:** paths in register rows are relative to the repo the row names —
+estate repos cited include `ahab`, `dundore-homelab`, `dundore-dnscontrol`,
+`aitora`, `geekend`, `template`, `ahab-secrets`, and `banking_app`. Several exist
+only on the control node, not beside this checkout; a path that does not resolve
+here is a cross-repo citation, not a dead link. Rows are frozen records — their
+paths are what was true at their date.
 Updated by the project manager; only **spark-auditor** may set status `AUDITED`.
 Statuses: `UNVERIFIED` → `LIVE-PROBED` (PM, evidence linked) → `AUDITED` (spark-auditor PASS).
 Plan tool id: `feature_ahab-control-repo-foundation_20260909_b993` (execution detail only).

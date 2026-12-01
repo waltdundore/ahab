@@ -395,9 +395,9 @@ make install-prerequisites  # Re-run to update
 ## Related Documentation
 
 - [Ahab Installation Guide](../README.md) - Main installation instructions
-- [Workstation Setup](WORKSTATION.md) - VM creation and management
-- [Testing Guide](TESTING.md) - How to test your installation
-- [Troubleshooting](../TROUBLESHOOTING.md) - Common issues and solutions
+- [Production Setup](PRODUCTION_SETUP.md) - VM creation and management
+- [Testing Guide](../TESTING.md) - How to test your installation
+- [Testing Guide § Troubleshooting](../TESTING.md) - Common issues and solutions
 
 ---
 

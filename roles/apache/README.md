@@ -1,6 +1,6 @@
 # Apache HTTP Server Role
 
-![Ahab Logo](../docs/images/ahab-logo.png)
+![Ahab Logo](../../docs/images/ahab-logo.png)
 
 Installs and configures Apache HTTP Server on Fedora, Debian, and Ubuntu systems.
 

@@ -1,6 +1,6 @@
 # Ahab Inventory
 
-![Ahab Logo](docs/images/ahab-logo.png)
+![Ahab Logo](../docs/images/ahab-logo.png)
 
 This repository contains your computer and server inventory - the list of machines Ahab will manage.
 
@@ -52,5 +52,5 @@ inventory/
 ## Links
 
 - **[Main Documentation](../README.md)** - Start here
-- **[Inventory Guide](../docs/inventory.md)** - How to organize your computers
-- **[Workflow Guide](../docs/workflow.md)** - Dev → Prod promotion
+- **[Documentation map](../docs/DOCUMENTATION_MAP.md)** - How to organize your computers
+- **[Testing Guide](../TESTING.md)** - Dev → Prod promotion

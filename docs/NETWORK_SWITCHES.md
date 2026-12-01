@@ -387,7 +387,7 @@ Following the transparency principle, each make target:
 
 ## Related Documentation
 
-- [Ahab GUI Integration](../docs/AHAB_GUI_INTEGRATION.md) - GUI development guide
+- Ahab GUI integration — planned; no doc exists yet (see docs/FUTURE_FEATURES.md)
 - [Security Framework](SECURITY_CIA_TRIAD.md) - Security implementation
 - [Inventory Management](../inventory/README.md) - Inventory configuration
 - [Make Commands](../README.md) - Core make command documentation

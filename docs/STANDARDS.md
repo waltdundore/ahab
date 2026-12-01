@@ -398,7 +398,7 @@ print_error_detailed \
     "Module 'apache' not found in registry" \
     "Attempted to install module but it's not in MODULE_REGISTRY.yml" \
     "See available modules: cat MODULE_REGISTRY.yml | grep 'name:'" \
-    "https://github.com/waltdundore/ahab/blob/prod/docs/MODULE_ARCHITECTURE.md"
+    "https://github.com/waltdundore/ahab/blob/prod/docs/archive/module-system/MODULE_ARCHITECTURE.md"
 ```
 
 ### 4.2 Language (MANDATORY)

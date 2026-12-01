@@ -79,7 +79,7 @@ cat .compliance/reports/COMPLIANCE_REPORT.md
 
 - `self-use-evidence.yml` - Proof we use what we document
 - `infrastructure-test-evidence.yml` - Proof tests run on real infrastructure
-- `LESSONS_LEARNED.md` - Transparency about mistakes
+- `docs/archive/2025-12/LESSONS_LEARNED.md` - Transparency about mistakes (frozen 2026-12-01; new lessons go to BLUEPRINT.md § Session lessons)
 - `DEVELOPMENT_RULES.md` - Codified development practices
 
 ---

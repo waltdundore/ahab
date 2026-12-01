@@ -1,6 +1,6 @@
 # Shell Library Documentation
 
-![Ahab Logo](../docs/images/ahab-logo.png)
+![Ahab Logo](../../docs/images/ahab-logo.png)
 
 **Single Source of Truth for Common Shell Functions**
 
@@ -66,7 +66,7 @@ source "$SCRIPT_DIR/../../scripts/lib/common.sh"
 - `assert_exit_code(expected, actual, [error_msg])` - Assert exit code matches
 
 ### Configuration Management
-- `load_config()` - Load ahab.conf (searches up directory tree)
+- `load_config()` - Load `ahab.conf` if present (searches up the directory tree). **Note:** no `ahab.conf` has ever been created, so today this always falls through to defaults — config actually lives in `inventory/group_vars/` + role defaults
 - `get_config(key, [default])` - Get config value with optional default
 - `require_config(key, [error_msg])` - Get config value or exit
 

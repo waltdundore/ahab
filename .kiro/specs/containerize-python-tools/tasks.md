@@ -1,6 +1,6 @@
 # Implementation Plan: Containerize Python Tools
 
-![Ahab Logo](../../docs/images/ahab-logo.png)
+![Ahab Logo](../../../docs/images/ahab-logo.png)
 
 ## Overview
 

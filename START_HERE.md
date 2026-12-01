@@ -19,8 +19,8 @@ more usefully — how you'll *feel* when you've finished it.
 | You are… | Start with | When you're done, you'll feel |
 |---|---|---|
 | **Curious** — deciding whether to trust this | this page, then [README](README.md) | clear-eyed about what it is, what it isn't, and whether it's alive |
-| **A new operator** — you'll run a fleet with it | [BOOTSTRAP runbook](https://github.com/waltdundore/dundore-homelab/blob/prod/docs/BOOTSTRAP.md) | watched-over, not just monitored — proof in your own hands |
-| **A contributor** — you'll send a change | [ONBOARDING](https://github.com/waltdundore/dundore-homelab/blob/prod/docs/ONBOARDING.md) → [DEVELOPMENT_RULES](DEVELOPMENT_RULES.md) | like a teammate, not a stranger guessing at tribal rules |
+| **A new operator** — you'll run a fleet with it | [BOOTSTRAP runbook](../dundore-homelab/docs/BOOTSTRAP.md) | watched-over, not just monitored — proof in your own hands |
+| **A contributor** — you'll send a change | [ONBOARDING](../dundore-homelab/docs/ONBOARDING.md) → [DEVELOPMENT_RULES](DEVELOPMENT_RULES.md) | like a teammate, not a stranger guessing at tribal rules |
 | **A site owner** — you'll plug your org in | [Portability Contract](BLUEPRINT.md#portability-contract--the-3-tier-repo-split) → your module repo | that your whole job is just *inventory + roles + secret refs* |
 | **An agent / model** — you operate from context | the [model ladder](#for-models-and-agents) below | grounded: one authoritative answer per question, history clearly marked as history |
 
@@ -108,7 +108,7 @@ Needing help is the design working, not you failing. Climb from the bottom:
    README that promises is just a claim. Docs here are checked like code.
 4. **Read the known unknowns.** Open questions and blockers are *filed on
    purpose* with owners in the D-register / B-register
-   ([BLUEPRINT](BLUEPRINT.md)) and [OPEN-QUESTIONS](https://github.com/waltdundore/dundore-homelab/blob/prod/docs/OPEN-QUESTIONS.md).
+   ([BLUEPRINT](BLUEPRINT.md)) and [OPEN-QUESTIONS](../dundore-homelab/docs/OPEN-QUESTIONS.md).
    If you're stuck on something hard, someone has probably already written down
    exactly where the frontier is.
 5. **Open an issue or discussion.** A human talking to a human, with the error

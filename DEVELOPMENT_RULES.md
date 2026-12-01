@@ -1,6 +1,6 @@
 # Ahab Development Rules
 
-![Ahab Logo](ahab/docs/images/ahab-logo.png)
+![Ahab Logo](docs/images/ahab-logo.png)
 
 **Everything developers need in one place.**
 
@@ -100,7 +100,7 @@ make clean && make install && make verify-install
 6. **Docker Compose First** - Every build produces working docker-compose.yml
 7. **Radical Transparency** - Document failures and successes
 8. **Kiro Reviews Everything** - AI reviews before refactoring
-9. **Single Source of Truth (DRY)** - Data lives in ONE place only (ahab.conf)
+9. **Single Source of Truth (DRY)** - Data lives in ONE place only (config: `inventory/group_vars/` + role defaults; modules: `MODULE_REGISTRY.yml`)
 10. **Teaching Mindset** - Every line of code teaches someone who comes after you
 11. **Documentation as Education** - Every command example teaches the right way. We use what we document. Same repository. Same network. Our employees use this daily on our production infrastructure.
 
@@ -307,17 +307,15 @@ Use `make install`, not `vagrant up`.
 **CRITICAL**: Data lives in ONE place only.
 
 **Rules**:
-- All configuration in `ahab.conf` (versions, packages, settings)
-- Vagrantfile reads from `ahab.conf` (never hardcodes)
-- Makefile reads from `ahab.conf` (never hardcodes)
-- Scripts read from `ahab.conf` (never hardcodes)
+- All configuration lives in `inventory/group_vars/` and role defaults (versions, packages, settings). *(A root `ahab.conf` was planned but never created; the rule that cited it was corrected 2026-12-01 — do not build against it.)*
+- Vagrantfile, Makefile, and scripts read configuration from that one home (never hardcode)
 - NO duplication of data across files
 - NO hardcoded values that should be configurable
 
 **Examples**:
-- ✅ GOOD: `WORKSTATION_PACKAGES` in ahab.conf, read by Vagrantfile
+- ✅ GOOD: a package list defined once in `inventory/group_vars/`, read by the Vagrantfile
 - ❌ BAD: Package list hardcoded in Vagrantfile
-- ✅ GOOD: `FEDORA_VERSION` in ahab.conf, read everywhere
+- ✅ GOOD: an OS version defined once in `inventory/group_vars/`, read everywhere
 - ❌ BAD: Version number repeated in multiple files
 
 **Why**: Changing a value in one place changes it everywhere. No inconsistencies.
@@ -373,11 +371,11 @@ Small commits with clear messages.
 - Reading requirements before coding
 
 ### What Failed
-- Multiple configuration files (use ONE: ahab.conf)
+- Multiple configuration files (use ONE home: `inventory/group_vars/` + role defaults)
 - Assuming operations succeeded (always verify)
 - Vagrant box compatibility (use bento/* boxes)
-- Hardcoded versions (read from ahab.conf)
-- Hardcoded package lists (read from ahab.conf)
+- Hardcoded versions (define once in group_vars / role defaults)
+- Hardcoded package lists (define once in group_vars / role defaults)
 - Duplicating data across files (violates DRY/Single Source of Truth)
 - Non-portable sed commands (use helper function)
 - Ignoring return values (check every command)
@@ -412,7 +410,7 @@ Small commits with clear messages.
 
 ### Modular and Simple
 - Single command: `make install`
-- Single config: `ahab.conf`
+- Single config home: `inventory/group_vars/` + role defaults
 - Auto-setup in Makefile
 
 ### Safety-Critical Standards
@@ -452,9 +450,8 @@ make help                 # Show all commands
 ```
 
 ### Files
-- `ahab.conf` - Configuration (single source of truth)
-- `PRIORITIES.md` - Quick reference for what to work on (session handoff schema)
-- `docs/archive/2026-09/QUEUE.md` - Detailed work queue (our bible)
+- `inventory/group_vars/` + role defaults - Configuration (single source of truth)
+- helpdesk tickets + `../ahab-config/queue/todo.txt` - the work queue (law: `../dundore-homelab/AGENTS.md`; `PRIORITIES.md` and `QUEUE.md` are retired)
 - `README.md` - User documentation
 - `ABOUT.md` - Mission, vision, release process
 - `DEVELOPMENT_RULES.md` - This file

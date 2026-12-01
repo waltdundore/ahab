@@ -154,7 +154,7 @@ This is not a suggestion. This is a **MANDATORY** rule.
 1. Stop all work
 2. Document what was lost
 3. Recover the lost commits
-4. Add this incident to LESSONS_LEARNED.md
+4. Record the incident in BLUEPRINT.md (D-register / Session lessons — LESSONS_LEARNED.md is archived)
 5. Update this document with what went wrong
 
 ## Testing This Strategy

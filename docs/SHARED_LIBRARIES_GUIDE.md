@@ -1,6 +1,6 @@
 # Shared Libraries Quick Reference
 
-![Ahab Logo](docs/images/ahab-logo.png)
+![Ahab Logo](images/ahab-logo.png)
 
 ## Overview
 

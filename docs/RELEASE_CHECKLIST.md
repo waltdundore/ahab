@@ -1,6 +1,6 @@
 # Release Checklist
 
-![Ahab Logo](docs/images/ahab-logo.png)
+![Ahab Logo](images/ahab-logo.png)
 
 ## Pre-Push Validation (MANDATORY)
 

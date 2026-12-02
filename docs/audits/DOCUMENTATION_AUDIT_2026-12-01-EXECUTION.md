@@ -90,24 +90,31 @@ d701 before merging this work.
 4. **ARCHIVE verdicts on ahab/evidence/*.md** — kept per audit §6 do-not-touch (append-only probe
    records).
 
-## REMAINING (priority order)
+## REMAINING — ALL CLOSED 2026-12-01 (same session, after the interrupt)
 
-1. **homelab docs/REFERENCE.md prune** (in progress at interrupt): §2 "Project Structure"
-   (lines 72-103, stale verbatim tree) + §origin preamble (30-41) → archive as
-   `docs/archive/2026-09-11-reference-origin-verbatim.md`, replaced by pointers (README §Layout,
-   live `git ls-files`). KEEP §1 Naming Law and §3 Playbook Map live (README routes §3; naming-law
-   chain F-HL20 lands in §1). §4-§13 stay (current, measured). Local file is 643L (not d701's 866).
-2. **homelab docs/plans/homarr-front-door-2026-11-14.md** (842L): split decision/design/evidence
-   into `docs/plans/homarr-front-door-2026-11-14/` (00-decision, 10-design, 20-evidence) + stub.
-3. **homelab roles/awx_pipeline/README.md**: fix 3 unresolvable backticked paths.
-4. **homelab docs/audits/00-INDEX.md**: NEW — list audit chains (D12), esp. the
-   2026-09-12-uncodified-24h{,-VERDICT,-FIXES} triple; note D9 renames.
-5. **Verification sweep**: re-run dead-link + logo + budget checks across all three repos;
-   `bash -n bin/law-gate.sh`; confirm no live doc cites a moved path (grep docs/ledgers,
-   docs/probes, tests/evidence, MODULE_ARCHITECTURE, FROZEN.md, NETWORK_SWITCH_CREDENTIALS…).
-6. Final report to operator (incl. ~/.pi open design question: SYSTEM.md's general sections tell
-   the lead to edit directly; the Deployment section forbids PM workspace I/O — state WHEN the
-   3-machine doctrine applies, e.g. "when running on gx10-6ca0", or move it into a mode card).
+1. ✅ REFERENCE.md: the local 643-line copy proved far healthier than d701's 866-line version —
+   §1-§8 and §10-§13 carry dated 2026-10/11 corrections and stay. The one real defect was §9
+   duplicating the secrets laws: its L1-L8 table now points at
+   `docs/standards/secrets-laws-2026-08-21.md`, keeping only the measured local state. d701's
+   copy still needs its own prune when reconciled.
+2. ✅ homarr plan split: `homarr-front-door-2026-11-14.md` now 219 lines (decision/design/plan);
+   §11-§18 evidence moved verbatim to `homarr-front-door-2026-11-14-evidence.md` (544 lines).
+3. ✅ awx_pipeline README: 2 of the 3 flagged paths were audit false positives (role-relative);
+   the collection-internal `controller_api.py` path qualified.
+4. ✅ `docs/audits/00-INDEX.md` created (chains + single records + cross-repo pointers).
+5. ✅ Verification sweep: **0 dead links in live docs across all three repos**; live
+   `tests/evidence/` citations repointed to `docs/evidence/` (BOOTSTRAP, OPEN-QUESTIONS, ahab
+   SPEC.md, module-0-bootstrap GitHub URL); functional code repointed: `bin/rot-scan.sh`
+   exclusion glob, `scripts/name_audit.sh` (it WRITES evidence — now to docs/evidence/),
+   `scripts/secret-scan.sh` exclusion; `bash -n` green on all three; `bin/law-gate.sh` run:
+   **0 fail, 1 warn** (pre-existing N-03), new check reports `todo.md 400/400 lines`.
+6. Open design question for the operator (~/.pi): SYSTEM.md's general sections tell the lead to
+   edit directly, while the Deployment section forbids PM workspace I/O — state WHEN the
+   3-machine doctrine applies (e.g. "when running on gx10-6ca0"), or move it into a mode card.
+   Also `~/.pm` was not found on the Mac — review it on the host that carries it.
+
+Frozen-record citations of old paths (Makefile comments, roles/* comments, dated audits citing
+`tests/evidence/`) were deliberately left: they cite history by its historical name.
 
 ## Commit guidance (operator)
 

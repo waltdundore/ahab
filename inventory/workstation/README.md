@@ -86,4 +86,4 @@ workstation/
 
 - [Testing Guide](../../TESTING.md)
 - [Development Rules](../../DEVELOPMENT_RULES.md)
-- [Vagrant Setup](../../docs/development/VAGRANT_SETUP.md)
+- [Vagrant Setup](../../docs/PREREQUISITES.md)

@@ -107,10 +107,11 @@ that path as premium as the platform itself is a standing goal, not a done one.
 - **A Georgia Tech / university student** who needs honest practice. Every
   change is a commit you can read; every claim is a monitor you can check. You
   can hold the whole system in your head — which is exactly what a sprawling
-  job-scheduler like **AWX** will not let you do. (AWX is supported here,
-  optionally, for running things at scale — it is *not* required to learn or run
-  the method. If your class is drowning in AWX config mazes, this is the legible
-  alternative.)
+  job-scheduler like **AWX** will not let you do. (We know because we ran one:
+  AWX was retired from this estate on 2026-12-02 in favor of plain
+  `ansible-runner` plus NetBox dynamic inventory — the whole controller now
+  fits in a page of configuration you can read. If your class is drowning in
+  AWX config mazes, this is the legible alternative.)
 - **A homelabber, tinkerer, or small organization** — one machine or a handful,
   a weekend PoC or a super-basic SMB deployment. You get a real platform (IPAM +
   CMDB + monitoring + secrets + GitOps) for $0 and hardware you already own: the
@@ -137,7 +138,7 @@ reimplements.
 | **OpenBao** | secrets — the single source of secret *values* (a Vault fork) |
 | **Tailscale** | the private network — reach your fleet without exposing it |
 | **Gitea** *(GitHub interim)* | the forge — where changes become gated commits |
-| **AWX** *(optional)* | big-fleet scheduling/execution — convenience, not a dependency |
+| **ansible-runner** | job execution — structured per-run artifacts (stdout, status, rc) under the orchestrator; replaced AWX, retired 2026-12-02 |
 | **Sentry** *(optional)* | the "why did it throw" channel — complements Kuma's "is it up" |
 
 Each tool's live status is a fact, and facts live in one place:

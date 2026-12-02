@@ -92,7 +92,9 @@ file with a date in its name are append-only history — useful, never true.
   *references* in git. Never write a secret value into a file, a prompt, a
   commit, or a log — not even as an example.
 - **Credential discipline (D-54 addendum 2026-09-14).** Authenticate ONLY as a
-  service account explicitly delegated for agent use (`awx-runner` today);
+  service account explicitly delegated for agent use (`awx-runner` was the
+  pre-retirement name; since the 2026-12-02 AWX retirement the delegated
+  account is the d701 orchestrator's runner identity — BLUEPRINT law 6);
   an operator's personal credential is off-limits — never probed, pair-guessed,
   or used, not even read-only. Finding a credential = ledger
   (`inventory/secrets.yml`) → canonical store (OpenBao), never guess-and-probe

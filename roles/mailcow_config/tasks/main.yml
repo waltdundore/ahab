@@ -159,16 +159,11 @@
 # ---------------------------------------------------------------- relayhost
 
 - name: Normalize the relayhost list to a list of dicts
-  ansible.builtin.set_fact:
-    mailcow_config_relayhosts: >-
-      {{ ((mailcow_config_relayhosts_raw.content | from_json) is sequence
-          and mailcow_config_relayhosts_raw.content | from_json
-               is not mapping)
-         | ternary(mailcow_config_relayhosts_raw.content | from_json,
-                   [mailcow_config_relayhosts_raw.content | from_json]
-                   if (mailcow_config_relayhosts_raw.content | from_json
-                       | length > 0)
-                   else []) }}
+  ansible.builtin.include_tasks: normalize_list.yml
+  vars:
+    mailcow_config_list_content: "{{ mailcow_config_relayhosts_raw.content }}"
+    mailcow_config_list_name: mailcow_config_relayhosts
+  no_log: true
 
 - name: Compute the canonical relayhost hostname (host:port)
   ansible.builtin.set_fact:
@@ -271,18 +266,18 @@
       register: mailcow_config_relayhosts_raw2
       no_log: true
 
+    - name: Normalize the re-read relayhost list to a list of dicts
+      ansible.builtin.include_tasks: normalize_list.yml
+      vars:
+        mailcow_config_list_content: >-
+          {{ mailcow_config_relayhosts_raw2.content }}
+        mailcow_config_list_name: mailcow_config_relayhosts2
+      no_log: true
+
     - name: Remember the relayhost id
       ansible.builtin.set_fact:
         mailcow_config_relayhost_existing: >-
-          {{ (((mailcow_config_relayhosts_raw2.content | from_json)
-               is sequence
-               and (mailcow_config_relayhosts_raw2.content | from_json)
-                   is not mapping)
-              | ternary(mailcow_config_relayhosts_raw2.content | from_json,
-                        [mailcow_config_relayhosts_raw2.content | from_json]
-                        if (mailcow_config_relayhosts_raw2.content | from_json
-                            | length > 0)
-                        else []))
+          {{ mailcow_config_relayhosts2
              | selectattr('hostname', 'equalto',
                           mailcow_config_relayhost_hostname)
              | first }}
@@ -304,16 +299,10 @@
   no_log: true
 
 - name: Normalize the domain list to a list of dicts
-  ansible.builtin.set_fact:
-    mailcow_config_domains_existing: >-
-      {{ ((mailcow_config_domains_raw.content | from_json) is sequence
-          and mailcow_config_domains_raw.content | from_json
-               is not mapping)
-         | ternary(mailcow_config_domains_raw.content | from_json,
-                   [mailcow_config_domains_raw.content | from_json]
-                   if (mailcow_config_domains_raw.content | from_json
-                       | length > 0)
-                   else []) }}
+  ansible.builtin.include_tasks: normalize_list.yml
+  vars:
+    mailcow_config_list_content: "{{ mailcow_config_domains_raw.content }}"
+    mailcow_config_list_name: mailcow_config_domains_existing
 
 - name: Report the domains that would be created
   ansible.builtin.debug:
@@ -326,9 +315,10 @@
   when:
     - ansible_check_mode | default(false)
     - mailcow_config_domains_existing
-      | selectattr('domain', 'equalto', item.domain) | list | count == 0
+      | selectattr('domain_name', 'equalto', item.domain) | list | count == 0
 
 - name: Ensure each domain exists
+  delegate_to: localhost
   ansible.builtin.uri:
     url: "{{ mailcow_config_api_url }}/api/v1/add/domain"
     method: POST
@@ -352,7 +342,7 @@
   when:
     - not (ansible_check_mode | default(false))
     - mailcow_config_domains_existing
-      | selectattr('domain', 'equalto', mailcow_config_domain.domain)
+      | selectattr('domain_name', 'equalto', mailcow_config_domain.domain)
       | list | count == 0
 
 - name: Assert each domain add succeeded
@@ -391,6 +381,7 @@
   when: item.content is defined
 
 - name: Route the newly created domains through the relayhost
+  delegate_to: localhost
   ansible.builtin.uri:
     url: "{{ mailcow_config_api_url }}/api/v1/edit/domain"
     method: POST
@@ -467,6 +458,7 @@
     - (item.content | from_json | default({}, true)).pubkey is not defined
 
 - name: Generate a DKIM key where the domain has none
+  delegate_to: localhost
   ansible.builtin.uri:
     url: "{{ mailcow_config_api_url }}/api/v1/add/dkim"
     method: POST
@@ -528,12 +520,12 @@
 - name: Expose the DKIM TXT records as mailcow_config_dkim
   ansible.builtin.set_fact:
     mailcow_config_dkim: >-
-      {{ dict(zip(
-           (mailcow_config_dkim_final_reads.results | default([]))
-           | map(attribute='item.domain') | list,
-           (mailcow_config_dkim_final_reads.results | default([]))
-           | map(attribute='content') | map('from_json')
-           | map(attribute='dkim_txt', default='') | list)) }}
+      {{ mailcow_config_dkim | default({})
+         | combine({item.item.domain:
+                    (item.content | from_json).dkim_txt | default('', true)}) }}
+  loop: "{{ mailcow_config_dkim_final_reads.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.domain }}"
 
 # ---------------------------------------------------------------- mailboxes
 
@@ -551,31 +543,24 @@
   no_log: true
 
 - name: Normalize the mailbox list to a list of dicts
-  ansible.builtin.set_fact:
-    mailcow_config_mailboxes_existing: >-
-      {{ ((mailcow_config_mailboxes_raw.content | from_json) is sequence
-          and mailcow_config_mailboxes_raw.content | from_json
-               is not mapping)
-         | ternary(mailcow_config_mailboxes_raw.content | from_json,
-                   [mailcow_config_mailboxes_raw.content | from_json]
-                   if (mailcow_config_mailboxes_raw.content | from_json
-                       | length > 0)
-                   else []) }}
+  ansible.builtin.include_tasks: normalize_list.yml
+  vars:
+    mailcow_config_list_content: "{{ mailcow_config_mailboxes_raw.content }}"
+    mailcow_config_list_name: mailcow_config_mailboxes_existing
 
-- name: Compute the mailbox addresses that are missing
+# The Mailbox response identifies a mailbox by 'username' = local@domain
+# (openapi.yaml 616-617); the wanted entries are matched on that address.
+- name: Compute the mailboxes that are missing
   ansible.builtin.set_fact:
-    mailcow_config_mailbox_addresses: >-
-      {{ mailcow_config_mailboxes
-         | map(attribute='local_part')
-         | zip(mailcow_config_mailboxes | map(attribute='domain'))
-         | map('join', '@') | list }}
     mailcow_config_mailboxes_missing: >-
-      {{ mailcow_config_mailboxes
-         | zip(mailcow_config_mailbox_addresses) | list
-         | rejectattr(1, 'in',
-                      mailcow_config_mailboxes_existing
-                      | map(attribute='address') | list)
-         | map(attribute=0) | list }}
+      {{ mailcow_config_mailboxes_missing | default([])
+         + ([item] if (item.local_part ~ '@' ~ item.domain)
+                not in (mailcow_config_mailboxes_existing
+                        | map(attribute='username') | list)
+            else []) }}
+  loop: "{{ mailcow_config_mailboxes }}"
+  loop_control:
+    label: "{{ item.local_part }}@{{ item.domain }}"
 
 - name: Report the mailboxes that would be created
   ansible.builtin.debug:
@@ -601,6 +586,7 @@
   no_log: true
 
 - name: Ensure each mailbox exists
+  delegate_to: localhost
   ansible.builtin.uri:
     url: "{{ mailcow_config_api_url }}/api/v1/add/mailbox"
     method: POST
@@ -668,16 +654,10 @@
   no_log: true
 
 - name: Normalize the alias list to a list of dicts
-  ansible.builtin.set_fact:
-    mailcow_config_aliases_existing: >-
-      {{ ((mailcow_config_aliases_raw.content | from_json) is sequence
-          and mailcow_config_aliases_raw.content | from_json
-               is not mapping)
-         | ternary(mailcow_config_aliases_raw.content | from_json,
-                   [mailcow_config_aliases_raw.content | from_json]
-                   if (mailcow_config_aliases_raw.content | from_json
-                       | length > 0)
-                   else []) }}
+  ansible.builtin.include_tasks: normalize_list.yml
+  vars:
+    mailcow_config_list_content: "{{ mailcow_config_aliases_raw.content }}"
+    mailcow_config_list_name: mailcow_config_aliases_existing
 
 - name: Compute the alias addresses that are missing
   ansible.builtin.set_fact:
@@ -699,6 +679,7 @@
   when: ansible_check_mode | default(false)
 
 - name: Ensure each alias exists
+  delegate_to: localhost
   ansible.builtin.uri:
     url: "{{ mailcow_config_api_url }}/api/v1/add/alias"
     method: POST

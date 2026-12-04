@@ -1,0 +1,17 @@
+---
+# The one shared list-vs-dict normalization for every mailcow GET response:
+# the API returns a list, a bare object when the route matched a single item,
+# and {} / [] when there is nothing (facts.md section 8; the domain list
+# schema is array-or-object at openapi.yaml 8355-8360).
+# Callers pass both parameters through include_tasks vars:
+#   mailcow_config_list_content - the registered response's .content string
+#   mailcow_config_list_name    - the fact name to set with the list
+- name: Normalize {{ mailcow_config_list_name }} to a list of dicts
+  ansible.builtin.set_fact:
+    "{{ mailcow_config_list_name }}": >-
+      {{ [] if not mailcow_config_list_parsed
+         else ([mailcow_config_list_parsed]
+               if mailcow_config_list_parsed is mapping
+               else mailcow_config_list_parsed) }}
+  vars:
+    mailcow_config_list_parsed: "{{ mailcow_config_list_content | from_json }}"

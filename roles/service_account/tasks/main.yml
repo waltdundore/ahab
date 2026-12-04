@@ -1,0 +1,112 @@
+---
+# service_account — the one account automation uses on a node, reachable by key.
+# Purpose:  a named account with its own group, its SSH keys, a visudo-checked
+#           sudo rule, and SELinux labels sshd will read.
+# Consumes: service_account_name, service_account_authorized_keys (required);
+#           the shape knobs in defaults/main.yml.
+# Affects:  the user and group, ~/.ssh and authorized_keys, the sudoers
+#           drop-in (and any listed for removal), SELinux labels on ~/.ssh.
+# Notes:    the sudo rule is installed last and only after visudo accepts it,
+#           so a bad rule can never replace a working one.
+
+- name: Assert the site named the account and gave it at least one key
+  ansible.builtin.assert:
+    that:
+      - service_account_name | default('') | length > 0
+      - service_account_name is match('^[a-z_][a-z0-9_-]*$')
+      - service_account_key_lines | length > 0
+    fail_msg: >-
+      service_account needs service_account_name (a valid user name) and at
+      least one key in service_account_authorized_keys, from the site's
+      inventory. Got name={{ service_account_name | default('UNSET') }},
+      keys={{ service_account_key_lines | length }}. An account with no key
+      and a locked password cannot be reached at all.
+  vars:
+    # A string is split into lines BEFORE trimming: mapping over a bare string
+    # iterates characters and would write one character per line.
+    service_account_key_lines: &keylines >-
+      {{ ((service_account_authorized_keys | default('')).split('\n')
+          if service_account_authorized_keys | default('') is string
+          else service_account_authorized_keys)
+         | map('string') | map('trim') | reject('equalto', '') | list }}
+
+- name: Normalize the authorized keys
+  ansible.builtin.set_fact:
+    service_account_key_lines: *keylines
+
+- name: Create the account's group
+  ansible.builtin.group:
+    name: "{{ service_account_name }}"
+    state: present
+
+- name: Create the account
+  ansible.builtin.user:
+    name: "{{ service_account_name }}"
+    group: "{{ service_account_name }}"
+    groups: "{{ service_account_groups }}"
+    append: true
+    home: "{{ service_account_home }}"
+    shell: "{{ service_account_shell }}"
+    create_home: true
+    password_lock: "{{ service_account_password_lock | bool }}"
+    state: present
+
+- name: Create ~/.ssh (0700; sshd's StrictModes refuses anything looser)
+  ansible.builtin.file:
+    path: "{{ service_account_home }}/.ssh"
+    state: directory
+    owner: "{{ service_account_name }}"
+    group: "{{ service_account_name }}"
+    mode: "0700"
+
+- name: Write authorized_keys whole (exclusive)
+  ansible.builtin.copy:
+    dest: "{{ service_account_home }}/.ssh/authorized_keys"
+    content: "{{ service_account_key_lines | join('\n') }}\n"
+    owner: "{{ service_account_name }}"
+    group: "{{ service_account_name }}"
+    mode: "0600"
+  when: service_account_exclusive_keys | bool
+
+- name: Add each authorized key (accumulate-only)
+  ansible.builtin.lineinfile:
+    path: "{{ service_account_home }}/.ssh/authorized_keys"
+    line: "{{ item }}"
+    create: true
+    owner: "{{ service_account_name }}"
+    group: "{{ service_account_name }}"
+    mode: "0600"
+  loop: "{{ service_account_key_lines }}"
+  loop_control:
+    label: "{{ item.split() | first }} …{{ item[-12:] }}"
+  when: not (service_account_exclusive_keys | bool)
+
+# Files Ansible writes into a home directory can carry the wrong SELinux type,
+# and on an enforcing host sshd then silently ignores authorized_keys.
+- name: Look for restorecon
+  ansible.builtin.stat:
+    path: /usr/sbin/restorecon
+  register: service_account_restorecon
+
+- name: Relabel ~/.ssh with the policy's SELinux context
+  ansible.builtin.command:
+    cmd: /usr/sbin/restorecon -Rv {{ service_account_home }}/.ssh
+  register: service_account_relabel
+  changed_when: service_account_relabel.stdout | length > 0
+  when: service_account_restorecon.stat.exists
+
+- name: Remove retired sudoers drop-ins
+  ansible.builtin.file:
+    path: "/etc/sudoers.d/{{ item }}"
+    state: absent
+  loop: "{{ service_account_remove_sudoers }}"
+  when: item != service_account_name
+
+- name: Install the sudo rule (checked by visudo first, mode 0440)
+  ansible.builtin.copy:
+    dest: "{{ service_account_sudoers_file }}"
+    content: "{{ service_account_sudo_rule }}\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s

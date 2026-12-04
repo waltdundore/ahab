@@ -1,0 +1,28 @@
+---
+# service_account — role defaults: the SHAPE of the one account automation
+# uses on a node. The account NAME and its KEYS are site data with no default
+# here; tasks/main.yml asserts both before anything on the host changes.
+
+# Required (no defaults): service_account_name, service_account_authorized_keys
+# (a list of public keys, or one string with one key per line).
+
+service_account_shell: /bin/bash
+service_account_home: "/home/{{ service_account_name }}"
+
+# Extra groups (e.g. the admin group). Appended, never replacing other groups.
+service_account_groups: []
+
+# true: no password can authenticate; the key is the only way in. A site that
+# still sets this account's password somewhere must pass false until it stops.
+service_account_password_lock: true
+
+# true: authorized_keys is written whole, so a key removed from the site's list
+# is removed from the node. false: keys are only added (accumulate-only).
+service_account_exclusive_keys: true
+
+# NOPASSWD: become over pubkey SSH has no password to give.
+service_account_sudo_rule: "{{ service_account_name }} ALL=(ALL) NOPASSWD: ALL"
+service_account_sudoers_file: "/etc/sudoers.d/{{ service_account_name }}"
+
+# Other /etc/sudoers.d drop-ins to remove (stale grants a site retires).
+service_account_remove_sudoers: []

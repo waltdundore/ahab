@@ -17,7 +17,7 @@
 # program tooling, legacy playbooks) is listed in build_ignore below.
 namespace: dundore
 name: ahab
-version: 0.3.1
+version: 0.4.0
 readme: README.md
 authors:
   - Dundore homelab

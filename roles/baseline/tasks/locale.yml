@@ -1,0 +1,36 @@
+---
+# Locale and timezone configuration.
+
+- name: Set system timezone
+  community.general.timezone:
+    name: "{{ baseline_timezone }}"
+
+- name: Install language pack (RedHat)
+  ansible.builtin.package:
+    name: "glibc-langpack-{{ baseline_locale[:2] }}"
+    state: present
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Set system locale (RedHat)
+  ansible.builtin.lineinfile:
+    path: /etc/locale.conf
+    regexp: '^LANG='
+    line: "LANG={{ baseline_locale }}"
+    create: true
+    mode: "0644"
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Generate locale (Debian)
+  community.general.locale_gen:
+    name: "{{ baseline_locale }}"
+    state: present
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Set system locale (Debian)
+  ansible.builtin.lineinfile:
+    path: /etc/default/locale
+    regexp: '^LANG='
+    line: "LANG={{ baseline_locale }}"
+    create: true
+    mode: "0644"
+  when: ansible_facts['os_family'] == 'Debian'

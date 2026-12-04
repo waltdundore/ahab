@@ -1,0 +1,7 @@
+# /etc/dnf/automatic.conf — managed by dundore.ahab.baseline.
+# Security-only automatic updates; reboot is never performed by the timer.
+# NOTE: dnf reads these from [commands], not [command line].
+[commands]
+apply_updates = {{ baseline_dnf_automatic_apply_updates }}
+upgrade_type = {{ baseline_dnf_automatic_upgrade_type }}
+random_sleep = {{ baseline_dnf_automatic_random_sleep }}

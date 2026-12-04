@@ -1,0 +1,7 @@
+# /etc/ssh/sshd_config.d/00-ahab-baseline.conf
+# Managed by dundore.ahab.baseline.
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+X11Forwarding no
+AllowUsers {{ baseline_sshd_allow_users | join(' ') }}

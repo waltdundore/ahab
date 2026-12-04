@@ -1,0 +1,13 @@
+---
+# Audit logging.
+
+- name: Install auditd
+  ansible.builtin.package:
+    name: "{{ baseline_audit_package }}"
+    state: present
+
+- name: Ensure auditd is enabled and started
+  ansible.builtin.systemd:
+    name: auditd
+    state: started
+    enabled: true

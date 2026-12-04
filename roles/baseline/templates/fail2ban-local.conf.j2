@@ -1,0 +1,14 @@
+# /etc/fail2ban/jail.d/local.conf — managed by dundore.ahab.baseline.
+# sshd jail; banaction matches the active firewall backend.
+[DEFAULT]
+banaction = {{ baseline_fail2ban_banaction }}
+maxretry = {{ baseline_fail2ban_maxretry }}
+bantime  = {{ baseline_fail2ban_bantime }}
+findtime = {{ baseline_fail2ban_findtime }}
+
+[sshd]
+enabled = true
+port    = ssh
+# Read sshd from the journal: Debian 12 has no /var/log/auth.log, and the
+# file backend there fails with "Have not found any log file for sshd jail".
+backend = systemd

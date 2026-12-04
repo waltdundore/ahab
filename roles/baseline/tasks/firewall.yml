@@ -1,0 +1,119 @@
+---
+# Firewall configuration (firewalld on RedHat, ufw on Debian).
+
+- name: Install firewalld (RedHat)
+  ansible.builtin.package:
+    name:
+      - firewalld
+      - python3-firewall
+    state: present
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Ensure firewalld is enabled and started (RedHat)
+  ansible.builtin.systemd:
+    name: firewalld
+    state: started
+    enabled: true
+  when: ansible_facts['os_family'] == 'RedHat'
+
+# firewalld creates zones in permanent config only ("Zone operations must be
+# permanent"; immediate: true is refused, measured on Fedora 43), so a new
+# zone becomes live through a reload.
+- name: Ensure firewall zone exists (RedHat)
+  ansible.posix.firewalld:
+    zone: "{{ baseline_firewall_zone }}"
+    state: present
+    permanent: true
+  register: baseline_firewall_zone_created
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Load a newly created zone (RedHat)
+  ansible.builtin.service:
+    name: firewalld
+    state: reloaded
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - baseline_firewall_zone_created is changed
+
+- name: Ensure firewall services are open (RedHat)
+  ansible.posix.firewalld:
+    zone: "{{ baseline_firewall_zone }}"
+    service: "{{ item }}"
+    state: enabled
+    immediate: true
+    permanent: true
+  loop: "{{ ['ssh'] + baseline_firewall_services }}"
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Ensure firewall rich rules (RedHat)
+  ansible.posix.firewalld:
+    zone: "{{ baseline_firewall_zone }}"
+    rich_rule: "{{ item }}"
+    state: enabled
+    immediate: true
+    permanent: true
+  loop: "{{ baseline_firewall_rich_rules }}"
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - baseline_firewall_rich_rules | length > 0
+
+- name: Bind interfaces to firewall zone (RedHat)
+  ansible.posix.firewalld:
+    zone: "{{ baseline_firewall_zone }}"
+    interface: "{{ item }}"
+    state: enabled
+    immediate: true
+    permanent: true
+  loop: "{{ baseline_firewall_interfaces }}"
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - baseline_firewall_interfaces | length > 0
+
+- name: Read the default firewall zone (RedHat)
+  ansible.builtin.command:
+    cmd: firewall-cmd --get-default-zone
+  register: baseline_firewall_default_zone
+  changed_when: false
+  check_mode: false
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - baseline_firewall_set_default_zone | bool
+
+- name: Set the default firewall zone (RedHat)
+  ansible.builtin.command:
+    cmd: "firewall-cmd --set-default-zone={{ baseline_firewall_zone }}"
+  changed_when: true
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - baseline_firewall_set_default_zone | bool
+    - baseline_firewall_default_zone.stdout | trim != baseline_firewall_zone
+
+- name: Install ufw (Debian)
+  ansible.builtin.package:
+    name: ufw
+    state: present
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Allow SSH in ufw (Debian)
+  community.general.ufw:
+    rule: allow
+    name: OpenSSH
+  when: ansible_facts['os_family'] == 'Debian'
+
+# ufw's `name` takes app profiles only (`http` has none: "Could not find a
+# profile matching 'http'", measured on Debian 12). As a port, ufw resolves a
+# service name through /etc/services, the same names firewalld uses for the
+# common services.
+- name: Allow custom services in ufw (Debian)
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+  loop: "{{ baseline_firewall_services }}"
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Enable ufw with default deny (Debian)
+  community.general.ufw:
+    state: enabled
+    policy: deny
+    direction: incoming
+  when: ansible_facts['os_family'] == 'Debian'

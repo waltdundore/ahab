@@ -1,0 +1,47 @@
+---
+# Automatic security updates.
+
+- name: Install dnf-automatic (RedHat)
+  ansible.builtin.package:
+    name: dnf-automatic
+    state: present
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Deploy dnf-automatic config (RedHat)
+  ansible.builtin.template:
+    src: dnf-automatic.conf.j2
+    dest: /etc/dnf/automatic.conf
+    mode: "0644"
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Gather package facts for dnf-automatic timer gate (RedHat)
+  ansible.builtin.package_facts:
+    manager: auto
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Enable dnf-automatic timer (RedHat)
+  ansible.builtin.systemd:
+    name: "{{ baseline_dnf_automatic_timer }}"
+    state: started
+    enabled: true
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - not ansible_check_mode or 'dnf-automatic' in ansible_facts.packages
+
+- name: Install unattended-upgrades (Debian)
+  ansible.builtin.package:
+    name: unattended-upgrades
+    state: present
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Enable unattended-upgrades (Debian)
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      APT::Periodic::AutocleanInterval "7";
+    owner: root
+    group: root
+    mode: "0644"
+  when: ansible_facts['os_family'] == 'Debian'

@@ -1,0 +1,30 @@
+---
+# baseline — role defaults.
+# Site-specific values (timezone, locale, firewall zone/services, sshd allow
+# users) MUST be defined in inventory/group_vars/all.yml. They are asserted
+# in tasks/main.yml.
+
+# Feature toggles (default to enabled)
+baseline_locale_enabled: true
+baseline_updates_enabled: true
+baseline_auditd_enabled: true
+baseline_fail2ban_enabled: true
+baseline_firewall_enabled: true
+baseline_sshd_hardening_enabled: true
+
+# dnf-automatic settings (RedHat)
+baseline_dnf_automatic_apply_updates: "yes"
+baseline_dnf_automatic_upgrade_type: "security"
+baseline_dnf_automatic_random_sleep: 120
+# dnf5 hosts must be checked on a host run for the correct timer name
+baseline_dnf_automatic_timer: dnf-automatic.timer
+
+# fail2ban settings
+baseline_fail2ban_maxretry: 5
+baseline_fail2ban_bantime: "1h"
+baseline_fail2ban_findtime: "10m"
+
+# firewall settings
+baseline_firewall_rich_rules: []
+baseline_firewall_interfaces: []
+baseline_firewall_set_default_zone: true

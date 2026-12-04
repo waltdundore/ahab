@@ -1,0 +1,69 @@
+---
+# baseline — OS baseline for RedHat and Debian hosts.
+# Purpose:  automatic security updates, locale/timezone, auditd, fail2ban,
+#           firewalld, and sshd hardening.
+# Consumes: baseline_timezone, baseline_locale, baseline_firewall_zone,
+#           baseline_firewall_services, baseline_sshd_allow_users.
+# Affects:  system packages, /etc/dnf/automatic.conf, /etc/apt/apt.conf.d,
+#           /etc/fail2ban/jail.d/local.conf, /etc/ssh/sshd_config.d/,
+#           firewalld zones, auditd service.
+# Notes:    Tailscale, users, and /etc/hosts are site concerns and NOT
+#           managed here. sshd hardening validates config before reload.
+
+- name: Assert supported OS family
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] in ['RedHat', 'Debian']
+    fail_msg: >-
+      Unsupported OS family: {{ ansible_facts['os_family'] }}.
+      This role supports RedHat and Debian only.
+
+- name: Assert site provides required variables
+  ansible.builtin.assert:
+    that:
+      - baseline_timezone is defined
+      - baseline_locale is defined
+      - baseline_firewall_zone is defined
+      - baseline_firewall_services is defined
+      - baseline_sshd_allow_users is defined
+      - baseline_sshd_allow_users | length > 0
+    fail_msg: >-
+      Missing required baseline variables. Ensure baseline_timezone,
+      baseline_locale, baseline_firewall_zone, baseline_firewall_services,
+      and baseline_sshd_allow_users (non-empty list) are defined in
+      inventory/group_vars/all.yml.
+
+- name: Set OS-family-dependent variables
+  ansible.builtin.set_fact:
+    baseline_ssh_service_name: >-
+      {{ 'ssh' if ansible_facts['os_family'] == 'Debian' else 'sshd' }}
+    baseline_audit_package: >-
+      {{ 'auditd' if ansible_facts['os_family'] == 'Debian' else 'audit' }}
+    baseline_fail2ban_package: fail2ban
+    baseline_fail2ban_banaction: >-
+      {{ 'ufw' if ansible_facts['os_family'] == 'Debian'
+         else 'firewallcmd-ipset' }}
+
+- name: Include locale and timezone tasks
+  ansible.builtin.include_tasks: locale.yml
+  when: baseline_locale_enabled | bool
+
+- name: Include security updates tasks
+  ansible.builtin.include_tasks: updates.yml
+  when: baseline_updates_enabled | bool
+
+- name: Include auditd tasks
+  ansible.builtin.include_tasks: auditd.yml
+  when: baseline_auditd_enabled | bool
+
+- name: Include fail2ban tasks
+  ansible.builtin.include_tasks: fail2ban.yml
+  when: baseline_fail2ban_enabled | bool
+
+- name: Include firewall tasks
+  ansible.builtin.include_tasks: firewall.yml
+  when: baseline_firewall_enabled | bool
+
+- name: Include sshd hardening tasks
+  ansible.builtin.include_tasks: sshd.yml
+  when: baseline_sshd_hardening_enabled | bool

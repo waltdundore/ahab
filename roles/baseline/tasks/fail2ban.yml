@@ -1,0 +1,25 @@
+---
+# Fail2ban configuration.
+
+# python3-systemd lets fail2ban read the journal (the jail's backend); Fedora's
+# fail2ban already pulls it in.
+- name: Install fail2ban
+  ansible.builtin.package:
+    name: >-
+      {{ [baseline_fail2ban_package]
+         + (['python3-systemd'] if ansible_facts['os_family'] == 'Debian'
+            else []) }}
+    state: present
+
+- name: Deploy fail2ban local jail config
+  ansible.builtin.template:
+    src: fail2ban-local.conf.j2
+    dest: /etc/fail2ban/jail.d/local.conf
+    mode: "0644"
+  notify: Restart fail2ban
+
+- name: Ensure fail2ban is enabled and started
+  ansible.builtin.systemd:
+    name: fail2ban
+    state: started
+    enabled: true

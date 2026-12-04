@@ -5,8 +5,8 @@
 # asserts them, so a missing value fails before anything on the host
 # changes.
 
-# Required (no defaults): compose_app_name, compose_app_repo,
-# compose_app_version.
+# Required (no defaults): compose_app_name, and one source: compose_app_src,
+# or compose_app_repo + compose_app_version (see tasks/main.yml).
 
 # Where the module checkout lives on the host.
 compose_app_dir: "/opt/{{ compose_app_name }}"

@@ -1,38 +1,66 @@
 ---
 # compose_app — run one module's compose stack from its own repo, pinned ref.
 # Purpose:  a site deploys a module (an app repo that ships compose.yaml) by
-#           naming the repo, the ref, and its own proxy/network layer — nothing
+#           naming its source and its own proxy/network layer — nothing
 #           module-specific is written into the site.
-# Consumes: compose_app_name, compose_app_repo, compose_app_version (required);
+# Source:   EITHER compose_app_src (a module directory on the controller, e.g.
+#           a git submodule the site pins; copied to the host, so the host
+#           needs no git credential) OR compose_app_repo + compose_app_version
+#           (the host clones a repo it can read at a pinned ref).
+# Consumes: compose_app_name and one source (required);
 #           compose_app_dir, compose_app_files, compose_app_site_override,
 #           compose_app_env, compose_app_health_url/_status (defaults/main.yml).
 #           Needs docker with the compose plugin (dundore.ahab.docker) and git.
-# Affects:  {{ compose_app_dir }} (git checkout; compose.site.yaml and .env when
-#           set), the compose project named compose_app_name.
-# Notes:    the checkout is never force-reset: local edits on the host make the
-#           git task fail instead of being thrown away silently.
+# Affects:  {{ compose_app_dir }} (module files; compose.site.yaml and .env
+#           when set), the compose project named compose_app_name.
+# Notes:    a host checkout is never force-reset: local edits on the host make
+#           the git task fail instead of being thrown away silently. The copy
+#           source overwrites changed files but does not delete files the
+#           module dropped.
 
-- name: Assert the calling site named the module, its repo and a ref
+- name: Assert the calling site named the module and exactly one source
   ansible.builtin.assert:
     that:
       - compose_app_name is defined
       - compose_app_name is match('^[a-z0-9][a-z0-9_-]*$')
-      - compose_app_repo is defined
-      - compose_app_repo | length > 0
-      - compose_app_version is defined
-      - compose_app_version | length > 0
       - compose_app_files | length > 0
+      - (compose_app_src | default('') | length > 0) !=
+        (compose_app_repo | default('') | length > 0)
+      - compose_app_repo | default('') | length == 0 or
+        compose_app_version | default('') | length > 0
     fail_msg: >-
-      compose_app needs compose_app_name (lowercase, [a-z0-9_-]),
-      compose_app_repo and compose_app_version (a tag or commit) from the
-      calling site; got name={{ compose_app_name | default('UNSET') }},
+      compose_app needs compose_app_name (lowercase, [a-z0-9_-]) and exactly
+      one source: compose_app_src (controller directory) OR compose_app_repo
+      with compose_app_version (tag or commit). Got
+      name={{ compose_app_name | default('UNSET') }},
+      src={{ compose_app_src | default('UNSET') }},
       repo={{ compose_app_repo | default('UNSET') }},
       version={{ compose_app_version | default('UNSET') }}.
+
+- name: Assert the controller-side module directory holds its compose files
+  ansible.builtin.assert:
+    that:
+      - (compose_app_src ~ '/' ~ item) is file
+    fail_msg: >-
+      {{ compose_app_src }}/{{ item }} is missing on the controller — for a git
+      submodule, run `git submodule update --init` in the site repo first.
+  loop: "{{ compose_app_files }}"
+  delegate_to: localhost
+  become: false
+  when: compose_app_src | default('') | length > 0
+
+- name: Copy the module from the controller
+  ansible.builtin.copy:
+    src: "{{ compose_app_src | regex_replace('/+$', '') }}/"
+    dest: "{{ compose_app_dir }}/"
+    mode: preserve
+  when: compose_app_src | default('') | length > 0
 
 - name: Ensure git is installed
   ansible.builtin.package:
     name: git
     state: present
+  when: compose_app_repo | default('') | length > 0
 
 - name: Check out the module at the pinned ref
   ansible.builtin.git:
@@ -40,6 +68,7 @@
     dest: "{{ compose_app_dir }}"
     version: "{{ compose_app_version }}"
     force: false
+  when: compose_app_repo | default('') | length > 0
 
 - name: Write the site layer (compose.site.yaml)
   ansible.builtin.copy:

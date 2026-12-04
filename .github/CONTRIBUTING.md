@@ -68,7 +68,7 @@ Thank you for your interest in contributing to Ahab! This document provides guid
 3. **Make changes**: Follow the guidelines above
 4. **Test thoroughly**: Ensure all tests pass
 5. **Update docs**: Include documentation updates
-6. **Submit PR**: Target the `dev` branch, not `main`
+6. **Submit PR**: Target the `dev` branch
 
 ### PR Requirements
 
@@ -83,7 +83,7 @@ Thank you for your interest in contributing to Ahab! This document provides guid
 1. **Automated checks**: CI/CD runs tests and security scans
 2. **Manual review**: Maintainers review code and approach
 3. **Testing**: Changes tested on multiple platforms
-4. **Merge**: Approved changes merged to `dev`, then promoted to `main`
+4. **Merge**: Approved changes merged to `dev`, then promoted to `prod`
 
 ## Community Guidelines
 

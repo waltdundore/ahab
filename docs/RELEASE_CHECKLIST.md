@@ -82,6 +82,6 @@ After pushing:
 ## Contact
 
 If stuck: Open issue with:
-- Output of `make release-check`
+- Output of `make check-prerequisites` and `make status`
 - Git log: `git log --oneline -5`
 - Error messages

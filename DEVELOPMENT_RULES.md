@@ -474,7 +474,7 @@ See [ABOUT.md](ABOUT.md#release-requirements) for complete release process.
 2. Docker Compose generation works
 3. All working tests pass
 4. Raspberry Pi tests pass
-5. Dev server tests pass (d701.dundore.net)
+5. Dev server tests pass (dev.dundore.net)
 6. Documentation updated
 7. All four repositories tagged
 8. Release notes written

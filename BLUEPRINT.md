@@ -344,19 +344,19 @@ decision **2026-10-09**. Relicensing off the earlier non-commercial license was 
 
 ## Promotion Model — branches, OS map, gates
 
-`development` and `production` branches carry slightly different code BY DESIGN
+`dev` and `prod` branches carry slightly different code BY DESIGN
 (env values differ), converging via merge. Promotion is one-way and gated:
 every jump right requires the stage before it GREEN in kuma, evidence attached.
 
 ```
- development branch
+ dev branch
    → vagrant debian13  (tests ARM/Debian code path)
    → RPi test units    (arm1/arm2/armdev — TRULY TEST MACHINES, not dev/prod)
    → vagrant fedora43  (tests x86/Fedora code path — d701 & sager OS)
    → sager             (DEV box, fedora43) — push, verify kuma green
-   → merge development → production
+   → merge dev → prod
    → d701              (PROD box, fedora43) — push, verify kuma green
- production branch
+ prod branch
 ```
 
 | Vagrant box | Tests code for | Role |

@@ -72,8 +72,8 @@ Dead links are 0 in live docs — the 2026-12-01 pass held. The remaining defect
 
 ## 4. Semantic pass — live docs vs verified facts
 
-Worker pass: 135 chunks over every live `.md`, 216 quote-anchored findings
-(181 + 35). Every finding below was re-read against the source by hand; the rest
+Worker pass: 135 chunks over every live `.md` (run complete), 217 quote-anchored findings
+(181 + 36). Every finding below was re-read against the source by hand; the rest
 were rejected (listed at the end). Grouped by what fixes them, worst first.
 
 **S-1 — host inversion (wrong machine gets prod). Severity: high.**
@@ -117,7 +117,7 @@ were rejected (listed at the end). Grouped by what fixes them, worst first.
 `make preview` (dnscontrol); ahab `START_HERE.md:106`, `README.md:6`, module-0 `make help`;
 statements that the trunk is `prod`; ahab `docs/learn/README.md:35` (module-0 says run `lab-*` in dundore-homelab);
 `roles/netbox` cited from homelab skills (`openbao-secrets:22`, `postgres-state:11` — the role exists in homelab);
-`roles/banking_app/README.md:4` (sager = dev is correct). `make rollback-last` exists.
+`roles/banking_app/README.md:4` (sager = dev is correct). `make rollback-last` and `make setup-secrets` (`docs/SECRETS_ARCHITECTURE.md:33`) exist.
 
 **Owner of the fixes:** S-1 and S-2 in geekend ride with the geekend → homelab fold (the
 §F text is replaced, not patched). Everything else is a docs PR per repo. Per the

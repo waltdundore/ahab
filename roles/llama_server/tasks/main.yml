@@ -3,7 +3,10 @@
 # Purpose:  a named model served on a host:port that survives reboots as a
 #           systemd service — never a tmux session.
 # Consumes: llama_server_bin, llama_server_user, llama_server_model (required);
-#           the shape knobs in defaults/main.yml.
+#           the shape knobs in defaults/main.yml. A non-empty
+#           llama_server_spec_type unlocks --spec-draft-hf, -md and
+#           --spec-draft-n-max (asserted); --chat-template-kwargs takes one
+#           JSON-object string as a single argv element.
 # Affects:  /etc/systemd/system/<llama_server_unit_name>.service and whether
 #           it is enabled and running. Nothing else on the host changes.
 # Notes:    the account must already exist (the role never creates users);
@@ -19,15 +22,29 @@
       - llama_server_port | int > 0
       - llama_server_port | int < 65536
       - llama_server_ctx | int >= 0
+      - llama_server_parallel | int >= 0
       - llama_server_extra_args | default([]) is sequence
+      - llama_server_chat_template_kwargs | default({}) is mapping
+      - llama_server_kv_unified_per_slot | int >= 0
+      - llama_server_spec_draft_n_max | int >= 0
+      - llama_server_spec_draft_n_max | int == 0
+        or llama_server_spec_type | default('') | length > 0
+      - llama_server_spec_draft_hf | default('') | length == 0
+        or llama_server_spec_type | default('') | length > 0
+      - llama_server_spec_draft_model | default('') | length == 0
+        or llama_server_spec_type | default('') | length > 0
     fail_msg: >-
       llama_server needs llama_server_bin, llama_server_user and
       llama_server_model from the site's inventory, and sane knobs
-      (port 1-65535, ctx >= 0, extra_args a list). Got
+      (port 1-65535, ctx/parallel/kv_unified_per_slot/spec_draft_n_max >= 0,
+      extra_args a list, chat_template_kwargs a mapping). A draft repo
+      (-md / --spec-draft-hf) or --spec-draft-n-max may only be set when
+      llama_server_spec_type is non-empty. Got
       bin={{ llama_server_bin | default('UNSET') }},
       user={{ llama_server_user | default('UNSET') }},
       model={{ llama_server_model | default('UNSET') }},
-      port={{ llama_server_port | default('UNSET') }}.
+      port={{ llama_server_port | default('UNSET') }},
+      spec_type={{ llama_server_spec_type | default('UNSET') }}.
 
 - name: Assert the account already exists
   ansible.builtin.getent:
@@ -56,13 +73,28 @@
           '--port', llama_server_port | string]
          + (['--ctx-size', llama_server_ctx | string]
             if llama_server_ctx | int > 0 else [])
-         + ['--parallel', llama_server_parallel | string,
-            '-hf', llama_server_model]
-         + (['-md', llama_server_draft, '--spec-type', 'draft-mtp',
-             '--spec-draft-n-max', '5']
-            if llama_server_draft | default('') | length > 0 else [])
-         + ([] if llama_server_reasoning_preserve | bool
-            else ['--no-reasoning-preserve'])
+         + (['--parallel', llama_server_parallel | string]
+            if llama_server_parallel | int > 0 else [])
+         + ['-hf', llama_server_model]
+         + (['--spec-type', llama_server_spec_type]
+            if llama_server_spec_type | default('') | length > 0 else [])
+         + (['--spec-draft-n-max', llama_server_spec_draft_n_max | string]
+            if llama_server_spec_draft_n_max | int > 0 else [])
+         + (['--spec-draft-hf', llama_server_spec_draft_hf]
+            if llama_server_spec_draft_hf | default('') | length > 0 else [])
+         + (['-md', llama_server_spec_draft_model]
+            if llama_server_spec_draft_model | default('') | length > 0 else [])
+         + ([] if llama_server_reasoning_preserve is none else
+            (['--reasoning-preserve']
+             if llama_server_reasoning_preserve | bool
+             else ['--no-reasoning-preserve']))
+         + (['--chat-template-kwargs',
+             llama_server_chat_template_kwargs | to_json]
+            if llama_server_chat_template_kwargs | default({}) | length > 0
+            else [])
+         + (['--kv-unified-per-slot',
+             llama_server_kv_unified_per_slot | string]
+            if llama_server_kv_unified_per_slot | int > 0 else [])
          + llama_server_extra_args | map('string') | list }}
 
 - name: Install the systemd unit

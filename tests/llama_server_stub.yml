@@ -1,10 +1,13 @@
 ---
 # tests/llama_server_stub.yml — exercises roles/llama_server against a stub
-# binary instead of a real llama.cpp build: /usr/local/bin/llama-stub ignores
-# every argument except --host/--port/-hf and serves GET /v1/models returning
-# {"data":[{"id":"<-hf value>"}]}. That is exactly the contract the role's
-# readiness wait checks, so the play proves the whole path — asserts, unit
-# render, systemd enable+start, /v1/models poll — without a multi-GB model.
+# binary instead of a real llama.cpp build: /usr/local/bin/llama-stub records
+# its FULL argv (one argument per line) to /run/llama-stub-argv.txt, then
+# ignores every argument except --host/--port/-hf and serves GET /v1/models
+# returning {"data":[{"id":"<-hf value>"}]}. That is exactly the contract the
+# role's readiness wait checks, so the play proves the whole path — asserts,
+# unit render, systemd enable+start, /v1/models poll, and the EXACT argv the
+# role built (including that --chat-template-kwargs' JSON object arrives as
+# one single argv element) — without a multi-GB model.
 #
 # Run on a Linux lab VM (Claude runs this; it is NOT run in CI here):
 #   ansible-playbook -i <inventory> tests/llama_server_stub.yml
@@ -12,6 +15,7 @@
 # Expected: PLAY RECAP with 0 failures; on the host,
 #   systemctl status llama-server-stub-test   -> running
 #   curl http://127.0.0.1:19931/v1/models -> {"data": [{"id": "stub/model:Q1"}]}
+#   cat /run/llama-stub-argv.txt -> the exact argv asserted below
 
 - name: Verify roles/llama_server against a stub llama.cpp binary
   hosts: llama_stub_test
@@ -26,6 +30,38 @@
     llama_server_port: 19931
     llama_server_unit_name: llama-server-stub-test
     llama_server_ready_timeout: 120
+    # The knobs this test proves end-to-end in the rendered argv.
+    llama_server_ctx: 1048576
+    llama_server_parallel: 4
+    llama_server_spec_type: draft-mtp
+    llama_server_spec_draft_n_max: 3
+    llama_server_reasoning_preserve: true
+    llama_server_chat_template_kwargs:
+      preserve_thinking: true
+    llama_server_kv_unified_per_slot: 262144
+    # argv the role must hand the binary: sys.argv[1:] of the unit, one
+    # element per line of /run/llama-stub-argv.txt.
+    llama_stub_expected_argv:
+      - serve
+      - "--host"
+      - "127.0.0.1"
+      - "--port"
+      - "19931"
+      - "--ctx-size"
+      - "1048576"
+      - "--parallel"
+      - "4"
+      - "-hf"
+      - "stub/model:Q1"
+      - "--spec-type"
+      - "draft-mtp"
+      - "--spec-draft-n-max"
+      - "3"
+      - "--reasoning-preserve"
+      - "--chat-template-kwargs"
+      - '{"preserve_thinking": true}'
+      - "--kv-unified-per-slot"
+      - "262144"
 
   tasks:
     - name: Install the stub binary
@@ -36,9 +72,10 @@
         mode: '0755'
         content: |
           #!/usr/bin/env python3
-          """Stub llama.cpp server: serves GET /v1/models from -hf."""
+          """Stub llama.cpp server: records argv, serves GET /v1/models."""
           import argparse
           import json
+          import sys
           from http.server import BaseHTTPRequestHandler, HTTPServer
 
           parser = argparse.ArgumentParser(add_help=False)
@@ -46,6 +83,10 @@
           parser.add_argument("--port", type=int, default=9931)
           parser.add_argument("-hf", dest="hf", default="unknown/model")
           args, _ignored = parser.parse_known_args()
+
+          # One argv element per line so the test can assert the exact list.
+          with open("/run/llama-stub-argv.txt", "w") as fh:
+              fh.write("\n".join(sys.argv[1:]) + "\n")
 
 
           class Handler(BaseHTTPRequestHandler):
@@ -67,11 +108,54 @@
 
           HTTPServer((args.host, args.port), Handler).serve_forever()
 
+    # The unit runs as llama_server_user (nobody here), which cannot create
+    # files in /run; pre-create the argv log owned by the service account.
+    - name: Pre-create the stub argv log so the service account can write it
+      ansible.builtin.copy:
+        dest: /run/llama-stub-argv.txt
+        content: ""
+        owner: "{{ llama_server_user }}"
+        mode: '0644'
+        # Only when absent: on a re-run the unit is unchanged, the stub is not
+        # restarted, and the argv it recorded at start must survive.
+        force: false
+
     # Resolved via the repo-root ansible.cfg (roles_path = roles); run the
     # playbook from the repository root.
     - name: Run the role against the stub
       ansible.builtin.include_role:
         name: llama_server
+
+    - name: Slurp the argv the stub binary actually received
+      ansible.builtin.slurp:
+        src: /run/llama-stub-argv.txt
+      register: llama_stub_argv_file
+
+    - name: Assert the stub received exactly the argv this test's vars build
+      ansible.builtin.assert:
+        that:
+          - (llama_stub_argv_file.content | b64decode).splitlines()
+            == llama_stub_expected_argv
+        fail_msg: >-
+          Stub argv mismatch. Expected:
+          {{ llama_stub_expected_argv | join(' ') }}; got:
+          {{ (llama_stub_argv_file.content | b64decode)
+             | replace('\n', ' | ') }}.
+
+    - name: Assert the chat-template kwargs arrived as ONE argv element
+      # Checked on the raw text (one argv element per line): a templated
+      # list would turn the JSON-looking element into a dict.
+      vars:
+        llama_stub_argv_text: "{{ llama_stub_argv_file.content | b64decode }}"
+      ansible.builtin.assert:
+        that:
+          - >-
+            '\n--chat-template-kwargs\n{"preserve_thinking": true}\n'
+            in llama_stub_argv_text
+        fail_msg: >-
+          --chat-template-kwargs must arrive as a single argv element equal
+          to {"preserve_thinking": true}; got:
+          {{ llama_stub_argv_text | replace('\n', ' | ') }}.
 
     - name: Confirm the unit is enabled and running
       ansible.builtin.systemd:

@@ -41,21 +41,62 @@ argument_specs:
         type: int
         default: 0
       llama_server_parallel:
-        description: Parallel request slots passed to --parallel.
-        type: int
-        default: 2
-      llama_server_draft:
         description: >-
-          Optional MTP draft model. Non-empty adds
-          -md <draft> --spec-type draft-mtp --spec-draft-n-max 5.
+          Parallel request slots passed to --parallel. 0 omits the flag
+          and lets the binary auto-size (llama.cpp's default of -1).
+        type: int
+        default: 0
+      llama_server_spec_type:
+        description: >-
+          Value for --spec-type (a comma list: none, draft-simple,
+          draft-eagle3, draft-mtp, ngram-simple, ...). draft-mtp uses the
+          model's own MTP head and needs no draft model. Empty omits the
+          flag. A draft repo, draft file, or n-max may only be set when
+          this is non-empty (asserted).
+        type: str
+        default: ""
+      llama_server_spec_draft_n_max:
+        description: >-
+          Value for --spec-draft-n-max. 0 (default) omits the flag and
+          uses the binary default (3). Requires llama_server_spec_type
+          to be non-empty (asserted).
+        type: int
+        default: 0
+      llama_server_spec_draft_hf:
+        description: >-
+          Hugging Face draft repo (<user>/<model>[:quant]) passed to
+          --spec-draft-hf. Empty omits the flag. Requires
+          llama_server_spec_type to be non-empty (asserted).
+        type: str
+        default: ""
+      llama_server_spec_draft_model:
+        description: >-
+          Local draft model file path passed to -md. A Hugging Face draft
+          repo is llama_server_spec_draft_hf instead. Empty omits the
+          flag. Requires llama_server_spec_type to be non-empty
+          (asserted).
         type: str
         default: ""
       llama_server_reasoning_preserve:
         description: >-
-          false (default) passes --no-reasoning-preserve; true omits the
-          flag so the server preserves reasoning between turns.
-        type: bool
-        default: false
+          The binary default is ENABLED, so null (default) omits the flag
+          entirely; true passes --reasoning-preserve; false passes
+          --no-reasoning-preserve.
+        type: raw
+        default: null
+      llama_server_chat_template_kwargs:
+        description: >-
+          Non-empty dict passes --chat-template-kwargs
+          '<dict | to_json>' as ONE argv element, e.g.
+          {"preserve_thinking": true}.
+        type: dict
+        default: {}
+      llama_server_kv_unified_per_slot:
+        description: >-
+          Unified KV cache size per slot passed to --kv-unified-per-slot.
+          0 (default) omits the flag.
+        type: int
+        default: 0
       llama_server_extra_args:
         description: Extra argv tokens appended to the command line.
         type: list

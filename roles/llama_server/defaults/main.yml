@@ -15,16 +15,34 @@ llama_server_port: 9931
 # Context window. 0 omits --ctx-size and lets the binary decide.
 llama_server_ctx: 0
 
-# Parallel request slots the server advertises.
-llama_server_parallel: 2
+# Parallel request slots the server advertises. 0 omits --parallel and
+# lets the binary auto-size (llama.cpp's default of -1).
+llama_server_parallel: 0
 
-# Optional MTP draft model. Non-empty adds
-#   -md <draft> --spec-type draft-mtp --spec-draft-n-max 5
-llama_server_draft: ""
+# Speculative decoding. --spec-type takes a comma list (none,
+# draft-simple, draft-eagle3, draft-mtp, ngram-simple, ...). draft-mtp uses
+# the model's own MTP head and needs no draft model at all. A draft repo,
+# draft file, or n-max may only be set when spec_type is non-empty (asserted).
+#   non-empty spec_type        -> --spec-type <value>
+#   spec_draft_n_max > 0       -> --spec-draft-n-max N (0 = binary default 3)
+#   spec_draft_hf non-empty    -> --spec-draft-hf <user>/<model>[:quant]
+#   spec_draft_model non-empty -> -md <local file path>
+llama_server_spec_type: ""
+llama_server_spec_draft_n_max: 0
+llama_server_spec_draft_hf: ""
+llama_server_spec_draft_model: ""
 
-# false (the default) passes --no-reasoning-preserve so the server drops
-# reasoning between turns; true omits the flag and reasoning is preserved.
-llama_server_reasoning_preserve: false
+# Reasoning preservation. The binary default is ENABLED, so null (the
+# default) omits the flag entirely; true passes --reasoning-preserve; false
+# passes --no-reasoning-preserve.
+llama_server_reasoning_preserve: null
+
+# Non-empty dict passes --chat-template-kwargs '<dict | to_json>' as ONE argv
+# element, e.g. {"preserve_thinking": true}.
+llama_server_chat_template_kwargs: {}
+
+# Unified KV cache size per slot. 0 omits --kv-unified-per-slot.
+llama_server_kv_unified_per_slot: 0
 
 # Extra argv tokens appended to the command line, each quoted as one argument.
 llama_server_extra_args: []

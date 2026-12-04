@@ -40,10 +40,14 @@ endef
 # comes from common.mk itself*: its dispatcher lines for those verbs are
 # commented but not defined, and the menus must show what make actually has.
 # The repo's own native target (in its own Makefile) is still listed.
+# A verb line from common.mk is also skipped unless the repo claimed it in
+# COMMON_MK_VERBS: an unclaimed dispatcher only fails, so the menu must not
+# offer it. help and help-all are always shown.
 help: ##H Show the short menu of what this repo can do
-	@awk -v lim=13 -v skip=" $(COMMON_MK_NATIVE_VERBS) " '/^[a-zA-Z0-9_.-]+:.*##H / { \
+	@awk -v lim=13 -v skip=" $(COMMON_MK_NATIVE_VERBS) " -v claim=" help help-all $(COMMON_MK_VERBS) " '/^[a-zA-Z0-9_.-]+:.*##H / { \
 		t = $$0; sub(/:.*/, "", t); \
 		if (index(skip, " " t " ") > 0 && FILENAME ~ /common\.mk$$/) next; \
+		if (index(claim, " " t " ") == 0 && FILENAME ~ /common\.mk$$/) next; \
 		d = $$0; sub(/^.*##H /, "", d); \
 		n++; \
 		if (n <= lim) printf "  %-26s %s\n", t, d; \
@@ -56,10 +60,11 @@ help: ##H Show the short menu of what this repo can do
 	@echo "make help-all for everything"
 
 help-all: ##H List every documented target, grouped by file
-	@awk -v skip=" $(COMMON_MK_NATIVE_VERBS) " 'FNR == 1 && NR != 1 {printf "\n  from %s:\n", FILENAME} \
+	@awk -v skip=" $(COMMON_MK_NATIVE_VERBS) " -v claim=" help help-all $(COMMON_MK_VERBS) " 'FNR == 1 && NR != 1 {printf "\n  from %s:\n", FILENAME} \
 	/^[a-zA-Z0-9_.-]+:.*##/ { \
 		t = $$0; sub(/:.*/, "", t); \
 		if (index(skip, " " t " ") > 0 && FILENAME ~ /common\.mk$$/) next; \
+		if (index(claim, " " t " ") == 0 && FILENAME ~ /common\.mk$$/) next; \
 		d = $$0; sub(/^.*##/, "", d); sub(/^H /, "", d); \
 		printf "  %-26s %s\n", t, d \
 	}' $(MAKEFILE_LIST)

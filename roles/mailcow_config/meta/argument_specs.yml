@@ -34,9 +34,11 @@ argument_specs:
         default: {}
         options:
           hostname:
-            description: SMTP host of the relay, e.g. smtp.example.org.
+            description: >-
+              SMTP host of the relay, e.g. smtp.example.org. Required when a
+              relayhost is given (asserted in tasks/main.yml); an empty
+              relayhost {} is valid and means "no relayhost".
             type: str
-            required: true
           port:
             description: SMTP port; appended to hostname as host:port.
             type: int

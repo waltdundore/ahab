@@ -118,21 +118,20 @@ Process laws (non-negotiable):
    - **Automated deployment (operator ruling 2026-12-02 — AWX RETIRED):** the
      failing middleman is removed from the architecture; AWX is no longer the
      GitOps controller and will never be codified (the B-014/D-20/D-53 register
-     rows stay frozen as the history of why). The controller is a **lightweight
-     LLM orchestrator on d701 (prod, 10.200.10.10; `d701.dundore.net` is an
-     alias of `prod.dundore.net`)**: the **pi.dev harness with its agents**
-     (configuration = `~/.pi` on the orchestrator host, itself a git repo)
-     invoking **`ansible-runner` / the `ansible-playbook` CLI** as a controlled
-     subprocess. The delta loop (law 12) is now the wiring diagram itself:
+     rows stay frozen as the history of why). **Controller (operator ruling
+     2026-12-03, `docs/202061203.md` R1 — supersedes the 2026-12-02 wording that named
+     the d701 pi.dev orchestrator + ansible-runner): Jenkins jobs running the
+     `ansible-playbook` CLI.** The delta loop (law 12) is now the wiring diagram itself:
      **NetBox (desired state)** feeds inventory live through the
      `netbox.netbox.nb_inventory` dynamic-inventory plugin against
      `https://netbox.dundore.net` (token via `NETBOX_TOKEN` env,
      `config_context: true`, grouped by device_roles/sites/tags);
-     **Uptime-Kuma (actual state)** fires webhooks at the orchestrator; the
-     orchestrator closes the desired→current gap by running a playbook.
-     Execution contract:
+     **Uptime-Kuma (actual state)** verifies each task; the Jenkins job
+     closes the desired→current gap by running a playbook.
+     Execution contract (written 2026-12-02 for the orchestrator; it carries
+     forward as requirements on the Jenkins jobs until restated for them):
      (a) **repo scope** — exactly THREE parent-level GitHub repos are cloned
-     and pulled on d701: `ahab`, `dundore-homelab`, `dundore-dnscontrol`
+     and pulled on the controller host: `ahab`, `dundore-homelab`, `dundore-dnscontrol`
      (these and only these), `git pull --ff-only` in each before every run so
      a run always uses the latest trunk commit;
      (b) **allowlist tool** — the agent-facing run tool accepts ONLY a
@@ -140,13 +139,13 @@ Process laws (non-negotiable):
      exists in NetBox, and sanitized `extra_vars` — never a free-form command;
      (c) **AWX-feature replacements** — credentials: Ansible Vault decrypted at
      runtime via `--vault-password-file` (values canonical in OpenBao, vault
-     password at the D-06 path); job logs/history: ansible-runner's structured
-     per-run artifacts (stdout, status, rc) or `log_path` in ansible.cfg;
+     password at the D-06 path); job logs/history: the Jenkins build log and
+     history per run, or `log_path` in ansible.cfg;
      concurrency: `flock` per host so two webhooks never run overlapping
      playbooks on the same box.
      The 2026-09-12 D-20 ruling STANDS — the control plane is recreated from
      code, and it is now small enough that it can be. The L3 DNS law also
-     stands: no automation ever runs the registrar `push`; the orchestrator may
+     stands: no automation ever runs the registrar `push`; the controller may
      run `preview`/`check` only. Host-side convergence keeps the `repo-git`
      ansible-pull primitive + `repo_freshness`. Hosts update themselves from
      Git; nobody hand-pushes.
@@ -672,7 +671,7 @@ out of this file to [docs/state/PROBED-2026-09.md](docs/state/PROBED-2026-09.md)
 | M4 | aitora.org plug-in | repo **PUSHED** (origin `prod` @ `ecf02e6`, verified 2026-09-11) → zone + L0 + **split** legs remain. Module-readiness probe 2026-09-12: aitora is **not yet a module** — standalone monolith (own L0 roles `system_prep`/`ansible_user`/`docker_engine`/`platform_stack` run by its own `playbooks/site.yml`; `services/` tier-3 apps fused in; no `ahab-site.yml`; repo docs cite GitOps canon only, zero | |
 |  |  | mention of the 3-tier contract) | zone in dnscontrol; L0 vagrant evidence; **split leg** (module↔content refactor, D-29): infra delta → pure module (`ahab-site.yml` + inventory + host_vars + vault refs), `services/` → tier-3 content repo carrying `.ahab/` manifest, own L0 roles retired into ahab, `ui-ux.md` cited not forked (D-14) |
 | M5 | whitecountyschools + athensarea plug-ins | not started | sites compose via manifests; AUDITED |
-| M6 | **Developer platform** (portable 3-tier, webhook CI, publish→validate→confirm) | BLOCKED BY M1+M2; controller re-based 2026-12-02 (law 6): d701 orchestrator + ansible-runner, AWX retired — B-002/B-014 no longer gate the webhook legs | `make env` bootstraps ahab+infra+content workspace; content-repo push triggers webhook → orchestrator `--ff-only` sync of the three parent repos + allowlisted runner job lint/test/merge → confirmation + auto kuma monitor; a developer lands a change touching ONLY their content repo; AUDITED |
+| M6 | **Developer platform** (portable 3-tier, webhook CI, publish→validate→confirm) | BLOCKED BY M1+M2; controller per law 6: Jenkins + `ansible-playbook` CLI (ruling 2026-12-03, superseding the 2026-12-02 d701 orchestrator), AWX retired — B-002/B-014 no longer gate the webhook legs | `make env` bootstraps ahab+infra+content workspace; content-repo push triggers webhook → Jenkins `--ff-only` sync of the three parent repos + allowlisted runner job lint/test/merge → confirmation + auto kuma monitor; a developer lands a change touching ONLY their content repo; AUDITED |
 | M7 | **Students-first knowledge base** (documentation refactor program, opened 2026-09-11; wave 0 = front door rebuilt `b100faa`+`4ef32cd`, doctrine now law 10) |  | Every tracked human-facing doc: zero dead links, every cited command resolves to a real make rule, no assertion without a verifier, 8th-grade CS audience bar; spark-auditor three-pillar PASS (folds queue 5); verifiers standing + kuma monitors (laws 9+2) |
 |  |  | IN PROGRESS — waves 0–2 LANDED, verifier + auditor gate outstanding. Done: doctrine + D-38/39/40/45 + curriculum/legacy clauses + `PEDAGOGY.md`; wave 1 fossil archive `1cbeef6`; unit-1 doc-surface inventory **DONE** `efd6082` (210 docs, 204 mechanical findings); wave 2 **Module 0 curriculum shipped** `9d1ee6a` (ladder index + rungs 1–3, every `make` rule verified to resolve — D-41 satisfied). NOT | |
 |  |  | done: doc verifier standing (`make rot-scan` V-leg, D-33/D-40) + spark-auditor three-pillar pass (queue 13). plan `docs_students-first-documentation-refactor-m7_20260911_627c` | |

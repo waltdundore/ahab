@@ -173,17 +173,18 @@ there is **no codified path** that lays ahab + site repo + secrets + L0
 prerequisites onto a box. This section defines the single such path; law 0 says
 it must rebuild a blank box from Git alone.
 
-**Controller (re-based 2026-12-02, operator ruling — AWX retired):** the LLM
-orchestrator on d701 (pi.dev harness + agents, config `~/.pi`) wrapping
-`ansible-runner` / the `ansible-playbook` CLI — see BLUEPRINT law 6 for the
+**Controller (operator ruling 2026-12-03, `docs/202061203.md` R1; AWX retired 2026-12-02):**
+Jenkins jobs running the `ansible-playbook` CLI, with NetBox `nb_inventory` as
+inventory and Uptime-Kuma as task verification. This supersedes the 2026-12-02
+wording (d701 pi.dev orchestrator + ansible-runner). See BLUEPRINT law 6 for the
 full contract (three-repo `--ff-only` scope: ahab, dundore-homelab,
 dundore-dnscontrol; allowlisted playbook tool; NetBox `nb_inventory` dynamic
-inventory; Kuma webhooks as the actual-state trigger). The controller, not a
+inventory; Kuma as actual-state verification). The controller, not a
 human, runs convergence.
 
 **Deploy sequence (every target: sager, d701, rpi):**
 1. **Webhook** — GitHub push to the promotion branch (and Kuma actual-state
-   alerts) fire the orchestrator's webhook endpoint; the orchestrator runs
+   alerts) trigger the Jenkins job; the job runs
    `git pull --ff-only` in the three parent repos and carries the pulled
    commit SHA into `git_ref`. No SHA is ever typed by hand.
 2. **L0 gate (idempotent)** — bootstrap module (§2) asserts `ansible_user`,
@@ -228,7 +229,7 @@ nothing in shell history (D-20) and nothing on argv.
   controller (LIVE on LAN :8043 when last probed 2026-09-11, B-014/D-53), but it
   was never codified (D-20), was measured unreachable 2026-11-17 (homelab
   CONTEXT §7), and is now removed from the architecture rather than repaired.
-  §5.5's controller is the d701 orchestrator (pi.dev harness + ansible-runner);
+  §5.5's controller is Jenkins + the `ansible-playbook` CLI (ruling 2026-12-03);
   the D-20 codification debt no longer gates the controller leg.
 - `dundore-homelab/.gitmodules` declares an uninitialized `dns` submodule while `dns/`
   is a symlink — reconcile in P5.
@@ -252,7 +253,7 @@ nothing in shell history (D-20) and nothing on argv.
 | P4 | Directory modules + unified bootstrap extraction (Vagrant evidence) | pending SPEC |
 | P5 | Submodule wiring (`sites/`, dns), `enable: true` NetBox inventory | pending SPEC |
 | P6 | aitora.org zone in dundore-dnscontrol | pending registrar |
-| **P7** | **GitOps deploy path (§5.5): PR-gate CI → orchestrator webhook (d701, pi.dev harness) → ansible-runner converge of a blank host from Git → kuma** | **NOT STARTED; re-based 2026-12-02 (AWX retired — B-002/B-014/D-20 no longer gate this); remaining gates: NetBox live for `nb_inventory` (M3), D-16 (twin-archive wiring; B-013 naming decided)** |
+| **P7** | **GitOps deploy path (§5.5): PR-gate CI → Jenkins job → `ansible-playbook` converge of a blank host from Git → kuma** | **NOT STARTED; re-based 2026-12-02 (AWX retired — B-002/B-014/D-20 no longer gate this); remaining gates: NetBox live for `nb_inventory` (M3), D-16 (twin-archive wiring; B-013 naming decided)** |
 
 ## 8. Out of Scope
 

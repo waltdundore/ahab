@@ -109,7 +109,7 @@ that path as premium as the platform itself is a standing goal, not a done one.
   can hold the whole system in your head — which is exactly what a sprawling
   job-scheduler like **AWX** will not let you do. (We know because we ran one:
   AWX was retired from this estate on 2026-12-02 in favor of plain
-  `ansible-runner` plus NetBox dynamic inventory — the whole controller now
+  `ansible-playbook` jobs in Jenkins plus NetBox dynamic inventory — the whole controller now
   fits in a page of configuration you can read. If your class is drowning in
   AWX config mazes, this is the legible alternative.)
 - **A homelabber, tinkerer, or small organization** — one machine or a handful,
@@ -138,7 +138,7 @@ reimplements.
 | **OpenBao** | secrets — the single source of secret *values* (a Vault fork) |
 | **Tailscale** | the private network — reach your fleet without exposing it |
 | **Gitea** *(GitHub interim)* | the forge — where changes become gated commits |
-| **ansible-runner** | job execution — structured per-run artifacts (stdout, status, rc) under the orchestrator; replaced AWX, retired 2026-12-02 |
+| **Jenkins** | job execution — runs `ansible-playbook` per change and keeps each run's log; replaced AWX (retired 2026-12-02) |
 | **Sentry** *(optional)* | the "why did it throw" channel — complements Kuma's "is it up" |
 
 Each tool's live status is a fact, and facts live in one place:

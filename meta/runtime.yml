@@ -1,0 +1,4 @@
+---
+# Oldest ansible-core this collection is tested against. dundore-homelab pins
+# 2.21.x (its Makefile ANSIBLE_CORE_VERSION).
+requires_ansible: ">=2.17.0"

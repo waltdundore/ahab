@@ -1,0 +1,80 @@
+# galaxy.yml — makes the ahab repo an Ansible collection: dundore.ahab
+#
+# Why: site repos (dundore-homelab first) consume ahab's shared roles as
+# `dundore.ahab.<role>`, pinned by git ref in their requirements.yml:
+#
+#   collections:
+#     - name: https://github.com/waltdundore/ahab.git
+#       type: git
+#       version: <tag or sha>
+#
+# A plain galaxy `roles:` entry cannot do this: ansible-galaxy has no subpath
+# support and installed ahab's php role under the name chrony
+# (dundore-homelab roles/chrony/UPSTREAM.md). A collection carries every role
+# in roles/ under one namespace, so the git ref is the single pin.
+#
+# Only roles/ and meta/ ship. Everything else at the top of this repo (docs,
+# program tooling, legacy playbooks) is listed in build_ignore below.
+namespace: dundore
+name: ahab
+version: 0.1.0
+readme: README.md
+authors:
+  - Dundore homelab
+description: Shared infrastructure roles for every site that builds on ahab.
+license:
+  - Apache-2.0
+repository: https://github.com/waltdundore/ahab
+build_ignore:
+  # every top-level entry except roles/, meta/, LICENSE, README.md;
+  # patterns match the whole relative path, so names are listed, not globbed
+  - '.ansible-lint'
+  - '.audit-dependencies-state'
+  - '.audit-state'
+  - '.clean-publish-backup'
+  - '.compliance'
+  - '.gitattributes'
+  - '.github'
+  - '.gitignore'
+  - '.gitmodules'
+  - '.hypothesis'
+  - '.kiro'
+  - '.milestones'
+  - '.pre-release-check.conf.template'
+  - '.test-status'
+  - 'ABOUT.md'
+  - 'AGENTS.md'
+  - 'AUDIT_PLAN.md'
+  - 'BLUEPRINT.md'
+  - 'BRANCHING_STRATEGY.md'
+  - 'CHANGELOG.md'
+  - 'DEVELOPMENT_RULES.md'
+  - 'MODULE_REGISTRY.yml'
+  - 'Makefile'
+  - 'SPEC.md'
+  - 'START_HERE.md'
+  - 'TESTING.md'
+  - 'Vagrantfile'
+  - 'ansible.cfg'
+  - 'audit'
+  - 'bootstrap.sh'
+  - 'config'
+  - 'config-roles'
+  - 'docs'
+  - 'evidence'
+  - 'feature-standards-map.yml'
+  - 'group_vars'
+  - 'infrastructure-test-evidence.yml'
+  - 'inventory'
+  - 'lib'
+  - 'modules'
+  - 'playbooks'
+  - 'public_www_content'
+  - 'requirements-docs.txt'
+  - 'scripts'
+  - 'self-use-evidence.yml'
+  - 'standards-registry.yml'
+  - 'task-standards-map.yml'
+  - 'templates'
+  - 'test-unit-replacement.txt'
+  - 'tests'

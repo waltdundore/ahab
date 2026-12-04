@@ -1,7 +1,20 @@
 ---
-# CONTEXT: Docker Engine Installation Role (Debian/Ubuntu & Fedora/RHEL)
-# Blank-slate law: owns its own repo setup — a virgin box must converge with
-# zero manual prerequisites (vagrant kuma1 gate caught the missing repo 2026-09-09).
+# docker — own Docker Engine + the Compose plugin end-to-end (repo, packages, service).
+# Purpose:  a virgin box converges to a running, enabled docker service with zero
+#           manual prerequisites (blank-slate law: the role owns its own repo setup).
+# Consumes: ansible_facts['os_family'] only. No variables, no site values.
+# Affects:  /etc/yum.repos.d/docker-ce.repo (RedHat, only when no working engine
+#           exists), the docker packages, the docker unit.
+# Notes:    RedHat and Debian families only; any other family fails at the first
+#           task instead of skipping every install and dying at the service step.
+
+- name: Assert the OS family is one this role installs for
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] in ['RedHat', 'Debian']
+    fail_msg: >-
+      dundore.ahab.docker installs for the RedHat and Debian families only;
+      {{ inventory_hostname }} reports os_family={{ ansible_facts['os_family'] }}.
 
 - name: "Fedora - Detect a working container engine already installed"
   # Measured: Fedora ships moby-engine, which conflicts with docker-ce; when a

@@ -72,7 +72,56 @@ Dead links are 0 in live docs — the 2026-12-01 pass held. The remaining defect
 
 ## 4. Semantic pass — live docs vs verified facts
 
-(filled from the worker run; see §7 for method)
+Worker pass: 135 chunks over every live `.md`, 216 quote-anchored findings
+(181 + 35). Every finding below was re-read against the source by hand; the rest
+were rejected (listed at the end). Grouped by what fixes them, worst first.
+
+**S-1 — host inversion (wrong machine gets prod). Severity: high.**
+- `geekend/SPEC.md:549,566-567` (§F): `dev` = d701, `prod` = dundore-sager. Inverted
+  vs F1. Followed literally, the promotion pipeline publishes "prod" to the dev box.
+- `dundore-homelab/.opencode/skills/kuma-monitor/SKILL.md:11,17`: "Kuma runs on dev",
+  "the production instance on sager". Canonical Kuma is on prod (d701).
+- `dundore-homelab/mcp/uptime_kuma/README.md:20`: "today that is dev, `https://uptime.dundore.net`" — uptime.dundore.net is prod.
+- `dundore-homelab/.opencode/skills/deploy-qwen-dgx/SKILL.md:52` (Kuma on dev 127.0.0.1:3001); `docs/BOOTSTRAP.md:100` (dev kuma sager:3001 — refuses).
+- `ahab/DEVELOPMENT_RULES.md:477`: d701 called "Dev server".
+
+**S-2 — AWX presented as the controller (superseded by R1: Jenkins + ansible-playbook).**
+- geekend: `SPEC.md:550-558,579,598-609` (all of §F.1 and phases G/H), `:532,:546`, `GLOSSARY.md:39`.
+- dundore-homelab: `ONBOARDING.md:95,181-182`; `OPEN-QUESTIONS.md:41,44,116-119,143-157`;
+  `idp/idp-QUEUE.md:13-17`; `roles/awx_pipeline/README.md`; `roles/tailscale_sidecar/README.md:48`.
+- ahab: `BLUEPRINT.md:687` (B-001), `:699` (B-017), `:708` (audit queue), register rows
+  `:410,:455,:459,:510,:556`; `docs/AUDIT_PLAN.md:25,122`.
+
+**S-3 — trunk names other than {prod, dev}.**
+- ahab `BLUEPRINT.md:347-359` (Promotion Model uses development/production).
+- ahab `.github/CONTRIBUTING.md:71,86` ("not `main`", "promoted to `main`").
+- ahab `docs/RELEASE_CHECKLIST.md:7,41` ("dev/main", "Main Branch Push (Production)").
+- ahab `PRODUCTION_SETUP.md:841` (`branches: [main]`).
+- geekend `docs/branching-and-releases.md:70` says `dev` does not exist — it does.
+- dundore-homelab `idp/idp-PLAN.md:20`: "origin/HEAD still points at origin/production" — stale; the remote HEAD is `prod` now.
+
+**S-4 — make targets that do not exist (instruction cannot work).**
+- ahab: `release-check` (`BRANCHING_STRATEGY.md:133`, `docs/RELEASE_CHECKLIST.md:10,37,42,85`);
+  `verify-install` (`RELEASE_CHECKLIST.md:17,79`, `SECURITY_CIA_TRIAD.md:327`);
+  `test-property` (`SECURITY_CIA_TRIAD.md:1041`); `setup-production` / `test-production`
+  (`config/README.md` ×9, `PRODUCTION_SETUP.md:31,36,87,239`); `deploy-apache` (`DEVELOPMENT_RULES.md:429`).
+- ahab `PARNAS_QUICK_REFERENCE.md:18` names `ahab.conf` (no such file).
+
+**S-5 — stale "current" state (ephemeral; move to dated evidence or delete).**
+- ahab `AGENTS.md:48-49`, `SPEC.md:240`, `BLUEPRINT.md:324` (A5).
+- dundore-homelab `docs/mcp-channels.md:56,83` (NetBox "planned" on hub — it is live on prod);
+  `idp/idp-STATE.md:22` (checkout "on production"); `roles/banking_app/README.md:31` ("LIVE since").
+- geekend `START_HERE.md:3`: "tier-2 module of the ahab ecosystem" — SPEC 0.4.0 makes it a module of dundore-homelab.
+
+**Rejected on re-read (worker false positives):** `make help/install/test/clean/status/ssh/check-prerequisites/install-prerequisites` (exist in ahab);
+`make preview` (dnscontrol); ahab `START_HERE.md:106`, `README.md:6`, module-0 `make help`;
+statements that the trunk is `prod`; ahab `docs/learn/README.md:35` (module-0 says run `lab-*` in dundore-homelab);
+`roles/netbox` cited from homelab skills (`openbao-secrets:22`, `postgres-state:11` — the role exists in homelab);
+`roles/banking_app/README.md:4` (sager = dev is correct). `make rollback-last` exists.
+
+**Owner of the fixes:** S-1 and S-2 in geekend ride with the geekend → homelab fold (the
+§F text is replaced, not patched). Everything else is a docs PR per repo. Per the
+audit/fix/verify law, these rows are input for a fixer, not self-certified fixes.
 
 ## 5. Known and still open (do not re-audit; execute)
 
@@ -96,3 +145,59 @@ Dead links are 0 in live docs — the 2026-12-01 pass held. The remaining defect
 - NOT VERIFIED: live services (no re-measure, by design); d701's unpushed tree (P9);
   `ahab-config` beyond its queue file; wcss_fedora (out of scope); history files beyond the
   mechanical scan.
+
+## 8. Shipped from this pass (all pushed as branches; none merged)
+
+| Repo | Branch | What | Verified by |
+|---|---|---|---|
+| ahab | `feat/ahab-collection` (+ tag `v0.1.0`) | ahab is the installable `dundore.ahab` collection (roles only) | `ansible-galaxy collection build`; git install from GitHub tag |
+| ahab | `feat/ahab-docker-role` (+ tag `v0.2.0`) | `docker` role single-homed in ahab | build lists `roles/docker`; homelab consumes it |
+| ahab | `docs/a0-controller-jenkins` | row A0: controller = Jenkins + `ansible-playbook` (BLUEPRINT law 6 / M6, SPEC 5.5/6/P7, PLATFORM) | A0 grep gate: only dated supersession notes + D-50 remain |
+| ahab | `docs/verify-2026-12-03` | this report | — |
+| homelab | `feat/consume-ahab-collection` | row B5: chrony from `dundore.ahab.chrony`; vendored copy + tripwire deleted | syntax-check all playbooks; ansible-lint 0/0; `--list-tasks` |
+| homelab | `feat/consume-ahab-docker` (stacked on the above) | `dundore.ahab.docker` for deploy-jenkins + services; dead docker files deleted; yamllint record 549 → 548 | same, on 2.21.4 |
+| homelab | `chore/raise-ansible-core-2.22` | P1: pins → ansible-core 2.22.1 / ansible-lint 26.11.1 | both toolchains: syntax 0 fail, lint 0/0 on 143 files; `make gate-venv` on Python 3.15 → preflight OK |
+| homelab | `fix/gate-green-offline` | P7: law-gate 2 FAIL → 0 (inventory source, todo.md budget); rot-scan 33 dead citations fixed → 13 = baseline; rot-scan leg runs with the venv's PyYAML; P3: doctor.sh macOS `stat` | `make gate` legs 1–8 GREEN on prod's tree |
+| homelab | `docs/a0-controller-jenkins` | row A0: BOOTSTRAP step 1, REFERENCE key-supply paragraphs | A0 grep gate |
+| dnscontrol | `docs/a0-controller-jenkins` (from `dev`) | row A0: `docs/workflow.md` | A0 grep gate |
+
+All homelab branches merge cleanly into `origin/prod` and with each other. Against
+`origin/dev` they conflict — but `dev` already conflicts with `prod` in both repos
+(homelab `dev` is 90 ahead / 11 behind `prod`; ahab `dev` is stale since 2026-10-10), so
+`dev` is not a working integration trunk today: PRs should target `prod`.
+
+**New finding (dnscontrol):** `docs/workflow.md` exists only on `dev`, not on `production`
+(production…dev = 9/12), while NEED_HELP approval 9 makes `production` the sole owner and
+approves pruning `dev`. Pruning `dev` as approved would delete the workflow doc.
+
+**Gate leg 9 (name-audit)** probes live DNS/HTTP; from this Mac it fails identically on
+untouched `prod` (24 DOWN, 1 NXDOMAIN). It cannot be judged off-estate; run it on d701.
+
+### 8.1 dnscontrol: one authoritative zone, one branch (operator ruling 2026-12-03)
+
+Operator: "it either is authoritative or it isn't." A DNS zone has exactly one desired
+state, so `dundore-dnscontrol` has exactly one trunk, `prod`. "Dev" in DNS means
+records that point at the dev host (`dev`, `uptime-dev`, `www-dev`, …) declared in that
+same zone, not a dev copy of the zone.
+
+Measured on GitHub today, the repo does **not** match that yet:
+
+| Branch | Unique commits | Notable |
+|---|---|---|
+| `dev` (GitHub default HEAD) | 12 vs `production` | d701/sager flip, `make preview` wrapper, `docs/workflow.md`, 3 bare `test` commits |
+| `production` | 9 vs `dev` | netbox CNAME → prod, `walt-hp` A record, `ap` → CNAME storage, `helpdesk` |
+| `d701/draft/dns-reconcile` | 4 vs `dev` | "preserve all live records (0 DELETEs)", machine names as literal A records |
+| `prod` | — | **created 2026-12-03 at `1871516` = `dev`** (operator: rename `dev` → `prod`) |
+
+Done 2026-12-03: `prod` pushed at `dev`'s exact tip; the local checkout tracks `origin/prod`.
+Still open: switch the GitHub default branch to `prod` (needs `gh` or the web UI), then
+delete `dev`. `production`'s 9 unique commits are not yet on `prod`.
+
+Reconcile the remaining branches (on d701, where the provider credentials live; not from this Mac):
+1. `dnscontrol preview` from each branch tip. The tip with **0 corrections** matches the
+   live zone; that is where `prod` starts. (Delta law: the live zone is current state.)
+2. Every other branch's unique commits become reviewed PRs onto `prod`, or are dropped
+   with a reason. None are carried by fast-forward.
+3. Set the GitHub default branch to `prod` and delete `dev`, `production` and the draft
+   (stale-branch cleanup pre-approved, R2).
+4. `docs/a0-controller-jenkins` already sits on `prod`'s tip; its PR targets `prod`.

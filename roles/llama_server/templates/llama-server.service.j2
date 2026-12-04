@@ -1,0 +1,26 @@
+# {{ ansible_managed }}
+# llama_server — a llama.cpp model served on a host:port that survives
+# reboots. Rendered from roles/llama_server; edit the role variables, not
+# this file.
+
+[Unit]
+Description=llama.cpp server serving {{ llama_server_model }} on port {{ llama_server_port }}
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{ llama_server_user }}
+{% if llama_server_env_file | default('') | length > 0 %}
+EnvironmentFile={{ llama_server_env_file }}
+{% endif %}
+# Every token is JSON-quoted (double quotes; backslash and quote escaped),
+# which is the same quoting systemd's ExecStart parser accepts, so an
+# argument containing spaces stays one argv element.
+ExecStart={{ llama_server_argv | map('to_json') | join(' ') }}
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

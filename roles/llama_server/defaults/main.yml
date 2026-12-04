@@ -1,0 +1,41 @@
+---
+# llama_server — role defaults: the SHAPE of the llama.cpp server unit. The
+# BINARY, its ACCOUNT and the MODEL are site data with no default here;
+# tasks/main.yml asserts all three before anything on the host changes.
+
+# Required (no defaults): llama_server_bin, llama_server_user,
+# llama_server_model (llama_server_user must already exist — the role
+# never creates accounts).
+
+# Where the server listens. 127.0.0.1 keeps it local; a site that wants
+# tailnet-only sets its own tailnet IP here.
+llama_server_host: 127.0.0.1
+llama_server_port: 9931
+
+# Context window. 0 omits --ctx-size and lets the binary decide.
+llama_server_ctx: 0
+
+# Parallel request slots the server advertises.
+llama_server_parallel: 2
+
+# Optional MTP draft model. Non-empty adds
+#   -md <draft> --spec-type draft-mtp --spec-draft-n-max 5
+llama_server_draft: ""
+
+# false (the default) passes --no-reasoning-preserve so the server drops
+# reasoning between turns; true omits the flag and reasoning is preserved.
+llama_server_reasoning_preserve: false
+
+# Extra argv tokens appended to the command line, each quoted as one argument.
+llama_server_extra_args: []
+
+# Optional EnvironmentFile path (e.g. carrying HF_TOKEN for gated models).
+# The token value itself never appears in the unit — only this path.
+llama_server_env_file: ""
+
+# Systemd unit name; the file is /etc/systemd/system/<name>.service.
+llama_server_unit_name: llama-server
+
+# Seconds the readiness wait allows. The first start can download the model,
+# so the default is generous; retries are ready_timeout / 10 at a 10s delay.
+llama_server_ready_timeout: 1800

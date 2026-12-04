@@ -1,0 +1,10 @@
+---
+# llama_server — one handler: the unit changed on disk, so the service
+# restarts on the new file. daemon_reload rides along because a changed
+# ExecStart is invisible to systemd until it re-reads the unit.
+
+- name: restart llama-server
+  ansible.builtin.systemd:
+    name: "{{ llama_server_unit_name }}.service"
+    daemon_reload: true
+    state: restarted

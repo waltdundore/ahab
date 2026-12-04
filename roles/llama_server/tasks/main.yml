@@ -1,0 +1,102 @@
+---
+# llama_server — run a llama.cpp server (`llama serve ...`) as a systemd unit.
+# Purpose:  a named model served on a host:port that survives reboots as a
+#           systemd service — never a tmux session.
+# Consumes: llama_server_bin, llama_server_user, llama_server_model (required);
+#           the shape knobs in defaults/main.yml.
+# Affects:  /etc/systemd/system/<llama_server_unit_name>.service and whether
+#           it is enabled and running. Nothing else on the host changes.
+# Notes:    the account must already exist (the role never creates users);
+#           the readiness wait polls /v1/models until the model is served,
+#           which can take a long time on the first run (model download).
+
+- name: Assert the site named the binary, the account and the model
+  ansible.builtin.assert:
+    that:
+      - llama_server_bin | default('') | length > 0
+      - llama_server_user | default('') | length > 0
+      - llama_server_model | default('') | length > 0
+      - llama_server_port | int > 0
+      - llama_server_port | int < 65536
+      - llama_server_ctx | int >= 0
+      - llama_server_extra_args | default([]) is sequence
+    fail_msg: >-
+      llama_server needs llama_server_bin, llama_server_user and
+      llama_server_model from the site's inventory, and sane knobs
+      (port 1-65535, ctx >= 0, extra_args a list). Got
+      bin={{ llama_server_bin | default('UNSET') }},
+      user={{ llama_server_user | default('UNSET') }},
+      model={{ llama_server_model | default('UNSET') }},
+      port={{ llama_server_port | default('UNSET') }}.
+
+- name: Assert the account already exists
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ llama_server_user }}"
+  register: llama_server_user_entry
+  failed_when: false
+  check_mode: false
+  changed_when: false
+
+- name: Fail with a pointer when the account does not exist
+  ansible.builtin.fail:
+    msg: >-
+      llama_server_user={{ llama_server_user }} has no passwd entry. The role
+      runs the server as an existing account and never creates users; create
+      the account (or pass an existing one) and run again.
+  when: >-
+    llama_server_user_entry is failed
+    or (llama_server_user_entry.ansible_facts is not defined)
+
+- name: Build the server argv
+  ansible.builtin.set_fact:
+    llama_server_argv: >-
+      {{ [llama_server_bin, 'serve',
+          '--host', llama_server_host | string,
+          '--port', llama_server_port | string]
+         + (['--ctx-size', llama_server_ctx | string]
+            if llama_server_ctx | int > 0 else [])
+         + ['--parallel', llama_server_parallel | string,
+            '-hf', llama_server_model]
+         + (['-md', llama_server_draft, '--spec-type', 'draft-mtp',
+             '--spec-draft-n-max', '5']
+            if llama_server_draft | default('') | length > 0 else [])
+         + ([] if llama_server_reasoning_preserve | bool
+            else ['--no-reasoning-preserve'])
+         + llama_server_extra_args | map('string') | list }}
+
+- name: Install the systemd unit
+  ansible.builtin.template:
+    src: llama-server.service.j2
+    dest: "/etc/systemd/system/{{ llama_server_unit_name }}.service"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: restart llama-server
+
+- name: Ensure the unit is reloaded, enabled and running
+  ansible.builtin.systemd:
+    name: "{{ llama_server_unit_name }}.service"
+    daemon_reload: true
+    enabled: true
+    state: started
+
+- name: Apply the unit before waiting on it
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for the server to serve the model
+  ansible.builtin.uri:
+    url: "http://{{ llama_server_host }}:{{ llama_server_port }}/v1/models"
+    return_content: true
+    status_code: 200
+  register: llama_server_models
+  until: >-
+    (llama_server_models.status | default(0)) == 200
+    and (llama_server_models.json.data | default([]) | length) > 0
+    and (llama_server_models.json.data[0].id | default(''))
+        == llama_server_model
+  retries: >-
+    {{ (llama_server_ready_timeout | int / 10) | round(0, 'ceil') | int }}
+  delay: 10
+  check_mode: false
+  when: not ansible_check_mode

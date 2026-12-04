@@ -1,0 +1,79 @@
+---
+argument_specs:
+  main:
+    short_description: Run a llama.cpp server as a systemd service
+    description:
+      - Installs a systemd unit that runs C
+        (llama serve ...) for one model on a host:port. The service survives
+        reboots; this is never a tmux session. The role never creates users,
+        manages model files, or touches the firewall.
+    options:
+      llama_server_bin:
+        description: Path to the llama.cpp server binary (llama-server).
+        type: str
+        required: true
+      llama_server_user:
+        description: >-
+          Existing account the service runs as. The role does not create
+          users; the task fails when this account has no passwd entry.
+        type: str
+        required: true
+      llama_server_model:
+        description: >-
+          Model reference passed to -hf. The readiness wait polls
+          /v1/models until this exact id is served.
+        type: str
+        required: true
+      llama_server_host:
+        description: >-
+          Address the server binds. 127.0.0.1 keeps it local; a site sets
+          its tailnet IP for tailnet-only serving.
+        type: str
+        default: 127.0.0.1
+      llama_server_port:
+        description: TCP port the server listens on.
+        type: int
+        default: 9931
+      llama_server_ctx:
+        description: >-
+          Context window passed to --ctx-size. 0 omits the flag and lets
+          the binary decide.
+        type: int
+        default: 0
+      llama_server_parallel:
+        description: Parallel request slots passed to --parallel.
+        type: int
+        default: 2
+      llama_server_draft:
+        description: >-
+          Optional MTP draft model. Non-empty adds
+          -md <draft> --spec-type draft-mtp --spec-draft-n-max 5.
+        type: str
+        default: ""
+      llama_server_reasoning_preserve:
+        description: >-
+          false (default) passes --no-reasoning-preserve; true omits the
+          flag so the server preserves reasoning between turns.
+        type: bool
+        default: false
+      llama_server_extra_args:
+        description: Extra argv tokens appended to the command line.
+        type: list
+        elements: str
+        default: []
+      llama_server_env_file:
+        description: >-
+          Optional EnvironmentFile path (e.g. carrying HF_TOKEN). Only the
+          path appears in the unit, never a secret value.
+        type: str
+        default: ""
+      llama_server_unit_name:
+        description: Systemd unit name; the file is <name>.service.
+        type: str
+        default: llama-server
+      llama_server_ready_timeout:
+        description: >-
+          Seconds the readiness wait allows; the first start can download
+          the model. Retries are ready_timeout / 10 at a 10s delay.
+        type: int
+        default: 1800

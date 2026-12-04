@@ -1,0 +1,87 @@
+---
+# compose_app — run one module's compose stack from its own repo, pinned ref.
+# Purpose:  a site deploys a module (an app repo that ships compose.yaml) by
+#           naming the repo, the ref, and its own proxy/network layer — nothing
+#           module-specific is written into the site.
+# Consumes: compose_app_name, compose_app_repo, compose_app_version (required);
+#           compose_app_dir, compose_app_files, compose_app_site_override,
+#           compose_app_env, compose_app_health_url/_status (defaults/main.yml).
+#           Needs docker with the compose plugin (dundore.ahab.docker) and git.
+# Affects:  {{ compose_app_dir }} (git checkout; compose.site.yaml and .env when
+#           set), the compose project named compose_app_name.
+# Notes:    the checkout is never force-reset: local edits on the host make the
+#           git task fail instead of being thrown away silently.
+
+- name: Assert the calling site named the module, its repo and a ref
+  ansible.builtin.assert:
+    that:
+      - compose_app_name is defined
+      - compose_app_name is match('^[a-z0-9][a-z0-9_-]*$')
+      - compose_app_repo is defined
+      - compose_app_repo | length > 0
+      - compose_app_version is defined
+      - compose_app_version | length > 0
+      - compose_app_files | length > 0
+    fail_msg: >-
+      compose_app needs compose_app_name (lowercase, [a-z0-9_-]),
+      compose_app_repo and compose_app_version (a tag or commit) from the
+      calling site; got name={{ compose_app_name | default('UNSET') }},
+      repo={{ compose_app_repo | default('UNSET') }},
+      version={{ compose_app_version | default('UNSET') }}.
+
+- name: Ensure git is installed
+  ansible.builtin.package:
+    name: git
+    state: present
+
+- name: Check out the module at the pinned ref
+  ansible.builtin.git:
+    repo: "{{ compose_app_repo }}"
+    dest: "{{ compose_app_dir }}"
+    version: "{{ compose_app_version }}"
+    force: false
+
+- name: Write the site layer (compose.site.yaml)
+  ansible.builtin.copy:
+    dest: "{{ compose_app_dir }}/compose.site.yaml"
+    content: "{{ compose_app_site_override | to_nice_yaml(indent=2) }}"
+    mode: "0644"
+  when: compose_app_site_override | length > 0
+
+- name: Remove a stale site layer when the site sets none
+  ansible.builtin.file:
+    path: "{{ compose_app_dir }}/compose.site.yaml"
+    state: absent
+  when: compose_app_site_override | length == 0
+
+- name: Write the module's interpolation values (.env)
+  ansible.builtin.copy:
+    dest: "{{ compose_app_dir }}/.env"
+    content: |
+      {% for k, v in compose_app_env | dictsort %}
+      {{ k }}={{ v }}
+      {% endfor %}
+    mode: "0600"
+  when: compose_app_env | length > 0
+
+- name: Bring the stack up
+  community.docker.docker_compose_v2:
+    project_src: "{{ compose_app_dir }}"
+    project_name: "{{ compose_app_name }}"
+    files: >-
+      {{ compose_app_files + (['compose.site.yaml']
+      if compose_app_site_override | length > 0 else []) }}
+    state: present
+    pull: missing
+    remove_orphans: true
+
+- name: Probe the module's health URL
+  ansible.builtin.uri:
+    url: "{{ compose_app_health_url }}"
+    status_code: "{{ compose_app_health_status }}"
+    follow_redirects: none
+  register: compose_app_health
+  retries: 10
+  delay: 3
+  until: compose_app_health is succeeded
+  when: compose_app_health_url | length > 0

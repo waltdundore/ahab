@@ -17,7 +17,7 @@
 # program tooling, legacy playbooks) is listed in build_ignore below.
 namespace: dundore
 name: ahab
-version: 0.2.1
+version: 0.3.0
 readme: README.md
 authors:
   - Dundore homelab
@@ -78,3 +78,7 @@ build_ignore:
   - 'templates'
   - 'test-unit-replacement.txt'
   - 'tests'
+
+# compose_app calls community.docker.docker_compose_v2 (new in 3.6).
+dependencies:
+  community.docker: ">=3.6.0"

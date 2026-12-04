@@ -1,0 +1,29 @@
+---
+# compose_app — role defaults: env-agnostic machinery only. Every site value
+# (which module, which ref, which hostname, which proxy labels) is passed in by
+# the calling site; the required ones have no default here and tasks/main.yml
+# asserts them, so a missing value fails before anything on the host
+# changes.
+
+# Required (no defaults): compose_app_name, compose_app_repo,
+# compose_app_version.
+
+# Where the module checkout lives on the host.
+compose_app_dir: "/opt/{{ compose_app_name }}"
+
+# The module's own compose files, relative to its checkout, in -f order.
+compose_app_files:
+  - compose.yaml
+
+# Site layer: a compose mapping written as compose.site.yaml and applied last,
+# so it may add networks, labels and environment to the module's services. It
+# merges; it cannot remove what the module declares (compose merge rules).
+compose_app_site_override: {}
+
+# Values for the module's ${VAR} interpolation, written to .env (mode 0600).
+compose_app_env: {}
+
+# Optional URL probed from the host after `up`; empty = no probe. Any status
+# in compose_app_health_status passes.
+compose_app_health_url: ""
+compose_app_health_status: [200]

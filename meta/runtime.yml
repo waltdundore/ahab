@@ -1,4 +1,4 @@
 ---
-# Oldest ansible-core this collection is tested against. dundore-homelab pins
-# 2.21.x (its Makefile ANSIBLE_CORE_VERSION).
-requires_ansible: ">=2.17.0"
+# Floor = the oldest ansible-core these roles were tested on (2.21.4); also
+# tested on 2.22.1, which dundore-homelab pins in its Makefile.
+requires_ansible: ">=2.21.0"

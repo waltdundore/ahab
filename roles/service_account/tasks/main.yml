@@ -48,7 +48,11 @@
     home: "{{ service_account_home }}"
     shell: "{{ service_account_shell }}"
     create_home: true
-    password_lock: "{{ service_account_password_lock | bool }}"
+    # Lock only. ansible.builtin.user reads password_lock: false as "unlock",
+    # which runs usermod -U on every converge; usermod refuses to leave a
+    # passwordless account and the task still reports changed (measured on a
+    # Fedora 43 host run, 2026-12-04). false therefore means "leave it alone".
+    password_lock: "{{ true if service_account_password_lock | bool else omit }}"
     state: present
 
 - name: Create ~/.ssh (0700; sshd's StrictModes refuses anything looser)

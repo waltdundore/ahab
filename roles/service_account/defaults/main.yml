@@ -14,6 +14,7 @@ service_account_groups: []
 
 # true: no password can authenticate; the key is the only way in. A site that
 # still sets this account's password somewhere must pass false until it stops.
+# false leaves the password state alone (it never unlocks).
 service_account_password_lock: true
 
 # true: authorized_keys is written whole, so a key removed from the site's list

@@ -355,7 +355,7 @@
          | rejectattr('type', 'equalto', 'success') | list | count == 0
     fail_msg: >-
       add/domain did not report success for
-      {{ item.item.domain }}:
+      {{ item.mailcow_config_domain.domain }}:
       {{ ((item.content | from_json)
           if (item.content | from_json) is sequence
           else [(item.content | from_json)])
@@ -363,7 +363,7 @@
           | map(attribute='msg') | join('; ') }}
   loop: "{{ mailcow_config_add_domain_results.results | default([]) }}"
   loop_control:
-    label: "{{ item.item.domain | default('?') }}"
+    label: "{{ item.mailcow_config_domain.domain | default('?') }}"
   when: item.content is defined
 
 # add/domain has NO relayhost field (facts.md section 4); the transport is
@@ -374,10 +374,10 @@
   ansible.builtin.set_fact:
     mailcow_config_domains_created: >-
       {{ mailcow_config_domains_created | default([])
-         + [item.item] }}
+         + [item.mailcow_config_domain] }}
   loop: "{{ mailcow_config_add_domain_results.results | default([]) }}"
   loop_control:
-    label: "{{ item.item.domain | default('?') }}"
+    label: "{{ item.mailcow_config_domain.domain | default('?') }}"
   when: item.content is defined
 
 - name: Route the newly created domains through the relayhost
@@ -389,7 +389,7 @@
     body_format: json
     body:
       items:
-        - "{{ mailcow_config_domain_edit.item.domain }}"
+        - "{{ mailcow_config_domain_edit.domain }}"
       attr:
         relayhost: "{{ mailcow_config_relayhost_existing.id | int }}"
     validate_certs: "{{ mailcow_config_validate_certs }}"
@@ -400,7 +400,7 @@
        | selectattr('relayhost', 'defined')
        | selectattr('relayhost') | list }}
   loop_control:
-    label: "{{ mailcow_config_domain_edit.item.domain }}"
+    label: "{{ mailcow_config_domain_edit.domain }}"
     loop_var: mailcow_config_domain_edit
   register: mailcow_config_edit_domain_results
   no_log: true
@@ -415,7 +415,7 @@
          | rejectattr('type', 'equalto', 'success') | list | count == 0
     fail_msg: >-
       edit/domain did not report success for
-      {{ item.item.item.domain }}:
+      {{ item.mailcow_config_domain_edit.domain }}:
       {{ ((item.content | from_json)
           if (item.content | from_json) is sequence
           else [(item.content | from_json)])
@@ -423,7 +423,7 @@
           | map(attribute='msg') | join('; ') }}
   loop: "{{ mailcow_config_edit_domain_results.results | default([]) }}"
   loop_control:
-    label: "{{ item.item.item.domain | default('?') }}"
+    label: "{{ item.mailcow_config_domain_edit.domain | default('?') }}"
   when: item.content is defined
 
 # -------------------------------------------------------------------- DKIM

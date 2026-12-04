@@ -146,20 +146,27 @@ audit/fix/verify law, these rows are input for a fixer, not self-certified fixes
   `ahab-config` beyond its queue file; wcss_fedora (out of scope); history files beyond the
   mechanical scan.
 
-## 8. Shipped from this pass (all pushed as branches; none merged)
+## 8. Shipped from this pass (all pushed as branches; none merged; none audited)
 
-| Repo | Branch | What | Verified by |
+The right-hand column is the author's own checks. They are not an audit:
+nothing here is `AUDITED` until a different worker or the operator grades it.
+
+| Repo | Branch | What | Author's own checks |
 |---|---|---|---|
 | ahab | `feat/ahab-collection` (+ tag `v0.1.0`) | ahab is the installable `dundore.ahab` collection (roles only) | `ansible-galaxy collection build`; git install from GitHub tag |
-| ahab | `feat/ahab-docker-role` (+ tag `v0.2.0`) | `docker` role single-homed in ahab | build lists `roles/docker`; homelab consumes it |
+| ahab | `feat/ahab-docker-role` (+ tags `v0.2.0`, `v0.2.1`) | `docker` role single-homed in ahab; 0.2.1 fails loudly on an unsupported OS family | build lists `roles/docker`; homelab consumes it |
 | ahab | `docs/a0-controller-jenkins` | row A0: controller = Jenkins + `ansible-playbook` (BLUEPRINT law 6 / M6, SPEC 5.5/6/P7, PLATFORM) | A0 grep gate: only dated supersession notes + D-50 remain |
 | ahab | `docs/verify-2026-12-03` | this report | — |
 | homelab | `feat/consume-ahab-collection` | row B5: chrony from `dundore.ahab.chrony`; vendored copy + tripwire deleted | syntax-check all playbooks; ansible-lint 0/0; `--list-tasks` |
-| homelab | `feat/consume-ahab-docker` (stacked on the above) | `dundore.ahab.docker` for deploy-jenkins + services; dead docker files deleted; yamllint record 549 → 548 | same, on 2.21.4 |
+| homelab | `feat/consume-ahab-docker` (stacked on the above) | `dundore.ahab.docker` (v0.2.1) for deploy-jenkins, services, bootstrap, monitoring_bootstrap; rot-scan resolves collection roles; inverted-machinery 5 → 4; yamllint 549 → 548 | rot-scan dead-role 0 with negative tests; lint 0/0; syntax all. **Land this one PR; it contains the chrony branch, which fails leg 7 alone** |
 | homelab | `chore/raise-ansible-core-2.22` | P1: pins → ansible-core 2.22.1 / ansible-lint 26.11.1 | both toolchains: syntax 0 fail, lint 0/0 on 143 files; `make gate-venv` on Python 3.15 → preflight OK |
-| homelab | `fix/gate-green-offline` | P7: law-gate 2 FAIL → 0 (inventory source, todo.md budget); rot-scan 33 dead citations fixed → 13 = baseline; rot-scan leg runs with the venv's PyYAML; P3: doctor.sh macOS `stat` | `make gate` legs 1–8 GREEN on prod's tree |
+| homelab | `fix/gate-green-offline` | P7: legs 1 and 7 run on the pinned venv (Homebrew ansible-inventory / bare python3 were the cause); 33 dead citations fixed; P3: doctor.sh macOS `stat`. todo.md over budget is left red (append-only history; operator decision) | law-gate: 1 fail (todo.md 411/400, same as prod); rot-scan 13 = baseline; legs 2–6, 8 pass; **`make gate` stops at leg 1** |
 | homelab | `docs/a0-controller-jenkins` | row A0: BOOTSTRAP step 1, REFERENCE key-supply paragraphs | A0 grep gate |
 | dnscontrol | `docs/a0-controller-jenkins` (from `dev`) | row A0: `docs/workflow.md` | A0 grep gate |
+
+**Defect found by the gate after first push:** the first docker push left two `include_role: docker`
+calls (bootstrap, monitoring_bootstrap) pointing at a role that no longer existed. syntax-check
+cannot see task-level includes; rot-scan did, once it understood collection roles. Fixed in `3646abd`.
 
 All homelab branches merge cleanly into `origin/prod` and with each other. Against
 `origin/dev` they conflict — but `dev` already conflicts with `prod` in both repos

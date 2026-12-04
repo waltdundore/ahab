@@ -1,0 +1,121 @@
+---
+argument_specs:
+  main:
+    short_description: >-
+      Configure an existing mailcow-dockerized server via its REST API.
+    description:
+      - Ensures exactly one relayhost, the listed domains (with DKIM keys),
+        mailboxes and aliases exist on an existing mailcow server, using only
+        its REST API from the Ansible controller. No SSH to the mail host.
+      - Never deletes anything and never changes an existing object or
+        mailbox password; a second run reports no changes.
+    options:
+      mailcow_config_api_url:
+        description: >-
+          Base URL of the mailcow server, e.g. https://mail.example.org.
+        type: str
+        required: true
+      mailcow_config_api_key_file:
+        description: >-
+          Path on the controller to a file holding the mailcow read/write API
+          key (one line). Read with lookup('file'); never logged.
+        type: path
+        required: true
+      mailcow_config_validate_certs:
+        description: Verify the mailcow server's TLS certificate.
+        type: bool
+        default: true
+      mailcow_config_relayhost:
+        description: >-
+          Optional sender-dependent transport to ensure exists: hostname
+          (required), port (default 587), username (optional) and
+          password_file (path on the controller).
+        type: dict
+        default: {}
+        options:
+          hostname:
+            description: SMTP host of the relay, e.g. smtp.example.org.
+            type: str
+            required: true
+          port:
+            description: SMTP port; appended to hostname as host:port.
+            type: int
+            default: 587
+          username:
+            description: Relay login name; empty string means no authentication.
+            type: str
+            default: ""
+          password_file:
+            description: >-
+              Path on the controller to a file holding the relay password.
+            type: path
+      mailcow_config_domains:
+        description: Domains to ensure exist, each with DKIM ensured.
+        type: list
+        elements: dict
+        default: []
+        options:
+          domain:
+            description: Domain name, e.g. example.org.
+            type: str
+            required: true
+          description:
+            description: Free-text description shown in the mailcow UI.
+            type: str
+            default: ""
+          relayhost:
+            description: >-
+              true routes this domain through mailcow_config_relayhost
+              (sender-dependent transport); false leaves it unassigned.
+            type: bool
+            default: false
+          dkim_selector:
+            description: DKIM selector for the domain's key.
+            type: str
+            default: dkim
+          dkim_key_size:
+            description: DKIM RSA key size in bits.
+            type: int
+            default: 2048
+      mailcow_config_mailboxes:
+        description: >-
+          Mailboxes to ensure exist (existing passwords never change).
+        type: list
+        elements: dict
+        default: []
+        options:
+          local_part:
+            description: Part of the address before the @.
+            type: str
+            required: true
+          domain:
+            description: Domain the mailbox lives in.
+            type: str
+            required: true
+          name:
+            description: Display name of the mailbox owner.
+            type: str
+            required: true
+          password_file:
+            description: >-
+              Path on the controller to a file holding the mailbox password.
+            type: path
+            required: true
+          quota_mb:
+            description: Mailbox quota in MiB; 0 means unlimited.
+            type: int
+            default: 0
+      mailcow_config_aliases:
+        description: Aliases to ensure exist.
+        type: list
+        elements: dict
+        default: []
+        options:
+          address:
+            description: The alias address, e.g. sales@example.org.
+            type: str
+            required: true
+          goto:
+            description: Destination address(es), comma-separated.
+            type: str
+            required: true

@@ -1,0 +1,741 @@
+---
+# mailcow_config — configure an EXISTING mailcow-dockerized server through
+# its REST API only, from the Ansible controller (delegate_to: localhost).
+# No SSH to the mail host; every object is ensured with GET-then-create.
+# Purpose:  ensure exactly one relayhost, the listed domains (with DKIM keys
+#           generated where missing), mailboxes and aliases exist, and expose
+#           each domain's DKIM TXT record as the fact mailcow_config_dkim
+#           ({domain: dkim_txt}) for a DNS repo to publish.
+# Consumes: mailcow_config_api_url, mailcow_config_api_key_file (required);
+#           mailcow_config_relayhost, mailcow_config_domains,
+#           mailcow_config_mailboxes, mailcow_config_aliases (optional);
+#           mailcow_config_validate_certs (default true).
+# Affects:  mailcow objects ONLY, through /api/v1/* routes: relayhosts,
+#           domains, DKIM keys, mailboxes, aliases.
+# Notes:    never deletes; never changes an existing object or password;
+#           reads (GETs) run even in check_mode, writes are skipped and
+#           reported; every write response is an array (or object) whose
+#           every element must have type "success" (HTTP 200 even on
+#           failure) or the play fails showing the msg; the API key and
+#           relay/mailbox passwords are read from files on the controller
+#           and every task carrying them runs no_log.
+
+# ---------------------------------------------------------------- arguments
+
+- name: Assert the required inputs are present and well formed
+  ansible.builtin.assert:
+    that:
+      - mailcow_config_api_url | default('') | length > 0
+      - mailcow_config_api_url is match('^https?://')
+      - mailcow_config_api_key_file | default('') | length > 0
+    fail_msg: >-
+      mailcow_config needs mailcow_config_api_url (an http(s) URL of the
+      mailcow server, e.g. https://mail.example.org) and
+      mailcow_config_api_key_file (a path ON THE CONTROLLER to a file
+      holding the RW API key). Got
+      api_url={{ mailcow_config_api_url | default('UNSET') }},
+      api_key_file={{ mailcow_config_api_key_file | default('UNSET') }}.
+
+- name: Assert the relayhost entry, when given, names a host
+  ansible.builtin.assert:
+    that:
+      - mailcow_config_relayhost.hostname | default('') | length > 0
+    fail_msg: >-
+      mailcow_config_relayhost needs at least a hostname (e.g.
+      smtp.example.org); port defaults to 587 and username/password_file are
+      optional. Got {{ mailcow_config_relayhost | default({}) }}.
+  when: mailcow_config_relayhost | default({}) | length > 0
+
+- name: Assert every domain entry has a domain name and a boolean relayhost
+  ansible.builtin.assert:
+    that:
+      - item.domain | default('') | length > 0
+      - item.relayhost | default(false) is boolean
+    fail_msg: >-
+      Every mailcow_config_domains entry needs a non-empty 'domain' and a
+      boolean 'relayhost' (true/false). Bad entry: {{ item }}.
+  loop: "{{ mailcow_config_domains }}"
+  loop_control:
+    label: "{{ item.domain | default('UNSET') }}"
+
+- name: Assert a domain routed via the relayhost has one to route through
+  ansible.builtin.assert:
+    that:
+      - mailcow_config_relayhost | default({}) | length > 0
+    fail_msg: >-
+      Domain(s) {{ mailcow_config_domains | selectattr('relayhost', 'defined')
+      | selectattr('relayhost') | map(attribute='domain') | join(', ') }} set
+      relayhost: true, but mailcow_config_relayhost is empty.
+  when: >-
+    mailcow_config_domains | selectattr('relayhost', 'defined')
+    | selectattr('relayhost') | list | length > 0
+
+- name: Assert every mailbox entry has the fields the API requires
+  ansible.builtin.assert:
+    that:
+      - item.local_part | default('') | length > 0
+      - item.domain | default('') | length > 0
+      - item.name | default('') | length > 0
+      - item.password_file | default('') | length > 0
+    fail_msg: >-
+      Every mailcow_config_mailboxes entry needs local_part, domain, name
+      and password_file (a path on the controller holding the mailbox
+      password). Bad entry: {{ item }}.
+  loop: "{{ mailcow_config_mailboxes }}"
+  loop_control:
+    label: >-
+      {{ item.local_part | default('UNSET') }}@{{ item.domain
+         | default('UNSET') }}
+
+- name: Assert every alias entry has an address and a goto
+  ansible.builtin.assert:
+    that:
+      - item.address | default('') | length > 0
+      - item.goto | default('') | length > 0
+    fail_msg: >-
+      Every mailcow_config_aliases entry needs a non-empty 'address' and
+      'goto'. Bad entry: {{ item }}.
+  loop: "{{ mailcow_config_aliases }}"
+  loop_control:
+    label: "{{ item.address | default('UNSET') }}"
+
+- name: Assert the API key file exists on the controller
+  ansible.builtin.stat:
+    path: "{{ mailcow_config_api_key_file }}"
+  delegate_to: localhost
+  register: mailcow_config_key_stat
+
+- name: Assert the API key file is a regular file
+  ansible.builtin.assert:
+    that:
+      - mailcow_config_key_stat.stat.exists
+      - mailcow_config_key_stat.stat.isreg
+    fail_msg: >-
+      mailcow_config_api_key_file={{ mailcow_config_api_key_file }} is not a
+      readable regular file on the controller. Create it holding the mailcow
+      RW API key on one line, then re-run.
+
+# ------------------------------------------------------------ API access
+
+- name: Read the mailcow API key from the controller file
+  ansible.builtin.set_fact:
+    mailcow_config_api_key: >-
+      {{ lookup('file', mailcow_config_api_key_file) | trim }}
+  no_log: true
+
+- name: Build the mailcow API request headers
+  ansible.builtin.set_fact:
+    mailcow_config_headers:
+      X-API-Key: "{{ mailcow_config_api_key }}"
+      Content-Type: application/json
+  no_log: true
+
+- name: Check the API key works by reading the relayhost list
+  ansible.builtin.uri:
+    url: "{{ mailcow_config_api_url }}/api/v1/get/relayhost/all"
+    method: GET
+    headers: "{{ mailcow_config_headers }}"
+    validate_certs: "{{ mailcow_config_validate_certs }}"
+    return_content: true
+    status_code: [200, 401, 403]
+  delegate_to: localhost
+  check_mode: false
+  register: mailcow_config_relayhosts_raw
+  no_log: true
+
+- name: Assert the API key was accepted
+  ansible.builtin.assert:
+    that:
+      - mailcow_config_relayhosts_raw.status == 200
+    fail_msg: >-
+      mailcow rejected the API key (HTTP
+      {{ mailcow_config_relayhosts_raw.status }}:
+      {{ (mailcow_config_relayhosts_raw.content | from_json).msg
+         | default('no message') }}). Check the key file
+      {{ mailcow_config_api_key_file }} and that the key has read/write
+      access and is allowed from this controller's address.
+  when: mailcow_config_relayhosts_raw.status != 200
+
+# ---------------------------------------------------------------- relayhost
+
+- name: Normalize the relayhost list to a list of dicts
+  ansible.builtin.set_fact:
+    mailcow_config_relayhosts: >-
+      {{ ((mailcow_config_relayhosts_raw.content | from_json) is sequence
+          and mailcow_config_relayhosts_raw.content | from_json
+               is not mapping)
+         | ternary(mailcow_config_relayhosts_raw.content | from_json,
+                   [mailcow_config_relayhosts_raw.content | from_json]
+                   if (mailcow_config_relayhosts_raw.content | from_json
+                       | length > 0)
+                   else []) }}
+
+- name: Compute the canonical relayhost hostname (host:port)
+  ansible.builtin.set_fact:
+    mailcow_config_relayhost_hostname: >-
+      {{ mailcow_config_relayhost.hostname
+         if ':' in mailcow_config_relayhost.hostname
+         else mailcow_config_relayhost.hostname
+              ~ ':' ~ (mailcow_config_relayhost.port | default(587)) }}
+  when: mailcow_config_relayhost | default({}) | length > 0
+
+- name: Find the relayhost with the wanted hostname
+  ansible.builtin.set_fact:
+    mailcow_config_relayhost_existing: >-
+      {{ (mailcow_config_relayhosts
+          | selectattr('hostname', 'equalto',
+                       mailcow_config_relayhost_hostname)
+          | list
+          + mailcow_config_relayhosts
+            | selectattr('hostname', 'equalto',
+                         '[' ~ mailcow_config_relayhost_hostname ~ ']')
+            | list)
+         | first | default({}, true) }}
+  when:
+    - mailcow_config_relayhost | default({}) | length > 0
+
+- name: Report the relayhost that would be created
+  ansible.builtin.debug:
+    msg: >-
+      check mode: relayhost {{ mailcow_config_relayhost_hostname }} is
+      missing and would be added.
+  changed_when: true
+  when:
+    - ansible_check_mode | default(false)
+    - mailcow_config_relayhost | default({}) | length > 0
+    - mailcow_config_relayhost_existing | length == 0
+
+- name: Ensure the relayhost exists
+  when:
+    - mailcow_config_relayhost | default({}) | length > 0
+    - mailcow_config_relayhost_existing | length == 0
+    - not (ansible_check_mode | default(false))
+  block:
+    - name: Read the relayhost password from the controller file
+      ansible.builtin.set_fact:
+        mailcow_config_relayhost_password: >-
+          {{ lookup('file', mailcow_config_relayhost.password_file) | trim }}
+      when: mailcow_config_relayhost.password_file is defined
+      no_log: true
+
+    - name: Add the relayhost
+      ansible.builtin.uri:
+        url: "{{ mailcow_config_api_url }}/api/v1/add/relayhost"
+        method: POST
+        headers: "{{ mailcow_config_headers }}"
+        body_format: json
+        body:
+          hostname: "{{ mailcow_config_relayhost_hostname }}"
+          username: "{{ mailcow_config_relayhost.username | default('') }}"
+          password: "{{ mailcow_config_relayhost_password | default('') }}"
+        validate_certs: "{{ mailcow_config_validate_certs }}"
+        return_content: true
+        status_code: 200
+      delegate_to: localhost
+      register: mailcow_config_add_relayhost_result
+      no_log: true
+
+    - name: Assert the relayhost add succeeded
+      ansible.builtin.assert:
+        that:
+          - (mailcow_config_add_relayhost_result.content | from_json)
+            | length > 0
+          - ((mailcow_config_add_relayhost_result.content | from_json)
+             if (mailcow_config_add_relayhost_result.content | from_json
+                 is sequence)
+             else [(mailcow_config_add_relayhost_result.content | from_json)])
+             | rejectattr('type', 'equalto', 'success')
+             | list | count == 0
+        fail_msg: >-
+          add/relayhost did not report success for
+          {{ mailcow_config_relayhost_hostname }}:
+          {{ ((mailcow_config_add_relayhost_result.content | from_json)
+              if (mailcow_config_add_relayhost_result.content | from_json
+                  is sequence)
+              else [(mailcow_config_add_relayhost_result.content
+                     | from_json)])
+              | selectattr('type', '!=', 'success')
+              | map(attribute='msg') | join('; ') }}
+      no_log: true
+
+    - name: Re-read the relayhost list to learn the new relayhost id
+      ansible.builtin.uri:
+        url: "{{ mailcow_config_api_url }}/api/v1/get/relayhost/all"
+        method: GET
+        headers: "{{ mailcow_config_headers }}"
+        validate_certs: "{{ mailcow_config_validate_certs }}"
+        return_content: true
+        status_code: 200
+      delegate_to: localhost
+      check_mode: false
+      register: mailcow_config_relayhosts_raw2
+      no_log: true
+
+    - name: Remember the relayhost id
+      ansible.builtin.set_fact:
+        mailcow_config_relayhost_existing: >-
+          {{ (((mailcow_config_relayhosts_raw2.content | from_json)
+               is sequence
+               and (mailcow_config_relayhosts_raw2.content | from_json)
+                   is not mapping)
+              | ternary(mailcow_config_relayhosts_raw2.content | from_json,
+                        [mailcow_config_relayhosts_raw2.content | from_json]
+                        if (mailcow_config_relayhosts_raw2.content | from_json
+                            | length > 0)
+                        else []))
+             | selectattr('hostname', 'equalto',
+                          mailcow_config_relayhost_hostname)
+             | first }}
+      no_log: true
+
+# ------------------------------------------------------------------ domains
+
+- name: Read the domain list
+  ansible.builtin.uri:
+    url: "{{ mailcow_config_api_url }}/api/v1/get/domain/all"
+    method: GET
+    headers: "{{ mailcow_config_headers }}"
+    validate_certs: "{{ mailcow_config_validate_certs }}"
+    return_content: true
+    status_code: 200
+  delegate_to: localhost
+  check_mode: false
+  register: mailcow_config_domains_raw
+  no_log: true
+
+- name: Normalize the domain list to a list of dicts
+  ansible.builtin.set_fact:
+    mailcow_config_domains_existing: >-
+      {{ ((mailcow_config_domains_raw.content | from_json) is sequence
+          and mailcow_config_domains_raw.content | from_json
+               is not mapping)
+         | ternary(mailcow_config_domains_raw.content | from_json,
+                   [mailcow_config_domains_raw.content | from_json]
+                   if (mailcow_config_domains_raw.content | from_json
+                       | length > 0)
+                   else []) }}
+
+- name: Report the domains that would be created
+  ansible.builtin.debug:
+    msg: >-
+      check mode: domain {{ item.domain }} is missing and would be added.
+  loop: "{{ mailcow_config_domains }}"
+  loop_control:
+    label: "{{ item.domain }}"
+  changed_when: true
+  when:
+    - ansible_check_mode | default(false)
+    - mailcow_config_domains_existing
+      | selectattr('domain', 'equalto', item.domain) | list | count == 0
+
+- name: Ensure each domain exists
+  ansible.builtin.uri:
+    url: "{{ mailcow_config_api_url }}/api/v1/add/domain"
+    method: POST
+    headers: "{{ mailcow_config_headers }}"
+    body_format: json
+    body:
+      domain: "{{ mailcow_config_domain.domain }}"
+      description: "{{ mailcow_config_domain.description | default('') }}"
+      dkim_selector: >-
+        {{ mailcow_config_domain.dkim_selector | default('dkim') }}
+      key_size: "{{ mailcow_config_domain.dkim_key_size | default(2048) }}"
+    validate_certs: "{{ mailcow_config_validate_certs }}"
+    return_content: true
+    status_code: 200
+  loop: "{{ mailcow_config_domains }}"
+  loop_control:
+    label: "{{ mailcow_config_domain.domain }}"
+    loop_var: mailcow_config_domain
+  register: mailcow_config_add_domain_results
+  no_log: true
+  when:
+    - not (ansible_check_mode | default(false))
+    - mailcow_config_domains_existing
+      | selectattr('domain', 'equalto', mailcow_config_domain.domain)
+      | list | count == 0
+
+- name: Assert each domain add succeeded
+  ansible.builtin.assert:
+    that:
+      - (item.content | from_json) | length > 0
+      - ((item.content | from_json)
+         if (item.content | from_json) is sequence
+         else [(item.content | from_json)])
+         | rejectattr('type', 'equalto', 'success') | list | count == 0
+    fail_msg: >-
+      add/domain did not report success for
+      {{ item.item.domain }}:
+      {{ ((item.content | from_json)
+          if (item.content | from_json) is sequence
+          else [(item.content | from_json)])
+          | selectattr('type', '!=', 'success')
+          | map(attribute='msg') | join('; ') }}
+  loop: "{{ mailcow_config_add_domain_results.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.domain | default('?') }}"
+  when: item.content is defined
+
+# add/domain has NO relayhost field (facts.md section 4); the transport is
+# attached with edit/domain attr.relayhost. Only domains THIS run created are
+# edited, so a domain that already existed is never changed.
+
+- name: Remember the domains this run created
+  ansible.builtin.set_fact:
+    mailcow_config_domains_created: >-
+      {{ mailcow_config_domains_created | default([])
+         + [item.item] }}
+  loop: "{{ mailcow_config_add_domain_results.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.domain | default('?') }}"
+  when: item.content is defined
+
+- name: Route the newly created domains through the relayhost
+  ansible.builtin.uri:
+    url: "{{ mailcow_config_api_url }}/api/v1/edit/domain"
+    method: POST
+    headers: "{{ mailcow_config_headers }}"
+    body_format: json
+    body:
+      items:
+        - "{{ mailcow_config_domain_edit.item.domain }}"
+      attr:
+        relayhost: "{{ mailcow_config_relayhost_existing.id | int }}"
+    validate_certs: "{{ mailcow_config_validate_certs }}"
+    return_content: true
+    status_code: 200
+  loop: >-
+    {{ mailcow_config_domains_created | default([])
+       | selectattr('relayhost', 'defined')
+       | selectattr('relayhost') | list }}
+  loop_control:
+    label: "{{ mailcow_config_domain_edit.item.domain }}"
+    loop_var: mailcow_config_domain_edit
+  register: mailcow_config_edit_domain_results
+  no_log: true
+
+- name: Assert each domain relayhost edit succeeded
+  ansible.builtin.assert:
+    that:
+      - (item.content | from_json) | length > 0
+      - ((item.content | from_json)
+         if (item.content | from_json) is sequence
+         else [(item.content | from_json)])
+         | rejectattr('type', 'equalto', 'success') | list | count == 0
+    fail_msg: >-
+      edit/domain did not report success for
+      {{ item.item.item.domain }}:
+      {{ ((item.content | from_json)
+          if (item.content | from_json) is sequence
+          else [(item.content | from_json)])
+          | selectattr('type', '!=', 'success')
+          | map(attribute='msg') | join('; ') }}
+  loop: "{{ mailcow_config_edit_domain_results.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.item.domain | default('?') }}"
+  when: item.content is defined
+
+# -------------------------------------------------------------------- DKIM
+
+- name: Read the DKIM key of each domain
+  ansible.builtin.uri:
+    url: "{{ mailcow_config_api_url }}/api/v1/get/dkim/{{ item.domain }}"
+    method: GET
+    headers: "{{ mailcow_config_headers }}"
+    validate_certs: "{{ mailcow_config_validate_certs }}"
+    return_content: true
+    status_code: [200, 404]
+  loop: "{{ mailcow_config_domains }}"
+  loop_control:
+    label: "{{ item.domain }}"
+  delegate_to: localhost
+  check_mode: false
+  register: mailcow_config_dkim_reads
+  no_log: true
+
+- name: Report the DKIM keys that would be generated
+  ansible.builtin.debug:
+    msg: >-
+      check mode: DKIM key for {{ item.item.domain }} is missing and would
+      be generated.
+  loop: "{{ mailcow_config_dkim_reads.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.domain }}"
+  changed_when: true
+  when:
+    - ansible_check_mode | default(false)
+    - (item.content | from_json | default({}, true)).pubkey is not defined
+
+- name: Generate a DKIM key where the domain has none
+  ansible.builtin.uri:
+    url: "{{ mailcow_config_api_url }}/api/v1/add/dkim"
+    method: POST
+    headers: "{{ mailcow_config_headers }}"
+    body_format: json
+    body:
+      domains: "{{ item.item.domain }}"
+      dkim_selector: "{{ item.item.dkim_selector | default('dkim') }}"
+      key_size: "{{ item.item.dkim_key_size | default(2048) }}"
+    validate_certs: "{{ mailcow_config_validate_certs }}"
+    return_content: true
+    status_code: 200
+  loop: "{{ mailcow_config_dkim_reads.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.domain }}"
+  register: mailcow_config_add_dkim_results
+  no_log: true
+  when:
+    - not (ansible_check_mode | default(false))
+    - (item.content | from_json | default({}, true)).pubkey is not defined
+
+- name: Assert each DKIM generation succeeded
+  ansible.builtin.assert:
+    that:
+      - (item.content | from_json) | length > 0
+      - ((item.content | from_json)
+         if (item.content | from_json) is sequence
+         else [(item.content | from_json)])
+         | rejectattr('type', 'equalto', 'success') | list | count == 0
+    fail_msg: >-
+      add/dkim did not report success for
+      {{ item.item.item.domain }}:
+      {{ ((item.content | from_json)
+          if (item.content | from_json) is sequence
+          else [(item.content | from_json)])
+          | selectattr('type', '!=', 'success')
+          | map(attribute='msg') | join('; ') }}
+  loop: "{{ mailcow_config_add_dkim_results.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.item.domain | default('?') }}"
+  when: item.content is defined
+
+- name: Read every domain's DKIM key again to publish the TXT records
+  ansible.builtin.uri:
+    url: "{{ mailcow_config_api_url }}/api/v1/get/dkim/{{ item.domain }}"
+    method: GET
+    headers: "{{ mailcow_config_headers }}"
+    validate_certs: "{{ mailcow_config_validate_certs }}"
+    return_content: true
+    status_code: 200
+  loop: "{{ mailcow_config_domains }}"
+  loop_control:
+    label: "{{ item.domain }}"
+  delegate_to: localhost
+  check_mode: false
+  register: mailcow_config_dkim_final_reads
+  no_log: true
+
+- name: Expose the DKIM TXT records as mailcow_config_dkim
+  ansible.builtin.set_fact:
+    mailcow_config_dkim: >-
+      {{ dict(zip(
+           (mailcow_config_dkim_final_reads.results | default([]))
+           | map(attribute='item.domain') | list,
+           (mailcow_config_dkim_final_reads.results | default([]))
+           | map(attribute='content') | map('from_json')
+           | map(attribute='dkim_txt', default='') | list)) }}
+
+# ---------------------------------------------------------------- mailboxes
+
+- name: Read the mailbox list
+  ansible.builtin.uri:
+    url: "{{ mailcow_config_api_url }}/api/v1/get/mailbox/all"
+    method: GET
+    headers: "{{ mailcow_config_headers }}"
+    validate_certs: "{{ mailcow_config_validate_certs }}"
+    return_content: true
+    status_code: 200
+  delegate_to: localhost
+  check_mode: false
+  register: mailcow_config_mailboxes_raw
+  no_log: true
+
+- name: Normalize the mailbox list to a list of dicts
+  ansible.builtin.set_fact:
+    mailcow_config_mailboxes_existing: >-
+      {{ ((mailcow_config_mailboxes_raw.content | from_json) is sequence
+          and mailcow_config_mailboxes_raw.content | from_json
+               is not mapping)
+         | ternary(mailcow_config_mailboxes_raw.content | from_json,
+                   [mailcow_config_mailboxes_raw.content | from_json]
+                   if (mailcow_config_mailboxes_raw.content | from_json
+                       | length > 0)
+                   else []) }}
+
+- name: Compute the mailbox addresses that are missing
+  ansible.builtin.set_fact:
+    mailcow_config_mailbox_addresses: >-
+      {{ mailcow_config_mailboxes
+         | map(attribute='local_part')
+         | zip(mailcow_config_mailboxes | map(attribute='domain'))
+         | map('join', '@') | list }}
+    mailcow_config_mailboxes_missing: >-
+      {{ mailcow_config_mailboxes
+         | zip(mailcow_config_mailbox_addresses) | list
+         | rejectattr(1, 'in',
+                      mailcow_config_mailboxes_existing
+                      | map(attribute='address') | list)
+         | map(attribute=0) | list }}
+
+- name: Report the mailboxes that would be created
+  ansible.builtin.debug:
+    msg: >-
+      check mode: mailbox {{ item.local_part }}@{{ item.domain }} is
+      missing and would be added.
+  loop: "{{ mailcow_config_mailboxes_missing }}"
+  loop_control:
+    label: "{{ item.local_part }}@{{ item.domain }}"
+  changed_when: true
+  when: ansible_check_mode | default(false)
+
+- name: Read each new mailbox password from the controller file
+  ansible.builtin.set_fact:
+    mailcow_config_mailbox_passwords: >-
+      {{ mailcow_config_mailbox_passwords | default({})
+         | combine({item.local_part ~ '@' ~ item.domain:
+                    lookup('file', item.password_file) | trim}) }}
+  loop: "{{ mailcow_config_mailboxes_missing }}"
+  loop_control:
+    label: "{{ item.local_part }}@{{ item.domain }}"
+  when: not (ansible_check_mode | default(false))
+  no_log: true
+
+- name: Ensure each mailbox exists
+  ansible.builtin.uri:
+    url: "{{ mailcow_config_api_url }}/api/v1/add/mailbox"
+    method: POST
+    headers: "{{ mailcow_config_headers }}"
+    body_format: json
+    body:
+      local_part: "{{ item.local_part }}"
+      domain: "{{ item.domain }}"
+      name: "{{ item.name }}"
+      password: >-
+        {{ mailcow_config_mailbox_passwords[item.local_part ~ '@'
+           ~ item.domain] }}
+      password2: >-
+        {{ mailcow_config_mailbox_passwords[item.local_part ~ '@'
+           ~ item.domain] }}
+      quota: "{{ item.quota_mb | default(0) }}"
+      active: 1
+    validate_certs: "{{ mailcow_config_validate_certs }}"
+    return_content: true
+    status_code: 200
+  loop: "{{ mailcow_config_mailboxes_missing }}"
+  loop_control:
+    label: "{{ item.local_part }}@{{ item.domain }}"
+  register: mailcow_config_add_mailbox_results
+  no_log: true
+  when: not (ansible_check_mode | default(false))
+
+- name: Assert each mailbox add succeeded
+  ansible.builtin.assert:
+    that:
+      - (item.content | from_json) | length > 0
+      - ((item.content | from_json)
+         if (item.content | from_json) is sequence
+         else [(item.content | from_json)])
+         | rejectattr('type', 'equalto', 'success') | list | count == 0
+    fail_msg: >-
+      add/mailbox did not report success for
+      {{ item.item.local_part }}@{{ item.item.domain }}:
+      {{ ((item.content | from_json)
+          if (item.content | from_json) is sequence
+          else [(item.content | from_json)])
+          | selectattr('type', '!=', 'success')
+          | map(attribute='msg') | join('; ') }}
+  loop: "{{ mailcow_config_add_mailbox_results.results | default([]) }}"
+  loop_control:
+    label: >-
+      {{ item.item.local_part | default('?') }}@{{ item.item.domain
+         | default('?') }}
+  when: item.content is defined
+  no_log: true
+
+# ------------------------------------------------------------------ aliases
+
+- name: Read the alias list
+  ansible.builtin.uri:
+    url: "{{ mailcow_config_api_url }}/api/v1/get/alias/all"
+    method: GET
+    headers: "{{ mailcow_config_headers }}"
+    validate_certs: "{{ mailcow_config_validate_certs }}"
+    return_content: true
+    status_code: 200
+  delegate_to: localhost
+  check_mode: false
+  register: mailcow_config_aliases_raw
+  no_log: true
+
+- name: Normalize the alias list to a list of dicts
+  ansible.builtin.set_fact:
+    mailcow_config_aliases_existing: >-
+      {{ ((mailcow_config_aliases_raw.content | from_json) is sequence
+          and mailcow_config_aliases_raw.content | from_json
+               is not mapping)
+         | ternary(mailcow_config_aliases_raw.content | from_json,
+                   [mailcow_config_aliases_raw.content | from_json]
+                   if (mailcow_config_aliases_raw.content | from_json
+                       | length > 0)
+                   else []) }}
+
+- name: Compute the alias addresses that are missing
+  ansible.builtin.set_fact:
+    mailcow_config_aliases_missing: >-
+      {{ mailcow_config_aliases
+         | rejectattr('address', 'in',
+                      mailcow_config_aliases_existing
+                      | map(attribute='address') | list)
+         | list }}
+
+- name: Report the aliases that would be created
+  ansible.builtin.debug:
+    msg: >-
+      check mode: alias {{ item.address }} is missing and would be added.
+  loop: "{{ mailcow_config_aliases_missing }}"
+  loop_control:
+    label: "{{ item.address }}"
+  changed_when: true
+  when: ansible_check_mode | default(false)
+
+- name: Ensure each alias exists
+  ansible.builtin.uri:
+    url: "{{ mailcow_config_api_url }}/api/v1/add/alias"
+    method: POST
+    headers: "{{ mailcow_config_headers }}"
+    body_format: json
+    body:
+      address: "{{ item.address }}"
+      goto: "{{ item.goto }}"
+      active: 1
+      sogo_visible: 1
+      sender_allowed: 1
+    validate_certs: "{{ mailcow_config_validate_certs }}"
+    return_content: true
+    status_code: 200
+  loop: "{{ mailcow_config_aliases_missing }}"
+  loop_control:
+    label: "{{ item.address }}"
+  register: mailcow_config_add_alias_results
+  no_log: true
+  when: not (ansible_check_mode | default(false))
+
+- name: Assert each alias add succeeded
+  ansible.builtin.assert:
+    that:
+      - (item.content | from_json) | length > 0
+      - ((item.content | from_json)
+         if (item.content | from_json) is sequence
+         else [(item.content | from_json)])
+         | rejectattr('type', 'equalto', 'success') | list | count == 0
+    fail_msg: >-
+      add/alias did not report success for {{ item.item.address }}:
+      {{ ((item.content | from_json)
+          if (item.content | from_json) is sequence
+          else [(item.content | from_json)])
+          | selectattr('type', '!=', 'success')
+          | map(attribute='msg') | join('; ') }}
+  loop: "{{ mailcow_config_add_alias_results.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.address | default('?') }}"
+  when: item.content is defined

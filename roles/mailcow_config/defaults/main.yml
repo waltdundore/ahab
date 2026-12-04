@@ -1,0 +1,36 @@
+---
+# mailcow_config — role defaults: the SHAPE of the mailcow REST API client.
+# The API URL, the key file path, and every mailcow object (relayhost,
+# domains, mailboxes, aliases) are site data with no default here;
+# tasks/main.yml asserts the required ones before any request is made.
+# No hostname, domain, address, username or path is hard-coded: only neutral
+# ports and DKIM defaults live in this file.
+
+# Required (no defaults): mailcow_config_api_url, mailcow_config_api_key_file
+# (a path ON THE CONTROLLER to a file holding the mailcow RW API key; it is
+# read with lookup('file') and never logged).
+
+# Verify the API server's TLS certificate. A site with an internal CA passes
+# false until its CA is trusted on the controller.
+mailcow_config_validate_certs: true
+
+# Optional sender-dependent transport (relayhost):
+#   hostname:    smtp host, e.g. "smtp.example.org"
+#   port:        neutral default 587; the API hostname becomes host:port
+#   username:    optional, default "" (relay needs no authentication)
+#   password_file: path on the controller; read with lookup('file'), no_log
+mailcow_config_relayhost: {}
+
+# Optional lists of objects to ensure exist. Each domain entry:
+#   domain, description, relayhost (true/false — route this domain through
+#   mailcow_config_relayhost), dkim_selector (default "dkim"),
+#   dkim_key_size (default 2048).
+mailcow_config_domains: []
+
+# Optional mailboxes. Each entry: local_part, domain, name, password_file
+# (read once at creation; an EXISTING mailbox's password is never touched),
+# quota_mb (MiB, 0 = unlimited).
+mailcow_config_mailboxes: []
+
+# Optional aliases. Each entry: address (the alias), goto (the destination).
+mailcow_config_aliases: []

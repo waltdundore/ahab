@@ -71,6 +71,7 @@ unfinished milestone pipeline's red: [TESTING.md](TESTING.md).
 | directory layout and what owns what | [docs/DOCUMENTATION_MAP.md § Repo layout](docs/DOCUMENTATION_MAP.md) |
 | machine setup, production, releases | [docs/PREREQUISITES.md](docs/PREREQUISITES.md) · [docs/PRODUCTION_SETUP.md](docs/PRODUCTION_SETUP.md) · [docs/PRODUCTION_DEPLOYMENT.md](docs/PRODUCTION_DEPLOYMENT.md) · [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) |
 | the secrets repo: layout, access | [docs/SECRETS_ARCHITECTURE.md](docs/SECRETS_ARCHITECTURE.md) |
+| consuming the `dundore.ahab` collection | [galaxy.yml](galaxy.yml) (version, collection dependencies) · `roles/<name>/README.md` (each role's contract and knobs; the role set is `ls roles/`). Sites pin a git tag and call roles by FQCN, e.g. `dundore.ahab.service_account` |
 | module system | [MODULE_REGISTRY.yml](MODULE_REGISTRY.yml) is the intent; the prose docs are retired to [docs/archive/module-system/](docs/archive/module-system/) until an implementation exists |
 | doc & code standards, doc structure law, UI/UX, teaching design | [docs/STANDARDS.md](docs/STANDARDS.md) · [docs/standards/doc-structure.md](docs/standards/doc-structure.md) · [docs/UI-UX.md](docs/UI-UX.md) · [docs/PEDAGOGY.md](docs/PEDAGOGY.md) |
 | network switches | [docs/NETWORK_SWITCHES.md](docs/NETWORK_SWITCHES.md) |

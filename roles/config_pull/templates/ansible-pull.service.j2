@@ -1,0 +1,25 @@
+# ansible-pull convergence agent — managed by dundore.ahab.config_pull
+[Unit]
+Description=ansible-pull convergence ({{ inventory_hostname }})
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User={{ config_pull_user }}
+WorkingDirectory={{ config_pull_dir }}
+# Flags measured against installed ansible-core (ansible/cli/pull.py):
+# repo URL = -U/--url, checkout dir = -d/--directory, branch pin = -C/--checkout.
+# The ONLY positional is the playbook. -k/--ask-pass is NOT used (inert/no-TTY).
+# Optional -i (inventory) and --private-key added if defined.
+ExecStart=/usr/bin/ansible-pull \
+  -U '{{ config_pull_repo }}' \
+  -d {{ config_pull_dir }} \
+  -C {{ config_pull_ref }} \
+  --only-if-changed \
+  {{ '-i ' ~ config_pull_inventory if config_pull_inventory | length > 0 else '' }} \
+  {{ '--private-key ' ~ config_pull_private_key if config_pull_private_key | length > 0 else '' }} \
+  {{ config_pull_playbook }}
+
+[Install]
+WantedBy=multi-user.target

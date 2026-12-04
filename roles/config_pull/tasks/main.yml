@@ -1,0 +1,136 @@
+---
+# config_pull — pull-mode convergence agent (systemd service + timer).
+# Purpose: run ansible-pull from a site-supplied git repo on a schedule,
+#          as a site-supplied user, using --only-if-changed.
+# Consumes: config_pull_repo, config_pull_playbook, config_pull_user.
+# Affects:  git/ansible-core packages, systemd units, user home dir.
+# Notes:    Asserts supported OS families and required site vars first.
+#           Never embeds credentials in the repo URL (asserts no '@' unless
+#           SSH form). Handlers manage daemon-reload and timer restart.
+#           The user account MUST exist (e.g. via dundore.ahab.service_account).
+
+- name: Assert supported OS family
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] in ['RedHat', 'Debian']
+    fail_msg: >-
+      Unsupported OS family: {{ ansible_facts['os_family'] }}.
+      This role supports RedHat and Debian only.
+
+- name: Assert required site variables are defined
+  ansible.builtin.assert:
+    that:
+      - config_pull_repo is defined
+      - config_pull_repo | length > 0
+      - config_pull_playbook is defined
+      - config_pull_playbook | length > 0
+      - config_pull_user is defined
+      - config_pull_user | length > 0
+      - config_pull_ref is defined
+      - config_pull_ref | length > 0
+    fail_msg: >-
+      Missing required site variable. config_pull_repo, config_pull_playbook,
+      config_pull_user and config_pull_ref (the branch to pin) must be set in
+      the site's inventory.
+
+- name: Assert repo URL does not contain embedded credentials
+  # Allow SSH form (git@host:path) but reject HTTPS with user:pass@ or user@
+  ansible.builtin.assert:
+    that:
+      - not (config_pull_repo is match('^https?://.*@.*'))
+    fail_msg: >-
+      config_pull_repo contains '@' in the host part of an HTTPS URL,
+      which implies embedded credentials. Use SSH form (git@host:path)
+      or a credential helper.
+
+- name: Look up the account
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ config_pull_user }}"
+    fail_key: false
+
+- name: Assert user account exists
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.getent_passwd[config_pull_user] is not none
+    fail_msg: >-
+      User '{{ config_pull_user }}' does not exist. This role does not create
+      users; ensure the account is provisioned by another role (e.g.
+      dundore.ahab.service_account) before running config_pull.
+
+# getent_passwd[user] is [password, uid, gid, gecos, home, shell].
+- name: Take the account's home and primary group from getent
+  ansible.builtin.set_fact:
+    config_pull_home: "{{ ansible_facts.getent_passwd[config_pull_user][4] }}"
+    config_pull_gid: "{{ ansible_facts.getent_passwd[config_pull_user][2] }}"
+
+- name: Install prerequisites (RedHat)
+  ansible.builtin.package:
+    name:
+      - git
+      - ansible-core
+    state: present
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Install prerequisites (Debian)
+  ansible.builtin.package:
+    name:
+      - git
+      - ansible-core
+    state: present
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Ensure ansible-pull checkout directory exists
+  ansible.builtin.file:
+    path: "{{ config_pull_dir }}"
+    state: directory
+    owner: "{{ config_pull_user }}"
+    group: "{{ config_pull_gid }}"
+    mode: "0750"
+
+- name: Ensure user .ssh directory exists
+  ansible.builtin.file:
+    path: "{{ config_pull_home }}/.ssh"
+    state: directory
+    owner: "{{ config_pull_user }}"
+    group: "{{ config_pull_gid }}"
+    mode: "0700"
+
+- name: Add pinned SSH host keys to user known_hosts
+  ansible.builtin.known_hosts:
+    name: "{{ item.name }}"
+    key: "{{ item.key }}"
+    path: "{{ config_pull_home }}/.ssh/known_hosts"
+    state: present
+  loop: "{{ config_pull_known_hosts }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Deploy ansible-pull service unit
+  ansible.builtin.template:
+    src: ansible-pull.service.j2
+    dest: "/etc/systemd/system/ansible-pull-{{ config_pull_unit_name }}.service"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Deploy ansible-pull timer unit
+  ansible.builtin.template:
+    src: ansible-pull.timer.j2
+    dest: "/etc/systemd/system/ansible-pull-{{ config_pull_unit_name }}.timer"
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart ansible-pull timer
+
+- name: Flush handlers to ensure systemd knows about new units
+  ansible.builtin.meta: flush_handlers
+
+- name: Ensure ansible-pull timer is enabled and started
+  ansible.builtin.systemd:
+    name: "ansible-pull-{{ config_pull_unit_name }}.timer"
+    state: started
+    enabled: true

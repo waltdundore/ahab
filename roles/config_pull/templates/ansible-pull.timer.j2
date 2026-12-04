@@ -1,0 +1,11 @@
+# ansible-pull convergence timer — managed by dundore.ahab.config_pull
+[Unit]
+Description=ansible-pull convergence timer ({{ inventory_hostname }})
+
+[Timer]
+OnBootSec={{ config_pull_on_boot }}
+OnUnitActiveSec={{ config_pull_on_unit_active }}
+RandomizedDelaySec={{ config_pull_randomized_delay }}
+
+[Install]
+WantedBy=timers.target

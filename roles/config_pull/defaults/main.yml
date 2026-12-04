@@ -1,0 +1,35 @@
+---
+# config_pull — role defaults: env-agnostic machinery only.
+# Consumes: config_pull_repo, config_pull_playbook, config_pull_user (required).
+# Affects:  templates/ansible-pull.{service,timer}.j2 -> /etc/systemd/system/.
+
+# config_pull_ref has no default: the branch is pinned by the site, never
+# taken from the remote's HEAD (a wrong remote default once hid staleness).
+
+# ansible-pull checkout, under the account's home as getent reports it.
+config_pull_dir: >-
+  {{ config_pull_home }}/.ansible/pull/{{ inventory_hostname }}
+
+# Unit name suffix (defaults to inventory hostname).
+config_pull_unit_name: "{{ inventory_hostname }}"
+
+# Timer configuration (OnBootSec/OnUnitActiveSec pattern from site source).
+# Converge soon after boot, then periodically.
+config_pull_on_boot: "10min"
+config_pull_on_unit_active: "15min"
+
+# Randomized delay to spread load across fleet.
+config_pull_randomized_delay: "15min"
+
+# Optional: Path to inventory file for ansible-pull.
+# If empty, ansible-pull uses default inventory.
+config_pull_inventory: ""
+
+# Optional: Path to private key for SSH access to git repo.
+# If empty, ansible-pull uses default SSH agent/keys.
+config_pull_private_key: ""
+
+# Optional: List of pinned SSH host keys for git host.
+# Each item: {name: 'github.com', key: 'ssh-rsa AAAA...'}
+# No ssh-keyscan (trust on first use); site supplies pinned keys.
+config_pull_known_hosts: []

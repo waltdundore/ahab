@@ -22,6 +22,8 @@ service_account_password_lock: true
 service_account_exclusive_keys: true
 
 # NOPASSWD: become over pubkey SSH has no password to give.
+# An empty rule means the account gets no sudo at all, and a drop-in it had
+# before is removed (an agent account that must not become root).
 service_account_sudo_rule: "{{ service_account_name }} ALL=(ALL) NOPASSWD: ALL"
 service_account_sudoers_file: "/etc/sudoers.d/{{ service_account_name }}"
 

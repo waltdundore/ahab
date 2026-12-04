@@ -10,5 +10,9 @@ still depends on the account's password, or on keys added by hand, passes
 `service_account_password_lock: false` or `service_account_exclusive_keys:
 false` until it no longer does.
 
+An account that must never become root (an agent's own account) passes
+`service_account_sudo_rule: ""`: no rule is installed, and a drop-in the
+account had before is removed.
+
 The contract is the header of `tasks/main.yml`; the knobs are in
 `defaults/main.yml`.

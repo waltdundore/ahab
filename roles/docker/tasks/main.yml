@@ -1,0 +1,68 @@
+---
+# CONTEXT: Docker Engine Installation Role (Debian/Ubuntu & Fedora/RHEL)
+# Blank-slate law: owns its own repo setup — a virgin box must converge with
+# zero manual prerequisites (vagrant kuma1 gate caught the missing repo 2026-09-09).
+
+- name: "Fedora - Detect a working container engine already installed"
+  # Measured: Fedora ships moby-engine, which conflicts with docker-ce; when a
+  # functioning engine is already present, skip the repo + docker-ce install.
+  ansible.builtin.shell:
+    cmd: command -v docker && docker info
+  register: docker_engine_present
+  changed_when: false
+  failed_when: false
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: "Fedora - add Docker CE repo"
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/fedora/docker-ce.repo
+    dest: /etc/yum.repos.d/docker-ce.repo
+    mode: "0644"
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - docker_engine_present.rc | default(1) != 0
+
+- name: "Fedora - Install Docker via dnf"
+  ansible.builtin.dnf:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    update_cache: true
+  when:
+    - ansible_facts['os_family'] == 'RedHat'
+    - docker_engine_present.rc | default(1) != 0
+
+- name: "Debian - Install Docker Engine from distro"
+  ansible.builtin.apt:
+    name:
+      - docker.io
+    update_cache: true
+  when: ansible_facts['os_family'] == 'Debian'
+
+# Compose is a plugin, not an engine dependency: Debian 13 ships no
+# docker-compose-v2 candidate, and the bootstrap path must converge on a
+# virgin box that has no compose package at all.
+- name: "Debian - Look for a compose package candidate"
+  ansible.builtin.command:
+    cmd: apt-cache policy docker-compose-plugin
+  register: docker_compose_candidate
+  changed_when: false
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: "Debian - Install compose plugin when the distro ships one"
+  ansible.builtin.apt:
+    name: docker-compose-plugin
+    state: present
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - "'Candidate:' in docker_compose_candidate.stdout"
+    - "'Candidate: (none)' not in docker_compose_candidate.stdout"
+
+- name: Ensure docker service enabled and started
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true

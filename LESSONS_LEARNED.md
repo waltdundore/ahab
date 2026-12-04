@@ -912,3 +912,16 @@ The violations found are **expected legacy issues** being systematically fixed t
 - **Description**: Add this validation success to documentation
 - **Acceptance Criteria**: Update testing guides with validation examples
 - **Blocked By**: None
+
+## Lesson 2026-09-23: Session lessons — LE-on-prod 2026-09-23 (appended, operator request)
+
+- **D-12 delta**: code home created in `dundore-homelab` — `roles/traefik/templates/traefik.yml.j2` (no `api.insecure`) + `edge-routers.yml.j2` + edge task + `host_vars/d701.yml` `traefik_edge_hosts=[dundore.net, www.dundore.net, prod.dundore.net]`. Prod live `traefik.yml` DID have `dnsChallenge`; stale `acme.json` moved to `/root/acme.json.stale-20260923` on d701.
+- **NEW DEFECT FOUND+FIXED (pattern lesson)**: `roles/traefik` `set_fact` built env by string-interpolating a dict then appending literal `|combine({...})` text → `docker_container` "argument 'env' is of type str... unable to evaluate string as dictionary". Law: build dicts with dict-typed `set_fact` / lazy vars; string-interpolated Jinja filters ship as literal text.
+- **Operator directive supersedes W-03**: prod (d701) serves public names; zone PUSHED www CNAME dev→prod (`dundore-dnscontrol` 880fe9d, verified @dns1/@dns2, 2 rounds). Any doc saying www→dev is stale.
+- **NAT chain**: 162.192.61.105 drops ALL TCP today (08-21 evidence had 80/443 forwarded → W-05 dynamic-IP/gateway-change risk realized). Chain AT&T 192.168.1.254 (ARRIS NVG UI `/cgi-bin/index.ha`) → Ruckus master WAN 192.168.1.95 / LAN 10.200.1.1 → inside. Ruckus master is UNLEASHED (`login.jsp` "Unleashed Login", `ruckus_oem.css` v7.238) — not SmartZone. Public serving needs 80/443 forwards on BOTH (creds: operator). DNS-01 works without NAT.
+- **Switch 10.200.1.5 conflict**: cert `CN=switch,O=HPE,OU=Aruba`; serves ICX-style `/rest/rest/1.0`; REST basic-auth rejected admin+ansible_user with `/nas/secrets/aruba/switch_password` (W-08 creds gap open; verify REST enablement).
+- **NetBox backfilled 2026-09-23**: 3→10 devices, 1→10 IPs, 0→4 prefixes (site dundore). NetBox 4.x prefixes attach via `scope_type`/`scope_id` — legacy `site` write silently ignored. `cisco/icx-8200` misattribution kept (`device_count=0`); `ruckus/icx-8200` created.
+- **Prod key custody 2026-09-23**: ONLY working login `wdundore@d701` + `~/.ssh/fleet/service_id` (sudo NOPASSWD); `ansible_user`/root denied. AWX dispatch broken since 09-20 → direct ansible from dev (`arm_fleet` precedent).
+- **Agent-fleet process**: writer work → scribe/gx10-6ca0, audit → oracle/gx10-741d (machinist pin wrongly lands on auditor box); work orders need timeout discipline + idempotent STEP-0 state checks (two workers died to 300s idle mid-write).
+
+> Moved from BLUEPRINT.md on 2026-12-03.

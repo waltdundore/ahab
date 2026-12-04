@@ -10,21 +10,24 @@
 # Include safety system (optional - for advanced safety checks)
 -include docs/development/Makefile.safety
 
+# Shared make vocabulary (vendored from ahab mk/common.mk): help, help-all,
+# doctor, gate, lab-up, lab-check, lab-down, status, deploy, check.
+# Hook contract: mk/README.md. Drift check: mk/drift-check.sh.
+# `status` is a native target below, so it is claimed as native before the
+# include and common.mk does not define a dispatcher for it.
+COMMON_MK_NATIVE_VERBS := status
+include mk/common.mk
+
 .PHONY: help install clean status ssh test test-security test-security-standards test-integration-simple test-refs test-nasa audit bootstrap check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset
 
-# `make help` derives its list from the target lines themselves: every target
-# carrying a `## ` comment, in every makefile make read ($(MAKEFILE_LIST) —
-# this file plus the -include above). A target with no `##` comment is not
-# advertised, so internals stay internal; a target that has one can never be
-# left behind by the list, which is the defect class the old hand-echo list
-# produced (D-45). Descriptions live beside the target, start with a verb, and
-# must not contain a literal '## ' (the awk separator is greedy past the last).
-help: ## Print this list, generated from the comments on the target lines
-	@echo 'Ahab Control - the make surface, read from the Makefiles:'
-	@echo ''
-	@awk 'BEGIN {FS = ":.*## "} FNR == 1 && NR != 1 {printf "\n  from %s:\n", FILENAME} /^[a-zA-Z0-9_.-]+:.*## / {printf "  %-26s%s\n", $$1, $$2}' $(MAKEFILE_LIST)
-	@echo ''
-	@echo 'Unknown targets exit 2 (catch-all rule, D-39): a typo cannot fake success.'
+# `make help` and `make help-all` come from mk/common.mk (the shared
+# vocabulary): help = the short human menu (targets tagged ##H, at most 15
+# lines), help-all = every target with a ## comment, grouped by file
+# ($(MAKEFILE_LIST) — this file plus the includes above). A target with no ##
+# comment is not advertised, so internals stay internal (D-45). Descriptions
+# live beside the target, start with a verb, and must not contain a literal
+# '## ' (the awk separator is greedy past the last). Unknown targets exit 2
+# (catch-all rule, D-39): a typo cannot fake success.
 
 # Alias for `help` (plain `make` does NOT reach this: the -include above puts
 # the safety file's first target first, so .DEFAULT_GOAL is `checkpoint`).
@@ -79,7 +82,7 @@ network-switches-test: ## Test SSH connectivity to the switches
 # Core Commands
 # ==============================================================================
 
-install: ## Create the workstation VM, and deploy MODULES=<names> when given
+install: ##H Create the workstation VM, and deploy MODULES=<names> when given
 	$(call SHOW_SECTION,Ahab - Install)
 	@if [ -n "$(MODULES)" ]; then \
 		echo "Workstation + Modules: $(MODULES)"; \
@@ -109,7 +112,7 @@ install: ## Create the workstation VM, and deploy MODULES=<names> when given
 	@echo ""
 	@echo "✅ Ready - Access: vagrant ssh"
 
-status: ## Show workstation VM state and running containers
+status: ##H Show workstation VM state and running containers
 	$(call SHOW_SECTION,System Status)
 	@echo "→ Running: vagrant status"
 	@echo "   Purpose: Check workstation VM status"
@@ -144,7 +147,7 @@ clean: ## Destroy the workstation VM and remove .vagrant
 # Testing Commands
 # ==============================================================================
 
-test: ## Run the local suite: nasa, security standards, integration, refs
+test: ##H Run the local suite: nasa, security standards, integration, refs
 	$(call SHOW_SECTION,Running Ahab Test Suite)
 	@echo "This runs:"
 	@echo "  1. NASA Power of 10 standards validation"
@@ -355,6 +358,67 @@ test-security-sanitized: ## Run secret-detection tests against sanitized example
 		echo "Example file not found. Run 'make setup-secrets' to create it."; \
 		exit 1; \
 	fi
+
+# ==============================================================================
+# Shared make vocabulary hooks (mk/common.mk)
+# ==============================================================================
+# Each verb below dispatches from mk/common.mk to the <verb>-impl hook and
+# ends with $(call done) — what happened, what success looks like, what next.
+# `status` is NOT listed: ahab owns a native `status` target (claimed via
+# COMMON_MK_NATIVE_VERBS above the include), so `make status` stays as-is.
+
+COMMON_MK_VERBS := doctor gate lab-up lab-check lab-down deploy check
+
+.PHONY: doctor-impl gate-impl lab-up-impl lab-check-impl lab-down-impl deploy-impl check-impl
+
+doctor-impl: COMMON_MK_DONE_WHAT = checked the tools this repo shells out to
+doctor-impl: COMMON_MK_DONE_SUCCESS = scripts/check-prerequisites.sh exited 0
+doctor-impl: COMMON_MK_DONE_NEXT = install anything it reported missing, then run make doctor again
+doctor-impl:
+	@$(MAKE) --no-print-directory check-prerequisites
+	$(call done)
+
+gate-impl: COMMON_MK_DONE_WHAT = ran the full local test suite (nasa, security standards, integration, refs)
+gate-impl: COMMON_MK_DONE_SUCCESS = "All Tests Passed" and a zero exit code
+gate-impl: COMMON_MK_DONE_NEXT = fix the failing suite, or make deploy SERVICE=<name> to ship
+gate-impl:
+	@$(MAKE) --no-print-directory test
+	$(call done)
+
+lab-up-impl: COMMON_MK_DONE_WHAT = brought the workstation VM and any MODULES up
+lab-up-impl: COMMON_MK_DONE_SUCCESS = vagrant reports the VM running and 'Ready - Access: vagrant ssh'
+lab-up-impl: COMMON_MK_DONE_NEXT = make lab-check to verify, or vagrant ssh to work in it
+lab-up-impl:
+	@$(MAKE) --no-print-directory install
+	$(call done)
+
+lab-check-impl: COMMON_MK_DONE_WHAT = ran the in-VM suite against the running workstation
+lab-check-impl: COMMON_MK_DONE_SUCCESS = every in-VM test passed with a zero exit code
+lab-check-impl: COMMON_MK_DONE_NEXT = make lab-up if the VM is not running, or fix what failed
+lab-check-impl:
+	@$(MAKE) --no-print-directory test-workstation
+	$(call done)
+
+lab-down-impl: COMMON_MK_DONE_WHAT = destroyed the workstation VM and removed .vagrant
+lab-down-impl: COMMON_MK_DONE_SUCCESS = vagrant reports no VMs and .vagrant is gone
+lab-down-impl: COMMON_MK_DONE_NEXT = make lab-up when you need the lab again
+lab-down-impl:
+	@$(MAKE) --no-print-directory clean
+	$(call done)
+
+deploy-impl: COMMON_MK_DONE_WHAT = deployed $(SERVICE) through the install pipeline
+deploy-impl: COMMON_MK_DONE_SUCCESS = the module's containers are up in the VM
+deploy-impl: COMMON_MK_DONE_NEXT = make check SERVICE=$(SERVICE), or make status for the whole picture
+deploy-impl:
+	@$(MAKE) --no-print-directory install MODULES=$(SERVICE)
+	$(call done)
+
+check-impl: COMMON_MK_DONE_WHAT = ran the no-VM integration checks for $(SERVICE)
+check-impl: COMMON_MK_DONE_SUCCESS = the integration suite passed with a zero exit code
+check-impl: COMMON_MK_DONE_NEXT = make lab-check for the full in-VM picture (per-service checks are not built yet)
+check-impl:
+	@$(MAKE) --no-print-directory test-integration-simple
+	$(call done)
 
 # D-39 / BLUEPRINT law 11: loud-failing catch-all (replaces the two silent
 # `%: @:` no-ops that once let ANY unknown target "succeed" — a cheat vector:

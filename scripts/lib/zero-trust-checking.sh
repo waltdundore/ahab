@@ -375,10 +375,12 @@ zt_check_fail() {
     if [ "$severity" = "critical" ]; then
         if ! echo -e "${RED}✗ CRITICAL FAIL${NC}: $full_message" >&2; then
             echo "CRITICAL FAIL: $full_message" >&2
+            echo "  No worries — Try: make help for usage, and check the values shown above"
         fi
     else
         if ! echo -e "${RED}✗ FAIL${NC}: $full_message" >&2; then
             echo "FAIL: $full_message" >&2
+            echo "  Try: make help for usage, and check the values shown above"
         fi
     fi
     
@@ -603,10 +605,12 @@ zt_finalize_checking() {
     echo "Total Checks: $ZT_TOTAL_CHECKS"
     echo -e "Passed: ${GREEN}$ZT_PASSED_CHECKS${NC}"
     echo -e "Failed: ${RED}$ZT_FAILED_CHECKS${NC}"
+    echo "  Try: make help for usage, and check the values shown above"
     echo -e "Warnings: ${YELLOW}$ZT_WARNINGS${NC}"
     
     if [ "$ZT_CRITICAL_FAILURES" -gt 0 ]; then
         echo -e "Critical Failures: ${RED}$ZT_CRITICAL_FAILURES${NC}"
+        echo "  Try: make help for usage, and check the values shown above"
     fi
     
     echo ""
@@ -621,6 +625,7 @@ zt_finalize_checking() {
             echo "- Total Checks: $ZT_TOTAL_CHECKS"
             echo "- Passed: $ZT_PASSED_CHECKS"
             echo "- Failed: $ZT_FAILED_CHECKS"
+            echo "  Try: make help for usage, and check the values shown above"
             echo "- Warnings: $ZT_WARNINGS"
             echo "- Critical Failures: $ZT_CRITICAL_FAILURES"
             echo ""
@@ -636,9 +641,11 @@ zt_finalize_checking() {
     # Determine exit code
     if [ "$ZT_CRITICAL_FAILURES" -gt 0 ]; then
         echo -e "${RED}❌ CRITICAL FAILURES DETECTED${NC}"
+        echo "  Try: make help for usage, and check the values shown above"
         return 2
     elif [ "$ZT_FAILED_CHECKS" -gt 0 ]; then
         echo -e "${RED}❌ CHECKS FAILED${NC}"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     elif [ "$ZT_WARNINGS" -gt 0 ]; then
         echo -e "${YELLOW}⚠ WARNINGS PRESENT${NC}"

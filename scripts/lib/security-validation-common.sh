@@ -19,6 +19,7 @@ check_hardcoded_secrets() {
             return 0
         else
             echo "✗ FAIL: Found potential hardcoded secrets"
+            echo "  That's okay — Try: make help for usage, and check the values shown above"
             # Show first few matches for debugging
             bash scripts/ci/scan-secrets.sh . 2>&1 | grep -E "ERROR|Secret detected" | head -3
             return 1
@@ -38,6 +39,7 @@ check_command_injection() {
         # Check if it's actual code, not comments or examples
         if grep -n "shell=True" "$file" | grep -v "^\s*#" | grep -v "echo" | grep -v "print"; then
             echo "  ✗ Found shell=True in: $file"
+            echo "  Try: make help for usage, and check the values shown above"
             shell_true_violations=$((shell_true_violations + 1))
         fi
     done; then
@@ -49,6 +51,7 @@ check_command_injection() {
     if find scripts/ -name "*.py" -exec grep -l "os\.system" {} \; 2>/dev/null | while read -r file; do
         if grep -n "os\.system" "$file" | grep -v "^\s*#" | grep -v "echo" | grep -v "print"; then
             echo "  ✗ Found os.system in: $file"
+            echo "  Try: make help for usage, and check the values shown above"
             os_system_violations=$((os_system_violations + 1))
         fi
     done; then
@@ -60,6 +63,7 @@ check_command_injection() {
     if find scripts/ -name "*.py" -exec grep -l "[^a-zA-Z_]eval(" {} \; 2>/dev/null | while read -r file; do
         if grep -n "[^a-zA-Z_]eval(" "$file" | grep -v "^\s*#" | grep -v "echo" | grep -v "print"; then
             echo "  ✗ Found eval() in: $file"
+            echo "  Try: make help for usage, and check the values shown above"
             eval_violations=$((eval_violations + 1))
         fi
     done; then
@@ -71,6 +75,7 @@ check_command_injection() {
         return 0
     else
         echo "✗ FAIL: Found command injection risks"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -105,6 +110,7 @@ check_privileged_containers() {
     if find . -name "Dockerfile*" | while read -r file; do
         if grep -n "privileged" "$file" | grep -v "^\s*#" 2>/dev/null; then
             echo "  ✗ Found privileged reference in: $file"
+            echo "  Try: make help for usage, and check the values shown above"
             privileged_violations=$((privileged_violations + 1))
         fi
     done; then
@@ -116,6 +122,7 @@ check_privileged_containers() {
         return 0
     else
         echo "✗ FAIL: Found privileged containers"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -149,6 +156,7 @@ run_shellcheck_validation() {
             echo "  Checking: $script"
             if ! shellcheck --severity=warning "$script" 2>&1; then
                 echo -e "${RED}  ✗ FAIL: Shellcheck warnings in $script${NC}"
+                echo "  Try: make help for usage, and check the values shown above"
                 ((shellcheck_errors++))
             fi
         fi
@@ -170,6 +178,7 @@ run_ansible_lint_validation() {
             echo "  Checking: $playbook"
             if ! ansible-lint "$playbook" 2>/dev/null; then
                 echo "  ✗ FAIL: Ansible-lint errors in $playbook"
+                echo "  Try: make help for usage, and check the values shown above"
                 ((playbook_errors++))
             fi
         fi
@@ -192,6 +201,7 @@ check_unbounded_loops() {
             return 0
         else
             echo "✗ FAIL: Found unbounded loops"
+            echo "  Try: make help for usage, and check the values shown above"
             # Show the actual output for debugging
             bash scripts/ci/check-bounded-loops.sh . 2>&1 | grep -E "ERROR|FAIL" | head -5
             return 1
@@ -225,6 +235,7 @@ check_rule_s10_zero_warnings() {
         return 1
     else
         echo "✗ FAIL: $rc script(s) have shellcheck warnings"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -238,6 +249,7 @@ check_rule_s2_bounded_loops() {
         return 0
     else
         echo "✗ FAIL: Found 1 unbounded loop(s)"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -267,6 +279,7 @@ check_rule_s4_function_length() {
     else
         local long_files=$?
         echo "✗ FAIL: Function length check failed with $long_files error(s)"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -282,6 +295,7 @@ check_ansible_playbooks() {
     else
         local playbook_errors=$?
         echo "✗ FAIL: $playbook_errors playbook(s) have ansible-lint errors"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -299,6 +313,7 @@ check_makefile() {
         return 0
     else
         echo "✗ FAIL: Makefile has syntax errors"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -317,6 +332,7 @@ check_script_lengths() {
             lines=$(wc -l < "$script")
             if [ "$lines" -gt 200 ]; then
                 echo "  ✗ ERROR: $script is very long ($lines lines)"
+                echo "  Try: make help for usage, and check the values shown above"
                 echo "    Scripts over 200 lines should be refactored into smaller functions"
                 echo "    See: .kiro/steering/function-length-refactoring.md"
                 ((long_files++))

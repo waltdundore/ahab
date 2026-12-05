@@ -62,6 +62,7 @@ run_validator() {
         1)
             add_validator_result "$validator" "FAIL"
             print_error "$validator validation failed"
+            echo "  Let's figure this out — Try: make help for usage, and check the values shown above"
             ;;
         2)
             add_validator_result "$validator" "WARN"
@@ -70,6 +71,7 @@ run_validator() {
         *)
             add_validator_result "$validator" "ERROR"
             print_error "$validator validation error (exit code: $exit_code)"
+            echo "  Try: make help for usage, and check the values shown above"
             ;;
     esac
     
@@ -128,6 +130,7 @@ generate_validation_summary() {
     # Return appropriate exit code
     if [ $failed -gt 0 ]; then
         echo -e "${RED}❌ VALIDATION FAILED${NC}"
+        echo "  Try: make help for usage, and check the values shown above"
         echo "$failed validator(s) failed"
         return 1
     elif [ $warnings -gt 0 ]; then

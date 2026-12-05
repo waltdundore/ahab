@@ -86,6 +86,7 @@ print_summary() {
         echo "All code follows security and DRY principles."
     else
         echo -e "${RED}✗ Found $VIOLATIONS_FOUND violations${NC}"
+        echo "  No worries — Check: make setup-secrets, then verify secrets repo access"
         echo ""
         echo "Report saved to: $REPORT_FILE"
         echo ""

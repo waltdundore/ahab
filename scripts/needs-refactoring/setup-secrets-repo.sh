@@ -45,6 +45,7 @@ check_secrets_repo_access() {
         return 0
     else
         print_error "✗ Cannot access ahab-secrets repository"
+        echo "  That's okay — Check: make setup-secrets, then verify secrets repo access"
         echo ""
         echo "This could mean:"
         echo "  1. You don't have access to the private repository"
@@ -155,6 +156,7 @@ validate_setup() {
         print_success "✓ Secrets submodule configured correctly"
     else
         print_error "✗ Secrets submodule not configured"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         validation_passed=false
     fi
     
@@ -165,6 +167,7 @@ validate_setup() {
             print_success "✓ Example file exists: $example_file"
         else
             print_error "✗ Example file missing: $example_file"
+            echo "  Check: make setup-secrets, then verify secrets repo access"
             validation_passed=false
         fi
     done
@@ -185,6 +188,7 @@ validate_setup() {
         return 0
     else
         print_error "✗ Setup validation failed"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         return 1
     fi
 }
@@ -289,6 +293,7 @@ main() {
             ;;
         *)
             print_error "Unknown command: $command"
+            echo "  Check: make setup-secrets, then verify secrets repo access"
             echo ""
             show_usage
             exit 1

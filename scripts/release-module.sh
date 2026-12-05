@@ -34,6 +34,7 @@ main() {
     
     if [ -z "$module_name" ]; then
         print_error "Module name is required"
+        echo "  That's okay — Try: make install MODULES=core"
         show_usage
         exit 1
     fi
@@ -48,6 +49,7 @@ main() {
     # Check if module exists
     if ! check_module_exists "$module_name"; then
         print_error "Module '$module_name' not found"
+        echo "  Try: make install MODULES=core"
         exit 1
     fi
     

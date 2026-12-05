@@ -77,6 +77,7 @@ parse_arguments() {
                 ;;
             *)
                 print_error "Unknown option: $1"
+                echo "  Let's figure this out — Try: make help to list available commands"
                 show_usage
                 exit 2
                 ;;
@@ -134,6 +135,7 @@ run_validators_sequential() {
             ((passed++))
         else
             echo "$validator:FAIL:Validation failed" >> "$temp_results"
+            echo "  Try: make help to list available commands"
             ((failed++))
         fi
     done

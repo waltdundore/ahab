@@ -29,4 +29,5 @@ PROMOTABLE_VERSION="$LAST_PASSING_COMMIT"
 EOF
 
 echo "✗ Test status recorded: FAIL"
+echo "  No worries — Try: make help to list available commands"
 echo "✓ Promotable version remains: $LAST_PASSING_COMMIT"

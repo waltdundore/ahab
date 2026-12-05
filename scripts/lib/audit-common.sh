@@ -153,7 +153,25 @@ audit_makefile_integration() {
 
 generate_audit_summary() {
     local report_file="$1"
-    
+
+    # Write the report file FIRST so the "Report saved to" line printed below
+    # is true (ticket 24329: the path was announced but no file was ever
+    # written — the .gitignore entry ignored a file that never existed).
+    {
+        echo "AUDIT SUMMARY"
+        echo ""
+        echo "Total Checks: $TOTAL_CHECKS"
+        echo "Passed: $PASSED_CHECKS"
+        echo "Failed: $FAILED_CHECKS"
+        echo "Warnings: $WARNINGS"
+        echo ""
+        if [ $FAILED_CHECKS -eq 0 ]; then
+            echo "ALL AUDITS PASSED"
+        else
+            echo "$FAILED_CHECKS AUDIT(S) FAILED"
+        fi
+    } > "$report_file"
+
     echo ""
     print_header "AUDIT SUMMARY"
     
@@ -228,23 +246,6 @@ check_guidance_context() {
         grep -qE "print_info|Try:|Check:|Run:|vagrant |make |docker |systemctl |http"
 }
 
-# Evaluate empathy results
-evaluate_empathy_results() {
-    local empathetic_scripts="$1"
-    local total_scripts="$2"
-    
-    if [ "$total_scripts" -gt 0 ]; then
-        local empathy_percentage=$((empathetic_scripts * 100 / total_scripts))
-        if [ "$empathy_percentage" -ge 30 ]; then
-            check_pass "Empathetic language found in ${empathy_percentage}% of scripts"
-        else
-            check_fail "Only ${empathy_percentage}% of scripts have empathetic language (need 30%+)"
-        fi
-    else
-        check_warn "No scripts found to audit"
-    fi
-}
-
 # Count guidance in scripts
 count_guidance_in_scripts() {
     local -n guidance_ref=$1
@@ -264,36 +265,6 @@ count_guidance_in_scripts() {
     # the dismissive word-bound fix: the check must see emitted errors, not prose
     # about them).
     done < <(grep -n "print_error\|echo.*✗\|echo.*FAIL" "$script" 2>/dev/null | grep -vE '^[0-9]+:[[:space:]]*#' || true)
-    done < <(find_files_excluding "*.sh" "node_modules\|\.git")
-}
-
-# Evaluate guidance results
-evaluate_guidance_results() {
-    local errors_with_guidance="$1"
-    local total_errors="$2"
-    
-    if [ "$total_errors" -gt 0 ]; then
-        local guidance_percentage=$((errors_with_guidance * 100 / total_errors))
-        if [ "$guidance_percentage" -ge 50 ]; then
-            check_pass "Error messages have actionable guidance (${guidance_percentage}%)"
-        else
-            check_fail "Only ${guidance_percentage}% of errors have actionable guidance"
-        fi
-    else
-        check_pass "No error messages found to audit"
-    fi
-}
-
-# Count complex scripts
-count_complex_scripts() {
-    local -n complex_ref=$1
-    
-    while IFS= read -r script; do
-        local line_count
-        line_count=$(count_lines "$script")
-        if [ "$line_count" -gt 200 ]; then
-            ((complex_ref++)) || true
-        fi
     done < <(find_files_excluding "*.sh" "node_modules\|\.git")
 }
 

@@ -16,6 +16,18 @@
 # Exit Codes:
 #   0 - All audits passed
 #   1 - Violations found
+#
+# Thresholds (ticket 24329 asked for them to be documented; ruling: the
+# thresholds STAND — the 24308 content-pass quorum (3/3, option A) funded the
+# content to meet them rather than lowering them, 2026-12-05):
+#   - Empathetic error phrasing: >= 50% of .sh scripts
+#   - Actionable guidance near errors: >= 80% of error lines (guidance must be
+#     within ~10 lines after the error: Try:/Check:/Run:/print_info/...)
+#   - Documentation coverage: >= 80% of .sh scripts
+#   - Dismissive language: zero tolerance (word-boundary match)
+#   - Cleanup traps: zero tolerance across test scripts
+#   - Script length guidance: > 200 lines warns (not a failure)
+# The gate is wired into `make test` (and therefore CI, which runs make test).
 # ==============================================================================
 
 set -euo pipefail

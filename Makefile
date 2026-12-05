@@ -154,15 +154,16 @@ clean: ## Destroy the workstation VM and remove .vagrant
 # Testing Commands
 # ==============================================================================
 
-test: ## Run the local suite: nasa, security standards, integration, refs
+test: ## Run the local suite: nasa, security standards, integration, refs, accountability audit
 	$(call SHOW_SECTION,Running Ahab Test Suite)
 	@echo "This runs:"
 	@echo "  1. NASA Power of 10 standards validation"
 	@echo "  2. Security standards validation"
 	@echo "  3. Simple integration tests (no VM required)"
 	@echo "  4. Reference integrity (Makefile + playbooks point at real files/targets)"
+	@echo "  5. Accountability audit (ticket 24329: a gate nobody runs normalizes ignoring red)"
 	@echo ""
-	@if $(MAKE) test-nasa && $(MAKE) test-security-standards && $(MAKE) test-integration-simple && $(MAKE) test-refs; then \
+	@if $(MAKE) test-nasa && $(MAKE) test-security-standards && $(MAKE) test-integration-simple && $(MAKE) test-refs && $(MAKE) audit; then \
 		echo ""; \
 		echo "=========================================="; \
 		echo "✅ All Tests Passed"; \

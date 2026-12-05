@@ -152,6 +152,7 @@ if [ ! -d "ahab" ]; then
     echo "  → Cloning ahab..."
     if ! git clone "git@github.com:${GITHUB_USER}/ahab.git"; then
         echo -e "${RED}✗ Failed to clone ahab${NC}"
+        echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
         echo "  Check your GitHub SSH keys and network connection"
         exit 1
     fi
@@ -163,6 +164,7 @@ if [ ! -d "ahab-inventory" ]; then
     echo "  → Cloning ahab-inventory..."
     if ! git clone "git@github.com:${GITHUB_USER}/ahab-inventory.git"; then
         echo -e "${RED}✗ Failed to clone ahab-inventory${NC}"
+        echo "  That's okay — Try: make bootstrap to re-run setup after fixing the cause"
         echo "  Check your GitHub SSH keys and network connection"
         exit 1
     fi
@@ -174,6 +176,7 @@ if [ ! -d "ahab-config" ]; then
     echo "  → Cloning ahab-config..."
     if ! git clone "git@github.com:${GITHUB_USER}/ahab-config.git"; then
         echo -e "${RED}✗ Failed to clone ahab-config${NC}"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         echo "  Check your GitHub SSH keys and network connection"
         exit 1
     fi
@@ -340,6 +343,7 @@ if [ -L "inventory" ]; then
     echo "  ✓ Symlinks verified"
 else
     echo -e "  ${RED}✗ Symlink verification failed${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 
@@ -348,6 +352,7 @@ if [ -f "Makefile" ]; then
     echo "  ✓ Makefile found"
 else
     echo -e "  ${RED}✗ Makefile not found${NC}"
+    echo "  Try: make bootstrap to re-run setup after fixing the cause"
     exit 1
 fi
 

@@ -101,6 +101,7 @@ function deploy() {
         return 0
     else
         print_error "False positive: flagged clean code as containing secrets"
+        echo "  No worries — Check: make setup-secrets, then verify secrets repo access"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -122,6 +123,7 @@ password: YOUR_PASSWORD_HERE
         return 0
     else
         print_error "False positive: flagged template file"
+        echo "  No worries — Check: make setup-secrets, then verify secrets repo access"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -143,6 +145,7 @@ api_key: example_key_12345
         return 0
     else
         print_error "False positive: flagged example file"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -203,6 +206,7 @@ def connect():
         return 0
     else
         print_error "False positive: flagged environment variable usage"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -224,6 +228,7 @@ AWS_ACCESS_KEY_ID="EXAMPLE_NOT_REAL_AWS_KEY_FOR_TESTING"
     
     if run_check_on_file "aws_key.sh"; then
         print_error "False negative: missed AWS access key"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         ((TESTS_FAILED++))
         return 1
     else
@@ -245,6 +250,7 @@ API_KEY = "EXAMPLE_NOT_REAL_API_KEY_FOR_TESTING"
     
     if run_check_on_file "api_key.py"; then
         print_error "False negative: missed hardcoded API key"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         ((TESTS_FAILED++))
         return 1
     else
@@ -266,6 +272,7 @@ const dbPassword = "admin123456";
     
     if run_check_on_file "password.js"; then
         print_error "False negative: missed hardcoded password"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         ((TESTS_FAILED++))
         return 1
     else
@@ -287,6 +294,7 @@ GITHUB_TOKEN="ghp_1234567890abcdefghijklmnopqrstuvwxyz"
     
     if run_check_on_file "github_token.sh"; then
         print_error "False negative: missed GitHub token"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         ((TESTS_FAILED++))
         return 1
     else
@@ -308,6 +316,7 @@ MIIEpAIBAAKCAQEA1234567890abcdefghijklmnopqrstuvwxyz
     
     if run_check_on_file "private_key.pem"; then
         print_error "False negative: missed private key"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         ((TESTS_FAILED++))
         return 1
     else
@@ -330,6 +339,7 @@ SLACK_TOKEN = \"${test_secret}\"
     
     if run_check_on_file "slack_token.py"; then
         print_error "False negative: missed Slack token"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         ((TESTS_FAILED++))
         return 1
     else
@@ -352,6 +362,7 @@ const stripeKey = \"${test_secret}\";
     
     if run_check_on_file "stripe_key.js"; then
         print_error "False negative: missed Stripe key"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         ((TESTS_FAILED++))
         return 1
     else
@@ -372,6 +383,7 @@ GOOGLE_API_KEY = "AIzaSyAbCdEfGhIjKlMnOpQrStUvWxYz12345"
     
     if run_check_on_file "google_key.py"; then
         print_error "False negative: missed Google API key"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         ((TESTS_FAILED++))
         return 1
     else
@@ -395,6 +407,7 @@ TOKEN = "ghp_1234567890abcdefghijklmnopqrstuvwxyz"
     
     if run_check_on_file "multiple_secrets.py"; then
         print_error "False negative: missed multiple secrets"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         ((TESTS_FAILED++))
         return 1
     else
@@ -444,6 +457,7 @@ test_empty_file() {
         return 0
     else
         print_error "False positive: flagged empty file"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -521,6 +535,7 @@ echo "Using env vars"
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on clean code"
+                echo "  Check: make setup-secrets, then verify secrets repo access"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -531,6 +546,7 @@ AWS_KEY = \"AKIAIOSFODNN7EXAMPLE\"
 "
             if run_check_on_file "iter_${iteration}_aws.py"; then
                 print_error "Iteration $iteration: False negative on AWS key"
+                echo "  Check: make setup-secrets, then verify secrets repo access"
                 ((TESTS_FAILED++))
             else
                 ((TESTS_PASSED++))
@@ -544,6 +560,7 @@ const api_key = \"${random_key}\";
 "
             if run_check_on_file "iter_${iteration}_api.js"; then
                 print_error "Iteration $iteration: False negative on API key"
+                echo "  Check: make setup-secrets, then verify secrets repo access"
                 ((TESTS_FAILED++))
             else
                 ((TESTS_PASSED++))
@@ -556,6 +573,7 @@ password = "MySecretPass123"
 '
             if run_check_on_file "iter_${iteration}_pass.py"; then
                 print_error "Iteration $iteration: False negative on password"
+                echo "  Check: make setup-secrets, then verify secrets repo access"
                 ((TESTS_FAILED++))
             else
                 ((TESTS_PASSED++))
@@ -568,6 +586,7 @@ GH_TOKEN="ghp_1234567890abcdefghijklmnopqrstuvwxyz"
 '
             if run_check_on_file "iter_${iteration}_gh.sh"; then
                 print_error "Iteration $iteration: False negative on GitHub token"
+                echo "  Check: make setup-secrets, then verify secrets repo access"
                 ((TESTS_FAILED++))
             else
                 ((TESTS_PASSED++))
@@ -582,6 +601,7 @@ password: YOUR_PASSWORD
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on template"
+                echo "  Check: make setup-secrets, then verify secrets repo access"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -594,6 +614,7 @@ password: example123
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on example"
+                echo "  Check: make setup-secrets, then verify secrets repo access"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -605,6 +626,7 @@ const key = \"${test_stripe}\";
 "
             if run_check_on_file "iter_${iteration}_stripe.js"; then
                 print_error "Iteration $iteration: False negative on Stripe key"
+                echo "  Check: make setup-secrets, then verify secrets repo access"
                 ((TESTS_FAILED++))
             else
                 ((TESTS_PASSED++))
@@ -688,6 +710,7 @@ main() {
     # Verify check script exists
     if [ ! -f "$CHECK_SCRIPT" ]; then
         print_error "Check script not found at: $CHECK_SCRIPT"
+        echo "  Check: make setup-secrets, then verify secrets repo access"
         exit 1
     fi
     

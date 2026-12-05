@@ -65,6 +65,7 @@ for pattern in "${CREDENTIAL_PATTERNS[@]}"; do
                 # Check if it's actually a credential file (not documentation)
                 if ! grep -qi "example\|sample\|template\|placeholder" "$file" 2>/dev/null; then
                     print_error "Credential file without proper suffix: $file"
+                    echo "  Let's figure this out — Check: re-run this check locally via make test"
                     echo "  Rule Violated: Security Best Practice (Credential File Naming)"
                     echo "  Problem: File appears to contain credentials but doesn't use .template or .example suffix"
                     echo "  Fix: Rename file to include .template or .example suffix"
@@ -100,6 +101,7 @@ for cred_file in "${COMMON_CRED_FILES[@]}"; do
     if [ -f "$CHECK_PATH/$cred_file" ]; then
         increment_check
         print_error "Credential file found: $CHECK_PATH/$cred_file"
+        echo "  Check: re-run this check locally via make test"
         echo "  Rule Violated: Security Best Practice (Credential File Naming)"
         echo "  Problem: Common credential file name without .template or .example suffix"
         echo "  Fix: Rename to $cred_file.template or $cred_file.example"

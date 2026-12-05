@@ -97,6 +97,7 @@ if grep -r "echo.*ERROR\|print.*error" "$CHECK_PATH" --include="*.sh" --include=
     print_warning "Multiple error handling implementations found"
     echo "  Consider: Use common error handling functions from scripts/lib/common.sh"
     echo "  Functions available: print_error, die, require_file, require_command"
+    echo "  That's okay — Check: re-run this check locally via make test"
     echo ""
     increment_warning
 fi

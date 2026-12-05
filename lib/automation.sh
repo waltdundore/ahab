@@ -166,6 +166,7 @@ safe_input() {
             return 0
         else
             print_error "Non-interactive mode: no default provided for '$prompt'"
+            echo "  Let's figure this out — Try: make help for usage, and check the values shown above"
             return 1
         fi
     fi
@@ -299,9 +300,11 @@ run_with_progress() {
         local exit_code=$?
         if [ $exit_code -eq 124 ]; then
             print_error "$description timed out after ${timeout_seconds}s"
+            echo "  Let's figure this out — Check: docker compose ps and docker compose logs"
             echo "TIMEOUT: $description" >> .script-state
         else
             print_error "$description failed (exit code: $exit_code)"
+            echo "  Try: make help for usage, and check the values shown above"
             echo "FAILED: $description (exit $exit_code)" >> .script-state
         fi
         return $exit_code

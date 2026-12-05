@@ -19,7 +19,7 @@ assert_command() {
     
     if ! command -v "$cmd" >/dev/null 2>&1; then
         print_error "$error_msg"
-        echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
+        echo "  That's okay — Try: install '$cmd' or check PATH; VM-scoped tests need the VM up (vagrant status)"
         return 1
     fi
     return 0
@@ -32,7 +32,7 @@ assert_file_exists() {
     
     if [ ! -f "$file" ]; then
         print_error "$error_msg"
-        echo "  Try: vagrant status, then vagrant up if the VM is halted"
+        echo "  Try: verify the path — the file may live inside the VM (vagrant ssh), or run the step that creates it first"
         return 1
     fi
     return 0
@@ -45,7 +45,7 @@ assert_dir_exists() {
     
     if [ ! -d "$dir" ]; then
         print_error "$error_msg"
-        echo "  Try: vagrant status, then vagrant up if the VM is halted"
+        echo "  Try: verify the path — the directory may live inside the VM (vagrant ssh), or run the step that creates it first"
         return 1
     fi
     return 0

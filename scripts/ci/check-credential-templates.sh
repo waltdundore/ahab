@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash scripts/ci/check-credential-templates.sh
 # ==============================================================================
 # Credential File Naming Check
 # ==============================================================================

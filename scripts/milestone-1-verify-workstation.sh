@@ -1,5 +1,5 @@
 #!/bin/bash
-
+# Usage: bash scripts/milestone-1-verify-workstation.sh
 # Milestone 1: Workstation Installation Verification
 # Verifies that the workstation VM is properly installed and configured
 

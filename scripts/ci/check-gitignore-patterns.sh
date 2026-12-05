@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash scripts/ci/check-gitignore-patterns.sh
 # ==============================================================================
 # Gitignore Pattern Validation Check
 # ==============================================================================

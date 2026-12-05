@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash scripts/record-test-fail.sh   (no arguments; marks HEAD as failing)
 # Record failed test run
 
 set -euo pipefail

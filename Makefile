@@ -64,15 +64,30 @@ install-prerequisites: ## Install Vagrant, VirtualBox, Ansible, Docker on the co
 
 network-switches: ## Run every network-switch task against the dev inventory
 	$(call SHOW_SECTION,Network Switches - All Tasks)
+	@if [ ! -f inventory/dev/network-switches.yml ]; then \
+		echo "❌ Missing prerequisite: inventory/dev/network-switches.yml"; \
+		echo "   Fix: cp inventory/dev/network-switches.yml.example inventory/dev/network-switches.yml"; \
+		exit 1; \
+	fi
 	@echo "→ Running: ansible-playbook -i inventory/dev/network-switches.yml playbooks/network-switches.yml"
 	@ansible-playbook -i inventory/dev/network-switches.yml playbooks/network-switches.yml
 
 network-switches-version: ## Show switch firmware versions only
 	$(call SHOW_SECTION,Network Switches - Version Info)
+	@if [ ! -f inventory/dev/network-switches.yml ]; then \
+		echo "❌ Missing prerequisite: inventory/dev/network-switches.yml"; \
+		echo "   Fix: cp inventory/dev/network-switches.yml.example inventory/dev/network-switches.yml"; \
+		exit 1; \
+	fi
 	@ansible-playbook -i inventory/dev/network-switches.yml playbooks/network-switches.yml --tags show_version
 
 network-switches-test: ## Test SSH connectivity to the switches
 	$(call SHOW_SECTION,Network Switches - Connectivity Test)
+	@if [ ! -f inventory/dev/network-switches.yml ]; then \
+		echo "❌ Missing prerequisite: inventory/dev/network-switches.yml"; \
+		echo "   Fix: cp inventory/dev/network-switches.yml.example inventory/dev/network-switches.yml"; \
+		exit 1; \
+	fi
 	@ansible-playbook -i inventory/dev/network-switches.yml playbooks/network-switches.yml --tags test
 
 # ==============================================================================

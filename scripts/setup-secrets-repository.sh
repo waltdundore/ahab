@@ -42,6 +42,7 @@ main() {
     # Validate prerequisites
     if ! validate_setup_prerequisites; then
         print_error "Prerequisites not met"
+        echo "  No worries — Check: make setup-secrets, then verify secrets repo access"
         exit 1
     fi
     

@@ -101,6 +101,7 @@ main() {
     else
         echo "=========================================="
         echo "❌ $ERRORS CHECKS FAILED"
+        echo "  That's okay — Check: make setup-secrets, then verify secrets repo access"
         echo "=========================================="
         echo ""
         echo "Code does NOT meet security standards."

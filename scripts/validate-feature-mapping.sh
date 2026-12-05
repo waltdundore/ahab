@@ -52,6 +52,7 @@ find_mapping_file() {
     done
     
     print_error "feature-standards-map.yml not found"
+    echo "  That's okay — Try: make help to list available commands"
     exit 1
 }
 
@@ -66,6 +67,7 @@ find_registry_file() {
     done
     
     print_error "standards-registry.yml not found"
+    echo "  Try: make help to list available commands"
     exit 1
 }
 

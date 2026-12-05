@@ -50,6 +50,7 @@ for script in "$SCRIPT_DIR"/*.sh "$CONTROL_DIR"/bootstrap.sh; do
             echo -e "${GREEN}✓${NC}"
         else
             echo -e "${RED}✗ Syntax error${NC}"
+            echo "  No worries — Try: make help to list available commands"
             bash -n "$script"
             ((ERRORS++))
         fi
@@ -90,6 +91,7 @@ for script in "$SCRIPT_DIR"/*.py; do
             rm -rf "$SCRIPT_DIR/__pycache__"
         else
             echo -e "${RED}✗ Syntax error${NC}"
+            echo "  Try: make help to list available commands"
             python3 -m py_compile "$script"
             ((ERRORS++))
         fi
@@ -173,6 +175,7 @@ elif [ $ERRORS -eq 0 ]; then
     exit 0
 else
     echo -e "${RED}✗ $ERRORS error(s) found${NC}"
+    echo "  Try: make help to list available commands"
     if [ $WARNINGS -gt 0 ]; then
         echo -e "${YELLOW}⚠ $WARNINGS warning(s) found${NC}"
     fi

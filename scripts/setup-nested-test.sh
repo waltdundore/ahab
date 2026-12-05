@@ -52,6 +52,7 @@ parse_arguments() {
                 ;;
             *)
                 print_error "Unknown option: $1"
+                echo "  No worries — Try: vagrant status, then vagrant up if the VM is halted"
                 show_usage
                 exit 2
                 ;;
@@ -82,6 +83,7 @@ main() {
     if [ "$SKIP_CHECKS" = "false" ]; then
         if ! check_prerequisites; then
             print_error "Prerequisites check failed"
+            echo "  Try: vagrant status, then vagrant up if the VM is halted"
             echo "Use --skip-checks to bypass this check"
             exit 1
         fi

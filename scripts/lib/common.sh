@@ -885,7 +885,6 @@ print_error_detailed() {
 
 # Print error with command suggestion
 # Usage: print_error_with_command "message" "command"
-echo "  Try: make help for usage, and check the values shown above"
 # Example:
 #   print_error_with_command \
 #       "Configuration file not found" \
@@ -904,7 +903,6 @@ print_error_with_command() {
 
 # Print error with multiple options
 # Usage: print_error_with_options "message" "option1" "option2" "option3"
-echo "  Try: make help for usage, and check the values shown above"
 # Example:
 #   print_error_with_options \
 #       "No terminal emulator found" \
@@ -954,7 +952,6 @@ print_error_missing_prereq() {
 
 # Print error for invalid input with examples
 # Usage: print_error_invalid_input "input" "field_name" "valid_example1" "valid_example2"
-echo "  Try: make help for usage, and check the values shown above"
 # Example:
 #   print_error_invalid_input \
 #       "v1.0" \

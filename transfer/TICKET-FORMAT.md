@@ -39,6 +39,34 @@ Three things, in this order:
    and, where relevant, a `Not covered:` / risk note stating what this ticket
    deliberately does NOT include.
 
+## Priority — assign at filing time, triage first and foremost
+
+Scale on this instance: **1=low, 2=normal, 3=high** (values 4/5 are rejected by the API,
+verified 2026-12-04 — a fourth tier is an operator config change, not a workaround).
+
+- **3 high** — critical infrastructure DOWN or degraded (front door, mail, helpdesk,
+  NetBox, Kuma itself); security exposure (world-readable secrets, unauthenticated
+  services, NOPASSWD violations); invalid/expired credentials or tokens that blind a
+  lane; anything where agents are working but cannot see actual state.
+- **2 normal** — the default: feature branches, tooling fixes, decisions awaiting
+  quorum, data drift with a workaround, doc accuracy.
+- **1 low** — questions, cosmetic, cleanup/dedup/rename, verified-done rows,
+  hardening tasks with no known exposure.
+
+Rules:
+
+1. **Priority = impact × urgency, never effort.** A one-line text fix on a DOWN
+   service is P3; a week of feature work on a working service is P2. Effort belongs
+   in the body (commands, steps), not in the priority field.
+2. File WITH the priority set. Never leave a new ticket at 2 by accident.
+3. **Triage before working:** scan the queue by priority_id descending; P3 first,
+   always. A P2 sorted above a P3 is a triage bug, not a schedule.
+4. When two tickets conflict, the higher priority takes the next work slot.
+5. Never re-prioritize closed/merged tickets.
+
+Triage record 2026-12-04 (PM box): 112 non-closed tickets re-prioritized by title
+(bodies unreadable via API): 25×P3, 68×P2, 19×P1. Outage ticket 305 raised to P3.
+
 ## Filing mechanics (Zammad 7.3 API, from the PM box)
 
 - Token: `~/.config/dundore/zammad_claude_api_token` (claude@dundore.net) can

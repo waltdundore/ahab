@@ -88,7 +88,7 @@ run_check_on_file() {
         echo "DEBUG: Exit code: $exit_code"
     fi
     
-    # Check if there are actual warnings (not just info messages)
+    # Check if there are actual warnings (not only info messages)
     # Look for the warning symbol ⚠ or "Warnings: [1-9]" in summary
     if echo "$output" | grep -q "⚠.*Unchecked"; then
         return 1  # Found unchecked return values (warnings present)

@@ -19,6 +19,10 @@
 
 set -e
 
+# Cleanup on exit
+cleanup_on_exit() { :; }
+trap cleanup_on_exit EXIT
+
 # Colors
 RED='\033[0;31m'
 GREEN='\033[0;32m'

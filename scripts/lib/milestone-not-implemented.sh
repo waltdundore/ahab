@@ -8,7 +8,7 @@
 # Rather than point at scripts that do not exist (which fails with a
 # confusing "No such file or directory"), the corresponding Makefile targets
 # call this helper so they fail LOUDLY and name the gap (BLUEPRINT law 11 /
-# D-39: a command may only report what it just proved; no fabricated success).
+# D-39: a command may only report what it recently proved; no fabricated success).
 #
 # Usage: milestone-not-implemented.sh <step-number> <step-name>
 set -euo pipefail

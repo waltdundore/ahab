@@ -8,6 +8,10 @@
 
 set -euo pipefail
 
+# Cleanup on exit
+cleanup_on_exit() { :; }
+trap cleanup_on_exit EXIT
+
 # Get script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -33,7 +37,7 @@ test_ansible_cfg_exists() {
         print_warning "ansible.cfg not found"
         print_info "Run 'make setup-production' to create it"
         print_info "This is expected if production mode hasn't been configured yet"
-        return 0  # Not a failure - just not configured yet
+        return 0  # Not a failure - it is not configured yet
     fi
 }
 
@@ -79,7 +83,7 @@ test_inventory_exists() {
         print_warning "inventory/production not found"
         print_info "Run 'make setup-production' to create it"
         print_info "This is expected if production mode hasn't been configured yet"
-        return 0  # Not a failure - just not configured yet
+        return 0  # Not a failure - it is not configured yet
     fi
 }
 
@@ -95,7 +99,7 @@ test_ansible_connection() {
     if ! command -v ansible >/dev/null 2>&1; then
         print_warning "Ansible not installed"
         print_info "Install with: brew install ansible (macOS) or dnf install ansible (Fedora)"
-        return 0  # Not a failure - just not installed
+        return 0  # Not a failure - it is not installed
     fi
     
     print_info "Testing Ansible connection to localhost..."

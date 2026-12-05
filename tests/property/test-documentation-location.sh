@@ -28,6 +28,10 @@
 
 set -euo pipefail
 
+# Cleanup on exit
+cleanup_on_exit() { :; }
+trap cleanup_on_exit EXIT
+
 # Source test helpers
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib/test-helpers.sh
@@ -419,7 +423,7 @@ test_readme_files() {
     ((TESTS_RUN++))
     
     # README files are special - they can be in root, ahab/, ahab-gui/, etc.
-    # This test just verifies they exist and are readable
+    # This test only verifies they exist and are readable
     
     local readme_count=0
     
@@ -445,7 +449,7 @@ test_changelog_files() {
     ((TESTS_RUN++))
     
     # CHANGELOG files are special - they can be in root, ahab/, ahab-gui/
-    # This test just verifies they exist and are readable
+    # This test only verifies they exist and are readable
     
     local changelog_count=0
     

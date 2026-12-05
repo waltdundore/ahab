@@ -7,7 +7,7 @@
 # Usage: ./scripts/pre-release-check.sh [--strict] [--fix]
 #
 # Options:
-#   --strict    Fail on warnings (not just errors)
+#   --strict    Fail on warnings (not only errors)
 #   --fix       Attempt to auto-fix issues where possible
 #   --parallel  Run validators in parallel
 #   --format    Report format: text, json (default: text)
@@ -88,7 +88,7 @@ show_usage() {
     echo "Usage: $0 [OPTIONS]"
     echo ""
     echo "Options:"
-    echo "  --strict     Fail on warnings (not just errors)"
+    echo "  --strict     Fail on warnings (not only errors)"
     echo "  --fix        Attempt to auto-fix issues where possible"
     echo "  --parallel   Run validators in parallel"
     echo "  --format     Report format: text, json (default: text)"

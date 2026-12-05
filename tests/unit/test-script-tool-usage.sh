@@ -13,6 +13,10 @@
 
 set -euo pipefail
 
+# Cleanup on exit (random test scripts are generated under /tmp)
+cleanup_on_exit() { rm -rf "/tmp/audit-test-$$"; }
+trap cleanup_on_exit EXIT
+
 # Source test helpers
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/../lib/test-helpers.sh"

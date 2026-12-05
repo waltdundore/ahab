@@ -228,7 +228,7 @@ scan_hardcoded_secrets() {
                 local line_num=1
                 while IFS= read -r line; do
                     if echo "$line" | grep -iE "$pattern" > /dev/null; then
-                        # Skip comments and clearly fake test values
+                        # Skip comments and fake test values
                         if ! echo "$line" | grep -E "^[[:space:]]*#|^[[:space:]]*//|test|fake|example|dummy|placeholder" > /dev/null; then
                             print_violation \
                                 "Hardcoded Secret" \

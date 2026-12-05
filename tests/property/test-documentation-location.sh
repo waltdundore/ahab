@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash tests/property/test-documentation-location.sh
 # ==============================================================================
 # Property Test: Documentation Location Validation
 # ==============================================================================

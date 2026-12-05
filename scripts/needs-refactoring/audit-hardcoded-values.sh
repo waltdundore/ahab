@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash scripts/needs-refactoring/audit-hardcoded-values.sh
 # ==============================================================================
 # Hardcoded Values Security Audit
 # ==============================================================================

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: source tests/lib/test-config.sh (sourced by tests, not run directly)
 # Library file - sourced by tests, no cleanup needed
 # ==============================================================================
 # Test Configuration

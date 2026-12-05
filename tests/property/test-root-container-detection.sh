@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash tests/property/test-root-container-detection.sh
 # ==============================================================================
 # Property Test: Root Container Detection
 # ==============================================================================

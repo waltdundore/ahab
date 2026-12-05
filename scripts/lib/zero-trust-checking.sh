@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: source scripts/lib/zero-trust-checking.sh (library; sourced by validation scripts)
 # ==============================================================================
 # Zero Trust Checking Library - MANDATORY
 # ==============================================================================

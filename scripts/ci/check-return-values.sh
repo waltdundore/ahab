@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash scripts/ci/check-return-values.sh
 # ==============================================================================
 # NASA Power of 10 Rule #3: Return Value Checking
 # ==============================================================================

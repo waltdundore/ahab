@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash scripts/ci/check-duplicate-docs.sh
 # ==============================================================================
 # Duplicate Documentation Detection Check
 # ==============================================================================

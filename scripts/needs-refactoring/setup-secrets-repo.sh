@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash scripts/needs-refactoring/setup-secrets-repo.sh
 # ==============================================================================
 # Setup Secrets Repository Integration
 # ==============================================================================

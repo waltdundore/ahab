@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash tests/unit/test-audit-compliance.sh
 # ==============================================================================
 # Unit Test: Audit Compliance Check
 # ==============================================================================

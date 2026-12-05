@@ -1,4 +1,5 @@
 #!/bin/bash
+# Usage: bash tests/test-config-switching.sh
 # Test modular configuration switching
 
 set -euo pipefail

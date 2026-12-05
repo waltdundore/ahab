@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash scripts/add-logo-to-markdown.sh
 # Add Ahab logo to all markdown files
 
 set -euo pipefail

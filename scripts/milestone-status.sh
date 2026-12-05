@@ -1,5 +1,5 @@
 #!/bin/bash
-
+# Usage: bash scripts/milestone-status.sh
 # Milestone Status - Show current progress through deployment pipeline
 
 set -euo pipefail

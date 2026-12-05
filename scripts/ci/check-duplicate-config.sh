@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash scripts/ci/check-duplicate-config.sh
 # ==============================================================================
 # Duplicate Configuration Detection Check
 # ==============================================================================

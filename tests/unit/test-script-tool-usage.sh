@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash tests/unit/test-script-tool-usage.sh
 # ==============================================================================
 # Property Test: Script Tool Usage Validation
 # ==============================================================================

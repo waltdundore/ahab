@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: source scripts/lib/module-creation.sh (library; sourced by create-module.sh)
 # ==============================================================================
 # Module Creation Library
 # ==============================================================================

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: source scripts/lib/validation-common.sh (library; sourced by validation scripts)
 # ==============================================================================
 # Validation Common Library
 # ==============================================================================

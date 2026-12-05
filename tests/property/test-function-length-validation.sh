@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash tests/property/test-function-length-validation.sh
 # ==============================================================================
 # Property Test: Function Length Validation
 # ==============================================================================

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash tests/test-production-credentials.sh
 # ==============================================================================
 # Unit Test: Production Credential Configuration
 # ==============================================================================

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash scripts/validate-nasa-standards.sh
 # ==============================================================================
 # NASA Power of 10 Standards Validation
 # ==============================================================================

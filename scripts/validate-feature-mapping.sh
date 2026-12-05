@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash scripts/validate-feature-mapping.sh
 # ==============================================================================
 # Validate Feature-to-Standards Mapping (Refactored)
 # ==============================================================================

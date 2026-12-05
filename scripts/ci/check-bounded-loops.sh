@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash scripts/ci/check-bounded-loops.sh
 # ==============================================================================
 # NASA Power of 10 Rule #2: Bounded Loops Check
 # ==============================================================================

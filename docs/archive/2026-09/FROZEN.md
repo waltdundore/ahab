@@ -1,6 +1,6 @@
 # FROZEN — former README.md (marketing-era entrypoint)
 
-Moved here verbatim on 2026-09-11 when `README.md` was rewritten to a factual entrance; content preserved, not deleted. Claims below were NOT re-verified and may be false — see BLUEPRINT.md cold-audit rows and `README.md` §"State of this repo". Nothing below was re-verified; several items (external repos, web pages, credibility and "tests-passing" claims) cannot be settled from files in this repo at all.
+Moved here verbatim on 2026-09-11 when `README.md` was rewritten to a factual entrance; content preserved, not deleted. Two instructions here named a `make ui` target that this repo never had; those fenced lines are annotated in place — the command is quoted as history, no longer as a runnable step — and the CLI entrypoint is `make help`. Claims below were NOT re-verified and may be false — see BLUEPRINT.md cold-audit rows and `README.md` § Invariants. Nothing below was re-verified; several items (external repos, web pages, credibility and "tests-passing" claims) cannot be settled from files in this repo at all.
 
 ---
 
@@ -49,10 +49,10 @@ Moved here verbatim on 2026-09-11 when `README.md` was rewritten to a factual en
 **[Ahab GUI](https://github.com/waltdundore/ahab-gui)** - Simple web interface for managing Ahab
 
 ```bash
-# Start the GUI
-make ui
-
-# Open browser to http://localhost:5001
+# Frozen 2026-09-11 text: the GUI used to be started with `make ui` here, then
+# opened at http://localhost:5001. DO NOT RUN IT: this repo's Makefile has no `ui`
+# target, so that command now exits 2. The GUI was the separate ahab-gui checkout;
+# nothing in this repo starts it. From this repo the entrypoint is `make help`.
 ```
 
 The GUI provides:
@@ -399,8 +399,8 @@ Perfect for students and educators who prefer a visual interface over command-li
 - Built-in help and documentation
 
 ```bash
-# Start the GUI from ahab directory
-make ui
+# Frozen text: `make ui` from the ahab directory. Not valid today — ahab/Makefile
+# defines no `ui` target (it exits 2). The GUI lives in the separate ahab-gui repo.
 ```
 
 See the [Ahab GUI repository](https://github.com/waltdundore/ahab-gui) for details.

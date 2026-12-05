@@ -146,7 +146,7 @@ your mistake.**
 - The clean-slate gate **passed and was audited** on a VirtualBox host on
   2026-09-09 — 18 tasks converged idempotent, self-monitor GREEN, and it caught
   eight real bugs that were fixed *in code, not on the box*. Read that evidence
-  (it's short): [bootstrap-vagrant-2026-09-09.md](https://github.com/waltdundore/dundore-homelab/blob/prod/tests/evidence/bootstrap-vagrant-2026-09-09.md).
+  (it's short): [bootstrap-vagrant-2026-09-09.md](https://github.com/waltdundore/dundore-homelab/blob/prod/docs/evidence/bootstrap-vagrant-2026-09-09.md).
 - On the **current libvirt host, the gate has not gone green yet.** The reason is
   tracked openly as **D-25** (the lab-network NAT the test box needs to reach the
   internet wasn't owned by any code) and **B-017** (so the M0 gate can't run on

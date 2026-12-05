@@ -1,6 +1,8 @@
 # Parnas's Principle - Quick Reference Card
 
-![Ahab Logo](../docs/images/ahab-logo.png)
+> **2026-12-01 correction:** the `ahab.conf` this page teaches was designed but **never created** — config actually lives in `inventory/group_vars/` and role defaults (see docs/DOCUMENTATION_MAP.md). Read the `ahab.conf` examples below as the *pattern* (one source of truth, sourced before use), not as a real file; do not create it without a D-register decision.
+
+![Ahab Logo](../images/ahab-logo.png)
 
 ## The Principle in One Sentence
 

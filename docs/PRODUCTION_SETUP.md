@@ -885,9 +885,9 @@ jobs:
 
 - [Security Model](SECURITY_MODEL.md) - Complete security documentation
 - [Production Deployment Guide](PRODUCTION_DEPLOYMENT.md) - Credential management patterns
-- [Privilege Escalation Model](../.kiro/steering/privilege-escalation-model.md) - Technical details
-- [Development Rules](DEVELOPMENT_RULES.md) - Development guidelines
-- [Testing Guide](TESTING.md) - How to verify security
+- [Privilege Escalation Model](SECURITY_MODEL.md) - Technical details
+- [Development Rules](../DEVELOPMENT_RULES.md) - Development guidelines
+- [Testing Guide](../TESTING.md) - How to verify security
 
 ---
 

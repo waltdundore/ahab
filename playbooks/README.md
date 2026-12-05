@@ -1,6 +1,6 @@
 # Playbooks Directory
 
-![Ahab Logo](docs/images/ahab-logo.png)
+![Ahab Logo](../docs/images/ahab-logo.png)
 
 **Purpose**: Orchestrate roles for specific deployment scenarios
 

@@ -613,8 +613,8 @@ ERROR! Attempting to decrypt but no vault secrets found
 
 - [Production Setup Guide](PRODUCTION_SETUP.md) - Step-by-step production deployment
 - [Security Model](SECURITY_MODEL.md) - Complete security documentation
-- [Privilege Escalation Model](../.kiro/steering/privilege-escalation-model.md) - Technical details
-- [Development Rules](DEVELOPMENT_RULES.md) - Development guidelines
+- [Privilege Escalation Model](SECURITY_MODEL.md) - Technical details
+- [Development Rules](../DEVELOPMENT_RULES.md) - Development guidelines
 
 ---
 
@@ -632,7 +632,7 @@ ERROR! Attempting to decrypt but no vault secrets found
 5. **Migration Path**: Create ansible.cfg → Configure inventory → Set up credentials → Test → Deploy
 
 **Next Steps**:
-- Review [M0.5.2: Design Credential Interface](../../.kiro/specs/cmu-web-standards-compliance/tasks.md) for implementation details
+- Review M0.5.2: Design Credential Interface (the .kiro spec was removed) for implementation details
 - Create production configuration templates
 - Set up credential management workflow
 - Test on staging environment before production

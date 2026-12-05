@@ -13,7 +13,7 @@
 
 # Create checkpoint with required message
 # Usage: make checkpoint MSG="description of what you're about to do"
-checkpoint:
+checkpoint: ## Save a git checkpoint of the tree; MSG="why" is required
 	@if [ -z "$(MSG)" ]; then \
 		echo "❌ ERROR: Checkpoint requires a message"; \
 		echo ""; \
@@ -31,7 +31,7 @@ checkpoint:
 	@echo "To rollback: make rollback-last"
 
 # Rollback to last checkpoint (non-interactive)
-rollback-last:
+rollback-last: ## Reset the tree hard to the most recent checkpoint tag
 	@LAST=$$(git tag -l "checkpoint-*" | tail -1); \
 	if [ -z "$$LAST" ]; then \
 		echo "No checkpoints found"; \
@@ -42,12 +42,12 @@ rollback-last:
 	echo "✓ Rolled back to $$LAST"
 
 # Show all checkpoints (bounded - last 10)
-show-checkpoints:
+show-checkpoints: ## List the last 10 checkpoint tags
 	@echo "Last 10 checkpoints:"
 	@git tag -l "checkpoint-*" | tail -10 || echo "No checkpoints found"
 
 # Safety check before destructive operations
-safety-check:
+safety-check: ## Fail while the tree has uncommitted changes (run before destructive work)
 	@if ! git diff-index --quiet HEAD -- 2>/dev/null; then \
 		echo "⚠ WARNING: Uncommitted changes detected"; \
 		echo ""; \

@@ -1,6 +1,6 @@
 # Repository Comparison Audit System
 
-![Ahab Logo](docs/images/ahab-logo.png)
+![Ahab Logo](../docs/images/ahab-logo.png)
 
 **Systematic comparison of current repository against original to identify gaps and opportunities.**
 
@@ -75,7 +75,7 @@ audit/
 ### Principles Auditor
 - Validates adherence to all 11 core principles
 - Checks for "Eat Your Own Dog Food" violations (direct tool usage)
-- Verifies Single Source of Truth (ahab.conf usage)
+- Verifies Single Source of Truth (config defined once in `inventory/group_vars/` + role defaults; `ahab.conf` never existed — removed from the rules 2026-12-01)
 - Validates NASA Power of 10 compliance
 - Checks for teaching mindset in comments and documentation
 
@@ -238,4 +238,4 @@ chmod -R 755 audit/
 
 ## License
 
-Same as parent project (CC BY-NC-SA 4.0)
+Same as parent project (Apache-2.0)

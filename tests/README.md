@@ -1,6 +1,6 @@
 # Ahab Test Infrastructure
 
-![Ahab Logo](docs/images/ahab-logo.png)
+![Ahab Logo](../docs/images/ahab-logo.png)
 
 ## Overview
 

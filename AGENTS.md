@@ -34,9 +34,9 @@ the one change that moves current toward desired, here is the monitor proving
 it moved* — written so both the 8th-grade human and the next model session can
 follow it; they read the **same** code, table, and monitors.
 
-**A sweep is coming now (queue 15): every doc not aligned to this doctrine is
-archived** to `docs/archive/2026-09/` with a redirect banner. Before you write
-or edit any doc, ask: does it teach the next step, name its desired-state row
+**Docs not aligned to this doctrine get archived** (the 2026-09 sweep moved the
+first wave to `docs/archive/2026-09/`; the 2026-12-01 estate audit moved the
+2025-12 fossils to `docs/archive/2025-12/`). Before you write or edit any doc, ask: does it teach the next step, name its desired-state row
 and its current-state monitor (or flag the gap honestly), and prove its claims?
 If no — fix it or let it be archived. Never silently restore an archived file.
 
@@ -55,7 +55,7 @@ A channel that errors is **telling you something** (a prerequisite isn't up),
 not asking you to work around it. Report it; don't paper over it.
 
 The binding rules for every contribution are in [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) —
-the root copy is canonical; the files under `docs/developer/` are pointer stubs, not rules.
+the root copy is canonical; the files under `docs/developer/` are hash-pinned pointer stubs, not rules (verify: each stub's sha256 line matches the canonical file).
 
 ## Authority order (follow top to bottom)
 
@@ -66,7 +66,7 @@ the root copy is canonical; the files under `docs/developer/` are pointer stubs,
    blockers, the D/B registers. The only "what's true / what's next."
 4. **Vocabulary** → [docs/GLOSSARY.md](docs/GLOSSARY.md).
 
-**History is not authority.** `CONTEXT.md`, `todo.md`, `docs/FROZEN.md`, and any
+**History is not authority.** `CONTEXT.md`, `todo.md`, `docs/archive/2026-09/FROZEN.md`, and any
 file with a date in its name are append-only history — useful, never true.
 `docs/PLATFORM.md` is the *product*, not a status.
 
@@ -92,7 +92,9 @@ file with a date in its name are append-only history — useful, never true.
   *references* in git. Never write a secret value into a file, a prompt, a
   commit, or a log — not even as an example.
 - **Credential discipline (D-54 addendum 2026-09-14).** Authenticate ONLY as a
-  service account explicitly delegated for agent use (`awx-runner` today);
+  service account explicitly delegated for agent use (`awx-runner` was the
+  pre-retirement name; since the 2026-12-02 AWX retirement the delegated
+  account is the d701 orchestrator's runner identity — BLUEPRINT law 6);
   an operator's personal credential is off-limits — never probed, pair-guessed,
   or used, not even read-only. Finding a credential = ledger
   (`inventory/secrets.yml`) → canonical store (OpenBao), never guess-and-probe
@@ -101,11 +103,21 @@ file with a date in its name are append-only history — useful, never true.
   argv literals, prompts, files, commits, or logs.
 - **Trunk is `prod`/`dev`** (probe `git branch -r`; never assume `main`).
 
+## Work intake and human handoff
+
+Assigned work arrives as **helpdesk tickets** (helpdesk.dundore.net; in a
+`../dundore-homelab` checkout, `make helpdesk-tickets` reads the queue) and, at
+estate level, in `../ahab-config/queue/todo.txt`. No markdown file in this repo
+is a work queue. Work only the human can do leaves the same way: file a ticket
+(`make helpdesk-new`, live writes need `HELPDESK_YES=1`) carrying detailed
+instructions — what, why, exact commands or URLs, and how to verify. Law:
+`../dundore-homelab/AGENTS.md` § work intake — this is a pointer, not a summary.
+
 ## Working model (who does what)
 
 The PM plans and delegates; `spark-builder` executes isolated units with a
 fully-factored brief; `spark-auditor` grants `AUDITED` — nothing self-certifies.
 The full delegation contract lives in
-`dundore-homelab/.opencode/skills/spark-delegation/`.
+`../dundore-homelab/.opencode/skills/spark-delegation/` (names the pre-`pi` spark-builder/spark-auditor tooling; the role contract still holds).
 
 *New human? Ignore this file and go to [START_HERE.md](START_HERE.md).*

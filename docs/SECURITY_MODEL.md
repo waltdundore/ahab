@@ -511,9 +511,9 @@ make test-production
 
 - [Production Setup Guide](PRODUCTION_SETUP.md) - Step-by-step production deployment
 - [Production Deployment Guide](PRODUCTION_DEPLOYMENT.md) - Credential management patterns
-- [Privilege Escalation Model](../.kiro/steering/privilege-escalation-model.md) - Technical details
-- [Development Rules](DEVELOPMENT_RULES.md) - Development guidelines
-- [Testing Guide](TESTING.md) - How to verify security
+- Privilege escalation model — the `.kiro/steering/` doc it cited was removed; the sudoers rules below are the surviving record - Technical details
+- [Development Rules](../DEVELOPMENT_RULES.md) - Development guidelines
+- [Testing Guide](../TESTING.md) - How to verify security
 
 ---
 

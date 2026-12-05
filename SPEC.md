@@ -41,7 +41,7 @@ Deliverables of L0 (the *bootstrap contract*):
 `fedora-baseline`), aitora (`system_prep`, `ansible_user`), geekend, and ahab's inline
 `provision-workstation.yml` tasks are consolidated into `ahab/modules/bootstrap/`
 (P4). Each extraction is proven in Vagrant first; evidence committed to
-`tests/evidence/`.
+`docs/evidence/`.
 
 ### Layer 1 — Ahab core (this repo)
 - Module system (§3), site manifest (§4), runner entrypoints (`site.yml`, per-module playbooks)
@@ -173,13 +173,19 @@ there is **no codified path** that lays ahab + site repo + secrets + L0
 prerequisites onto a box. This section defines the single such path; law 0 says
 it must rebuild a blank box from Git alone.
 
-**Controller:** AWX on the hub (see BLUEPRINT law 6 + B-014/D-20). Fallback:
-Gitea Actions. The controller, not a human, runs convergence.
+**Controller (re-based 2026-12-02, operator ruling — AWX retired):** the LLM
+orchestrator on d701 (pi.dev harness + agents, config `~/.pi`) wrapping
+`ansible-runner` / the `ansible-playbook` CLI — see BLUEPRINT law 6 for the
+full contract (three-repo `--ff-only` scope: ahab, dundore-homelab,
+dundore-dnscontrol; allowlisted playbook tool; NetBox `nb_inventory` dynamic
+inventory; Kuma webhooks as the actual-state trigger). The controller, not a
+human, runs convergence.
 
 **Deploy sequence (every target: sager, d701, rpi):**
-1. **Webhook** — GitHub push to the promotion branch fires the Job Template's
-   webhook endpoint (`awx_webhook_payload.after` = commit SHA, carried into
-   `git_ref`). No SHA is ever typed by hand.
+1. **Webhook** — GitHub push to the promotion branch (and Kuma actual-state
+   alerts) fire the orchestrator's webhook endpoint; the orchestrator runs
+   `git pull --ff-only` in the three parent repos and carries the pulled
+   commit SHA into `git_ref`. No SHA is ever typed by hand.
 2. **L0 gate (idempotent)** — bootstrap module (§2) asserts `ansible_user`,
    keys, dnf/apt baseline, python, Docker+compose, git, `/nas` mount (D-02/D-06).
    A box with no ahab tree here gets one cloned fresh; there is no "manual clone."
@@ -204,8 +210,9 @@ a monitor does not exist (law 2).
 
 **Secrets:** vault-encrypted in Git; vault password only at the D-06 canonical
 `/nas` path; generators emit `REPLACE_ME_*`/`openssl rand`, never plausible
-literals (D-19). AWX credential + vault token live in the AWX credential store
-backed by that vault — never in shell history (D-20).
+literals (D-19). The runner decrypts at runtime via `--vault-password-file`
+(values canonical in OpenBao; `NETBOX_TOKEN` enters through the environment) —
+nothing in shell history (D-20) and nothing on argv.
 
 ## 6. Current Facts & Corrections
 
@@ -217,17 +224,19 @@ backed by that vault — never in shell history (D-20).
   `service_id` live, hostname-probed); **hub (asus-llm) remains unmanaged** — console
   key-inject is the one physical step left (B-002 recipe). §5.5's deploy path still does
   not exist, so no "update after push" claim is possible until it lands.
-- **AWX on the hub is the intended GitOps controller** and is **LIVE on LAN :8043**
-  (`/api/v2/ping` → 200; B-014 premise flipped 2026-09-11, re-probed D-53) — but
-  version-unpinned (`devel`) and lives in shell-history, not code (D-20). Until D-20
-  codification + a fresh vaulted token + ingress land, §5.5's controller leg is
-  untestable end-to-end.
+- **AWX is RETIRED (operator ruling 2026-12-02)** — it was the intended GitOps
+  controller (LIVE on LAN :8043 when last probed 2026-09-11, B-014/D-53), but it
+  was never codified (D-20), was measured unreachable 2026-11-17 (homelab
+  CONTEXT §7), and is now removed from the architecture rather than repaired.
+  §5.5's controller is the d701 orchestrator (pi.dev harness + ansible-runner);
+  the D-20 codification debt no longer gates the controller leg.
 - `dundore-homelab/.gitmodules` declares an uninitialized `dns` submodule while `dns/`
   is a symlink — reconcile in P5.
-- ahab is CC BY-NC-SA 4.0 today — non-commercial, therefore *not* OSI open source,
-  which violates this program's own dogfood/open-source-only law. Relicensing to an
-  OSI license (Apache-2.0 recommended for the patent grant) is a **prerequisite of
-  M1, not an open question** — tracked as **B-011** in BLUEPRINT.
+- **RESOLVED 2026-10-09 (operator decision)**: ahab is **Apache-2.0** — OSI open
+  source with an explicit patent grant, which satisfies this program's
+  dogfood/open-source-only law. Relicensing off the earlier non-commercial license
+  was **a prerequisite of M1, not an open question**, and is now satisfied —
+  **B-011** is closed in BLUEPRINT.
 - NetBox is **not yet deployed** (M3). Desired placement per D-50: DEV box first,
   promoted to prod — the hub is orchestrator-only, never a service host. Ahab then
   consumes the prod NetBox for inventory (M3 flip); `token_path` must move from
@@ -238,12 +247,12 @@ backed by that vault — never in shell history (D-20).
 | Phase | Deliverable | Status |
 |---|---|---|
 | P1 | d701/sager inventory + DNS flip | ✅ DONE (pushed, live; flip pair audited PASS, scoped 2026-09-11 — homelab `docs/audits/2026-09-11-queue12.md`; history `docs/state/PROBED-2026-09.md`) |
-| P2 | This SPEC.md accepted + license decision (B-011) | draft below |
+| P2 | This SPEC.md accepted + license decision (B-011 — **DECIDED** Apache-2.0, operator ruling 2026-10-09) | SPEC draft below; license leg closed |
 | P3 | `waltdundore/aitora` pushed | ✅ DONE (origin `prod` @ `ecf02e6`, live-probed 2026-09-11) |
 | P4 | Directory modules + unified bootstrap extraction (Vagrant evidence) | pending SPEC |
 | P5 | Submodule wiring (`sites/`, dns), `enable: true` NetBox inventory | pending SPEC |
 | P6 | aitora.org zone in dundore-dnscontrol | pending registrar |
-| **P7** | **GitOps deploy path (§5.5): PR-gate CI → AWX webhook → converge blank host from Git → kuma** | **NOT STARTED; gated by B-002 (hub console key-inject), B-014/D-20 (AWX codification), D-16 (twin-archive wiring; B-013 naming decided)** |
+| **P7** | **GitOps deploy path (§5.5): PR-gate CI → orchestrator webhook (d701, pi.dev harness) → ansible-runner converge of a blank host from Git → kuma** | **NOT STARTED; re-based 2026-12-02 (AWX retired — B-002/B-014/D-20 no longer gate this); remaining gates: NetBox live for `nb_inventory` (M3), D-16 (twin-archive wiring; B-013 naming decided)** |
 
 ## 8. Out of Scope
 

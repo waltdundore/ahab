@@ -177,20 +177,22 @@ ansible_ssh_pass: !vault |
 
 ---
 
-## GUI Integration
+## GUI Integration — not shipped by this repo
 
-### Accessing the Network Interface
+There is **no `ui` target** in `ahab/Makefile`: `make ui` hits the catch-all rule and exits
+2. The GUI described below belonged to the separate `ahab-gui` checkout (it executes `make`
+commands; it is not part of this repo's make surface). The stale "run `make ui` here"
+instruction is recorded in BLUEPRINT's cold-start/entrypoint queue (item 9) — until a UI is
+built and gets a target, drive the switches with the make targets:
 
-1. Start the Ahab GUI: `make ui`
-2. Navigate to **Network** in the main menu
-3. Click **Manage Switches**
-4. Select environment (Development/Production)
-5. Choose action:
-   - **Show Version**: Get version information
-   - **Test Connectivity**: Test SSH connectivity  
-   - **Full Management**: Run all management tasks
+1. Select environment: the dev inventory is `inventory/dev/network-switches.yml`
+   (copy `inventory/dev/network-switches.yml.example` before first use)
+2. Choose action:
+   - `make network-switches-version` — version information
+   - `make network-switches-test` — SSH connectivity
+   - `make network-switches` — all management tasks
 
-### GUI Features
+### GUI Features (in `ahab-gui`, when you run that checkout separately)
 
 - **Environment selection**: Switch between dev/prod
 - **Real-time output**: See command execution in real-time
@@ -385,7 +387,7 @@ Following the transparency principle, each make target:
 
 ## Related Documentation
 
-- [Ahab GUI Integration](../docs/AHAB_GUI_INTEGRATION.md) - GUI development guide
+- Ahab GUI integration — planned; no doc exists yet (see docs/FUTURE_FEATURES.md)
 - [Security Framework](SECURITY_CIA_TRIAD.md) - Security implementation
 - [Inventory Management](../inventory/README.md) - Inventory configuration
 - [Make Commands](../README.md) - Core make command documentation
@@ -430,7 +432,11 @@ make network-switches-version ENV=prod
 
 ### GUI Usage
 
-1. **Start GUI**: `make ui`
+No GUI ships with this repo — `make ui` is not a target and exits 2 (see
+§ GUI Integration above). Run the CLI forms just shown, or start a separate
+`ahab-gui` checkout if you keep one; only then do its menu steps apply:
+
+1. **Start GUI**: from an `ahab-gui` checkout, not from this repo
 2. **Navigate**: Go to Network → Switches
 3. **Select Environment**: Choose Development or Production
 4. **Execute**: Click "Show Versions", "Test Connectivity", or "Manage All"

@@ -1,6 +1,6 @@
 # Apache HTTP Server Role
 
-![Ahab Logo](../docs/images/ahab-logo.png)
+![Ahab Logo](../../docs/images/ahab-logo.png)
 
 Installs and configures Apache HTTP Server on Fedora, Debian, and Ubuntu systems.
 
@@ -215,6 +215,6 @@ Ahab Project
 
 ## See Also
 
-- [PHP Role](../php/README.md) - PHP integration
+- PHP Role (the php role has no README — see roles/php/ itself) - PHP integration
 - [MODULE.yml](MODULE.yml) - Module metadata
 - [Dockerfile](Dockerfile) - Docker image

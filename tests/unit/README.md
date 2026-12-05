@@ -1,6 +1,6 @@
 # Unit Tests
 
-![Ahab Logo](../docs/images/ahab-logo.png)
+![Ahab Logo](../../docs/images/ahab-logo.png)
 
 This directory contains unit tests for the Ahab Control system.
 

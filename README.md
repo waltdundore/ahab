@@ -1,100 +1,80 @@
-# Ahab — tier-1 machinery
+<!-- STATUS: active · LAST AUDIT: 2026-12-01 (estate doc audit: docs/audits/DOCUMENTATION_AUDIT_2026-12-01.md) · EXPIRES: 2027-03-01 -->
 
-Ahab is the **control repo** of a homelab program: tier 1 of a 3-tier split.
-It holds all environment-agnostic infrastructure code once — bootstrap roles,
-core infra roles, the module system, gate scripts, Makefile/CI templates.
-**Zero org-specific values live here**; site repos (tier 2, e.g.
-`dundore-homelab`) carry inventory, DNS, and site-specific roles; application
-repos (tier 3) carry only code. The placement test and the full contract are
-owned by [BLUEPRINT.md § Portability Contract](BLUEPRINT.md) — read them
-there, not here.
+# Ahab — Automated Host Administration & Build
+
+Ahab is the **tier-1 control repo** of a 3-tier homelab program: it holds the program authority
+([BLUEPRINT.md](BLUEPRINT.md)), the module system's intent, gate scripts, and Makefile/CI templates.
+Site repos (tier 2: [`../dundore-homelab`](../dundore-homelab/README.md) for fleet inventory and roles,
+[`../dundore-dnscontrol`](../dundore-dnscontrol/README.md) for DNS zones) carry site specifics;
+application repos (tier 3) carry only code. The placement test is
+[BLUEPRINT.md § Portability Contract](BLUEPRINT.md). Tier 1 holds machinery as **intent, not a working
+tree** — **D-29** records that `../dundore-homelab` runs the live machinery today.
+
+> **Agents and models: your entry doc is [AGENTS.md](AGENTS.md).** Read it before acting here.
+> This README is the human door; it stays a router on purpose.
 
 ## Start here
 
-**Newcomer?** The guided front door is **[START_HERE.md](START_HERE.md)** — pick
-your path (curious · operator · contributor · site owner · agent) and see the
-feeling each one gives you. Want the surprise of what this thing actually *does*?
-That's **[docs/PLATFORM.md](docs/PLATFORM.md)**. Hit an unfamiliar word? It's
-defined in **[docs/GLOSSARY.md](docs/GLOSSARY.md)**. An agent getting live
-context? **[AGENTS.md](AGENTS.md)**.
+| You are… | Read |
+|---|---|
+| new, want the guided front door | [START_HERE.md](START_HERE.md) — choose your door: curious · operator · contributor · site owner · agent |
+| learning by doing, empty box → provable rebuild | [docs/learn/README.md](docs/learn/README.md) — the ladder, Module 0 first |
+| here for the payoff: what you actually get | [docs/PLATFORM.md](docs/PLATFORM.md) |
+| blocked on an unfamiliar word | [docs/GLOSSARY.md](docs/GLOSSARY.md) |
+| asking what is true, next, or blocked | [BLUEPRINT.md](BLUEPRINT.md) — mission, laws, milestones, drift register. Not written there with evidence → not true |
+| asking which doc owns a fact | [docs/DOCUMENTATION_MAP.md](docs/DOCUMENTATION_MAP.md) — the altitude index (rebuilt 2026-12-01) |
+| designing this repo's layer | [SPEC.md](SPEC.md) |
+| asking what is up **right now** | the site's public Uptime-Kuma status page — live monitors, not prose |
 
-Learning it step by step? The **[learning ladder](docs/learn/README.md)** walks
-Module 0 from an empty box to a rebuild you can prove.
+## Run it — read this first
 
-## Read this next: BLUEPRINT.md
-
-**[BLUEPRINT.md](BLUEPRINT.md) is the layer-1 program authority**: mission,
-process laws, milestone ledger, live-probed facts, blockers (`B-###`), and the
-drift register (`D-##`). If something is not written there with evidence, it
-is not true. This README is a thin entrance that links and never copies
-(context-economy law, BLUEPRINT § GitOps / § Documentation Hierarchy).
-
-- [SPEC.md](SPEC.md) — design of this repo's layer (interfaces, contracts)
-
-## License — read before adopting any code
-
-[LICENSE](LICENSE) is **CC BY-NC-SA 4.0**: non-commercial, therefore *not*
-open source by OSI definition. That contradicts this project's own dogfood
-law; relicensing (Apache-2.0 recommended) is a prerequisite of milestone M1 —
-tracked as blocker **B-011** in [BLUEPRINT.md](BLUEPRINT.md).
-
-## What actually runs
-
-The `make` surface is the entrypoint, and the [Makefile](Makefile) is the
-only home of the target list — **`make help`** prints it. This README does
-not copy the list: a copy rots the moment the code moves (D-45 precedent).
-Unknown targets **fail loudly**: `make no-such-target` exits 2, so a typo
-can never fake success (a catch-all once let it — see **D-39**):
+**Plain `make` here does not print help — the default goal is `checkpoint`**, which on
+`make checkpoint MSG=…` runs `git add -A` + `git commit` + `git tag`: it silently commits the
+**whole tree** (Makefile:11 includes [Makefile.safety](docs/development/Makefile.safety); confirmed by
+dry-run). Never run bare `make` "to see what happens"; name the target.
 
 ```bash
-make help                  # every real target, read from the Makefile itself
-make check-prerequisites   # verify required tools
+make help                  # the target list — the only source of truth for targets
+make check-prerequisites   # read-only: the tools this Makefile shells out to
+make test                  # local test legs — a subset of CI; a green run dirties .test-status
 ```
 
-These drive Vagrant/Ansible at runtime; whether they currently *work* is a
-BLUEPRINT fact, not a README claim — see its M0 milestone row and the
-vagrant-gate defect **D-25 / B-017**. This Makefile has **no `ui` target**
-(older revisions of this README recommended one; they were wrong).
+- **Mutates the machine:** `install-prerequisites`, `bootstrap` (clones the four-repo estate),
+  `install` (`vagrant up`), `network-switches`, `setup-secrets`.
+- **Mutates git:** `checkpoint MSG=…` (whole-tree commit — and the default goal);
+  `rollback-last` (**unguarded `git reset --hard`**); `clean` (destroys the workstation VM).
+- **Read-only by name:** `help`, `check-prerequisites`, `status`, `milestone-status`,
+  `show-checkpoints`, `safety-check`, `check-secrets-access`.
 
-## Where each question is answered
+Pre-run gotchas on a fresh box (dangling fourth checkout, uninitialized submodules, CI/local drift):
+[docs/PREREQUISITES.md](docs/PREREQUISITES.md). How to verify a change, and how to read the
+unfinished milestone pipeline's red: [TESTING.md](TESTING.md).
 
-| Question | Authority (read there) |
+## Invariants
+
+- **Promotion is one direction**: `dev → prod`, never the reverse — [BRANCHING_STRATEGY.md](BRANCHING_STRATEGY.md) carries the incident.
+- **Every inconsistency takes the register path**: register → fix → converge → audit → close ([BLUEPRINT.md § Convergence Law](BLUEPRINT.md)); look ids up live: `grep -n 'D-55' BLUEPRINT.md`.
+- **Derive, don't copy**: counts, target lists, and module state are read from the tree (`make help`, `MODULE_REGISTRY.yml`), never inlined into prose — an inlined copy is what drifts (**D-45**).
+- **`docs/archive/` is the retired set** — read-only provenance; the live doc is the truth.
+
+## Recover
+
+- Before destructive work: `make safety-check`; save state deliberately with `make checkpoint MSG="why"` (stages the whole tree).
+- `make rollback-last` hard-resets to the last `checkpoint-*` tag with no prompt — look first with `make show-checkpoints`.
+- `make clean` destroys the workstation VM only; git history is untouched.
+
+## Deeper
+
+| You need… | Read |
 |---|---|
-| I'm new — where do I start? | [START_HERE.md](START_HERE.md) |
-| What does this actually *do* (the platform)? | [docs/PLATFORM.md](docs/PLATFORM.md) |
-| What does this word mean? | [docs/GLOSSARY.md](docs/GLOSSARY.md) |
-| Is something up **right now**? | the site's public Uptime-Kuma status page — live monitors, not prose (law 12) |
-| I'm an agent — how do I get live context? | [AGENTS.md](AGENTS.md); how the channels are wired: `docs/mcp-channels.md` in your site repo |
-| Mission, laws, milestones, blockers, drift | [BLUEPRINT.md](BLUEPRINT.md) |
-| This repo's design | [SPEC.md](SPEC.md) |
-| Which doc owns which altitude | [BLUEPRINT.md § Documentation Hierarchy](BLUEPRINT.md) |
-| Testing | [TESTING.md](TESTING.md) |
-| Module system | [docs/MODULE_ARCHITECTURE.md](docs/MODULE_ARCHITECTURE.md) |
-| Dev rules, git workflow | [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md), [BRANCHING_STRATEGY.md](BRANCHING_STRATEGY.md) |
-| Educational-standards material (archived 2026-09: teaches the retired doc set) | [docs/archive/2026-09/GEORGIA_STANDARDS_VERIFICATION.md](docs/archive/2026-09/GEORGIA_STANDARDS_VERIFICATION.md), [standards-registry.yml](standards-registry.yml), [feature-standards-map.yml](feature-standards-map.yml) |
-| The previous README (everything removed) | [docs/FROZEN.md](docs/FROZEN.md) |
-
-## State of this repo (acknowledged debt, not fixed here)
-
-Look these up in the BLUEPRINT D-register instead of tripping over them:
-
-- `Makefile*` variants: the top level was cleaned in the 2026-09-11 hygiene
-  pass (one root Makefile remains — `evidence/2026-09-11-estate-hygiene.md`);
-  nested variants under `config/`, `inventory/`, `docs/development/` plus
-  dangling includes remain — **D-18**
-- [MODULE_REGISTRY.yml](MODULE_REGISTRY.yml) names 8 module repos that do not
-  exist — **D-17**; the decided design keeps directory modules inside ahab
-  (`modules/<name>/module.yml`), and `modules/` is empty today
-- 12 top-level `.md` files of mixed vintage; BLUEPRINT's doc-hierarchy table
-  is the filter
-- byte-identical twin repos `ansible-config`/`ansible-inventory` ≡
-  `ahab-config`/`ahab-inventory`; canonical name **decided**: `ahab-*`
-  (**B-013**); lossless archiving of the twins awaits `gh` auth — **D-16**
-
-## History note
-
-A 2026-09-11 cold audit found this entrypoint linked BLUEPRINT.md zero times,
-recommended the nonexistent `make ui`, and badge-linked a release-notes file
-absent from the path it named. The full previous content moved verbatim to
-[docs/FROZEN.md](docs/FROZEN.md) with a non-verification notice rather than
-silently deleted.
+| development rules (canonical, binding) | [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) |
+| directory layout and what owns what | [docs/DOCUMENTATION_MAP.md § Repo layout](docs/DOCUMENTATION_MAP.md) |
+| machine setup, production, releases | [docs/PREREQUISITES.md](docs/PREREQUISITES.md) · [docs/PRODUCTION_SETUP.md](docs/PRODUCTION_SETUP.md) · [docs/PRODUCTION_DEPLOYMENT.md](docs/PRODUCTION_DEPLOYMENT.md) · [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) |
+| the secrets repo: layout, access | [docs/SECRETS_ARCHITECTURE.md](docs/SECRETS_ARCHITECTURE.md) |
+| module system | [MODULE_REGISTRY.yml](MODULE_REGISTRY.yml) is the intent; the prose docs are retired to [docs/archive/module-system/](docs/archive/module-system/) until an implementation exists |
+| doc & code standards, doc structure law, UI/UX, teaching design | [docs/STANDARDS.md](docs/STANDARDS.md) · [docs/standards/doc-structure.md](docs/standards/doc-structure.md) · [docs/UI-UX.md](docs/UI-UX.md) · [docs/PEDAGOGY.md](docs/PEDAGOGY.md) |
+| network switches | [docs/NETWORK_SWITCHES.md](docs/NETWORK_SWITCHES.md) |
+| security model, vulnerability reports | [docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md) · [.github/SECURITY.md](.github/SECURITY.md) |
+| to contribute | [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) · [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) |
+| audits, past probes, live state | [docs/audits/](docs/audits/) · [docs/state/](docs/state/) (append-only, not authoritative) · [evidence/](evidence/) |
+| release history · license (Apache-2.0) | [CHANGELOG.md](CHANGELOG.md) · [LICENSE](LICENSE) |

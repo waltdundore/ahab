@@ -118,7 +118,7 @@ from class B (this Mac), (4) dependency on operator unlocks.
 
 | Candidate | Progress visible | Unblocks | Class-B provable? | Blocked by |
 |---|---|---|---|---|
-| **A. M1/P4: ahab control skeleton — directory modules + L0 bootstrap extraction, Vagrant-gated** (SPEC §2–§3; `ahab/modules/bootstrap/` from homelab `bootstrap`+`base`+`fedora-baseline`; registry rewrite; D-18 Makefile purge) | High — "blank fedora43 box → full L0 from Git alone" is the flagship dogfood proof, and the 2026-09-09 Vagrant gate evidence shows it works on this machine class | M2 (submodules/fresh-clone), M3 (NetBox SSoT), M4/M5 (site plug-ins), P5, P7 | **Yes** — Vagrant runs here (F: both Vagrantfiles exist; M4 Max) | **R-3 (license)** per BLUEPRINT B-011: M1 merge work is gated on relicense to OSI (Apache-2.0 recommended) |
+| **A. M1/P4: ahab control skeleton — directory modules + L0 bootstrap extraction, Vagrant-gated** (SPEC §2–§3; `ahab/modules/bootstrap/` from homelab `bootstrap`+`base`+`fedora-baseline`; registry rewrite; D-18 Makefile purge) | High — "blank fedora43 box → full L0 from Git alone" is the flagship dogfood proof, and the 2026-09-09 Vagrant gate evidence shows it works on this machine class | M2 (submodules/fresh-clone), M3 (NetBox SSoT), M4/M5 (site plug-ins), P5, P7 | **Yes** — Vagrant runs here (F: both Vagrantfiles exist; M4 Max) | **R-3 (license)** per BLUEPRINT B-011: **satisfied** — operator ruled Apache-2.0 on 2026-10-09; M1 merge work is no longer gated on relicense |
 | B. P7/§5.5: GitOps deploy path (AWX webhook → converge blank host) | Very high when done | Everything operational | **No** — B-001/B-014 (AWX down, port unexposed, hub unmanaged) + Gitea uninitialized | O-class (console) |
 | C. M0: monitoring lattice completion (kuma legs, pi voter, public status page + hospitality-law UX review) | Medium | Law 2 compliance | **No** — fleet-side | B-003 unblocked but fleet-executed |
 | D. Doc cleanup + opencode retirement (Phases 1–2 of THIS plan) | Medium (hygiene, not capability) | Trust in every other artifact | **Yes** | Rulings R-1…R-6 |
@@ -180,7 +180,7 @@ BLUEPTR diff; this file's §3 replaced by the verified table.
 |---|---|---|---|
 | R-1 | Post-opencode auditor definition | Documented-run-with-evidence (tool-agnostic) — recommended | AUDITED ladder, B-010 |
 | R-2 | Current tool of record for agent workflows | Name it (harness + MCP posture) so docs can be true | P2-10 |
-| R-3 | ahab license (B-011) | Apache-2.0 (recommended, patent grant) / MIT / keep CC BY-NC-SA (contradicts dogfood law) | **M1 merge work** |
+| R-3 | ahab license (B-011) | **DECIDED 2026-10-09 (operator): Apache-2.0** — patent grant; MIT was the alternative, the non-commercial option was rejected as contradicting dogfood law | **M1 merge work — RESOLVED** |
 | R-4 | LLM fleet purpose post-opencode | vLLM/Qwen still serves X (name the client) → keep DGX roles / retire | P2-8, README §7 |
 | R-5 | `todo.md` | Resurrect as work-item store / retire + strip refs (BLUEPTR demotes to generated view) | P1-3 |
 | R-6 | `state/` data (events.jsonl, git-status.json) | Keep for flame pane-of-glass / retire with state_watch | P2-6 |

@@ -76,4 +76,4 @@ For production issues:
 
 - [Production Setup Guide](../../docs/PRODUCTION_SETUP.md)
 - [Security Model](../../docs/SECURITY_MODEL.md)
-- [Troubleshooting](../../TROUBLESHOOTING.md)
+- [Testing Guide § Troubleshooting](../../TESTING.md)

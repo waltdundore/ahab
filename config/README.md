@@ -375,4 +375,4 @@ make setup-production
 - **[Main Documentation](../README.md)** - Start here
 - **[Production Deployment Guide](../docs/PRODUCTION_DEPLOYMENT.md)** - Complete setup guide
 - **[Security Model](../docs/SECURITY_MODEL.md)** - Security architecture
-- **[Privilege Escalation Model](../.kiro/steering/privilege-escalation-model.md)** - How sudo works
+- **[Privilege Escalation Model](../docs/SECURITY_MODEL.md)** - How sudo works

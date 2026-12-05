@@ -1101,10 +1101,10 @@ Every claim is verifiable. Every test is runnable. Every layer is documented.
 
 ## Related Documentation
 
-- [GUI Security](../../ahab-gui/SECURITY.md) - GUI-specific security
-- [Privilege Escalation Model](../../.kiro/steering/privilege-escalation-model.md) - Technical details
+- GUI security — `ahab-gui` is a sibling repo not present in this checkout - GUI-specific security
+- privilege escalation model (the `.kiro/steering/` doc was removed; see docs/SECURITY_MODEL.md) - Technical details
 - [Development Rules](../DEVELOPMENT_RULES.md) - NASA standards enforcement
-- [CI/CD Enforcement Spec](../../.kiro/specs/ci-cd-enforcement/) - Automated checks
+- CI/CD enforcement — the `.kiro/specs/ci-cd-enforcement/` spec was removed; `.github/workflows/test.yml` is the live gate - Automated checks
 
 ---
 

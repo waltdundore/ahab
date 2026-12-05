@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Fixed
+- **`make help` inventory now covers included makefiles (audit follow-up 2026-10-09)**: the target inventory derived from `$(firstword $(MAKEFILE_LIST))`, so the 4 real targets defined in the `-include`d `docs/development/Makefile.safety` (`checkpoint`, `rollback-last`, `show-checkpoints`, `safety-check`) were silently omitted — the exact lie-by-omission the entry below exists to prevent. The inventory now reads the whole `$(MAKEFILE_LIST)` (make's `$(sort ...)` deduplicates), so a target added to an included makefile shows up under "Other Targets" automatically
+- **README/Makefile truth drift (consensus 2026-10-09)**: `make help` now reads its target inventory from the Makefile itself, so a new target can no longer be silently omitted (the hand-written list was missing `test-security`, `test-security-standards`, `test-integration-simple`, `test-refs`, `test-nasa`, `test-on-workstation`; unknown targets still exit 2). README: the top-level `.md` count is replaced by the command that produces it, the MODULE_REGISTRY.yml description matches the v2.0 directory-module shape (`path: modules/<name>`, `status: planned`, no per-module repo URLs), and the retired `ansible-*` sibling repos are replaced by a listing command
 - **DRY Violation - Code**: Removed HTML duplication from playbooks
 - Apache role now downloads index.html from waltdundore.github.io (single source of truth)
 - PHP role now uses minimal test HTML (not duplicating production HTML)
@@ -63,6 +65,12 @@ All notable changes to this project will be documented in this file.
 - **Workflow now systematic** - Automated discovery, prioritized tracking, continuous improvement
 - **23 improvement items identified** - From code quality to documentation to testing
 - **Clear improvement metrics** - Track progress, velocity, and completion
+
+## [0.1.2] - 2026-10-09
+
+### Changed
+- **Licensing decision codified (B-011 resolved)**: ahab is **Apache-2.0** per operator decision 2026-10-09, adopting the PM rationale (patent grant). The `LICENSE` file on disk — already verbatim Apache-2.0 — is the source of truth and was left untouched
+- Corrected the stale non-commercial license claims in `README.md`, `START_HERE.md`, `BLUEPRINT.md`, `SPEC.md`, `ABOUT.md`, `AUDIT_PLAN.md`, `audit/README.md`, `docs/audits/CLAIMS_VERIFICATION.md`, and `.kiro/data/components/license-compatibility.yml`
 
 ## [0.1.1] - 2025-12-08
 

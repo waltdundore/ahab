@@ -1,4 +1,5 @@
 #!/bin/bash
+# Usage: source scripts/lib/production-setup-common.sh (library; sourced by production setup scripts)
 # ==============================================================================
 # Production Setup Common Functions
 # ==============================================================================

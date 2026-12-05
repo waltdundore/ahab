@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: source scripts/lib/module-common.sh (library; sourced by module scripts)
 # ==============================================================================
 # Module Common Library
 # ==============================================================================

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: source scripts/lib/promote-prod-common.sh (library; sourced by promote-to-prod.sh)
 # ==============================================================================
 # promote-to-prod common gates (extracted from promote-to-prod.sh — ticket 313)
 # ==============================================================================

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash scripts/setup-secrets-repo.sh
 # ==============================================================================
 # Setup Secrets Repository Integration
 # ==============================================================================

@@ -1,4 +1,5 @@
 #!/bin/bash
+# Usage: source scripts/lib/security-validation-common.sh (library; sourced by security validation scripts)
 # ==============================================================================
 # Security Validation Common Functions
 # ==============================================================================

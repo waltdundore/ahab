@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash scripts/record-test-pass.sh   (no arguments; marks HEAD as passing)
 # Record successful test run
 
 set -euo pipefail

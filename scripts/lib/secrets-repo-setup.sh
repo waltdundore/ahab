@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: source scripts/lib/secrets-repo-setup.sh (library; sourced by setup-secrets-repo.sh)
 # ==============================================================================
 # Secrets Repository Setup — Implementation Library
 # ==============================================================================

@@ -1,4 +1,5 @@
 #!/bin/bash
+# Usage: source scripts/lib/nested-test-common.sh (library; sourced by nested test scripts)
 # ==============================================================================
 # Nested Test Common Functions
 # ==============================================================================

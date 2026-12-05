@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: source scripts/lib/nasa-validation.sh (library; sourced by validation scripts)
 # ==============================================================================
 # NASA Validation Library
 # ==============================================================================

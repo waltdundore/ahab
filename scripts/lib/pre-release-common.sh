@@ -1,4 +1,5 @@
 #!/bin/bash
+# Usage: source scripts/lib/pre-release-common.sh (library; sourced by pre-release scripts)
 # ==============================================================================
 # Pre-Release Common Functions
 # ==============================================================================

@@ -1,5 +1,5 @@
 #!/bin/bash
-
+# Usage: source scripts/lib/milestone-common.sh (library; sourced by milestone scripts)
 # Common functions for milestone scripts
 
 # Function to record milestone failure

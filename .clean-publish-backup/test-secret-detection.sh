@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash .clean-publish-backup/test-secret-detection.sh
 # ==============================================================================
 # Property Test: Secret Detection
 # ==============================================================================

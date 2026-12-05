@@ -42,21 +42,21 @@ print_section() {
 check_pass() {
     local message="$1"
     echo -e "${GREEN}✓ PASS${NC}: $message"
-    ((PASSED_CHECKS++))
-    ((TOTAL_CHECKS++))
+    ((PASSED_CHECKS++)) || true
+    ((TOTAL_CHECKS++)) || true
 }
 
 check_fail() {
     local message="$1"
     echo -e "${RED}✗ FAIL${NC}: $message"
-    ((FAILED_CHECKS++))
-    ((TOTAL_CHECKS++))
+    ((FAILED_CHECKS++)) || true
+    ((TOTAL_CHECKS++)) || true
 }
 
 check_warn() {
     local message="$1"
     echo -e "${YELLOW}⚠ WARN${NC}: $message"
-    ((WARNINGS++))
+    ((WARNINGS++)) || true
 }
 
 # ==============================================================================
@@ -240,13 +240,13 @@ count_guidance_in_scripts() {
     
     while IFS= read -r script; do
         while IFS= read -r line; do
-            ((total_ref++))
+            ((total_ref++)) || true
             local line_num
             line_num=$(echo "$line" | cut -d: -f1)
             
             # Check nearby lines for guidance
             if check_guidance_context "$script" "$line_num"; then
-                ((guidance_ref++))
+                ((guidance_ref++)) || true
             fi
         done < <(grep -n "print_error\|echo.*✗\|echo.*FAIL" "$script" 2>/dev/null || true)
     done < <(find_files_excluding "*.sh" "node_modules\|\.git")
@@ -277,7 +277,7 @@ count_complex_scripts() {
         local line_count
         line_count=$(count_lines "$script")
         if [ "$line_count" -gt 200 ]; then
-            ((complex_ref++))
+            ((complex_ref++)) || true
         fi
     done < <(find_files_excluding "*.sh" "node_modules\|\.git")
 }
@@ -288,9 +288,9 @@ count_documented_scripts() {
     local -n total_ref=$2
     
     while IFS= read -r script; do
-        ((total_ref++))
+        ((total_ref++)) || true
         if file_contains "$script" "Usage:\|Description:\|Purpose:"; then
-            ((documented_ref++))
+            ((documented_ref++)) || true
         fi
     done < <(find_files_excluding "*.sh" "node_modules\|\.git")
 }
@@ -321,9 +321,9 @@ audit_empathetic_error_messages() {
     local total_scripts=0
     
     while IFS= read -r script; do
-        ((total_scripts++))
+        ((total_scripts++)) || true
         if file_contains "$script" "frustrating\|Let's figure this out\|No worries\|That's okay"; then
-            ((empathetic_scripts++))
+            ((empathetic_scripts++)) || true
         fi
     done < <(find_files_excluding "*.sh" "node_modules\|\.git")
     
@@ -349,7 +349,7 @@ audit_dismissive_language() {
     
     while IFS= read -r script; do
         if file_contains "$script" "just\|simply\|obviously\|clearly\|trivial"; then
-            ((scripts_with_dismissive++))
+            ((scripts_with_dismissive++)) || true
             echo -e "${YELLOW}  Dismissive language in: $script${NC}"
         fi
     done < <(find_files_excluding "*.sh" "node_modules\|\.git")
@@ -386,7 +386,7 @@ audit_idempotency() {
     
     while IFS= read -r script; do
         if ! file_contains "$script" "cleanup\|trap.*EXIT"; then
-            ((non_idempotent++))
+            ((non_idempotent++)) || true
         fi
     done < <(find tests -name "*.sh" -type f 2>/dev/null || true)
     
@@ -460,9 +460,9 @@ count_guidance_in_scripts() {
     
     while IFS= read -r script; do
         local error_count
-        error_count=$(grep -c "echo.*ERROR\|print_error" "$script" 2>/dev/null || echo "0")
+        error_count=$(grep -c "echo.*ERROR\|print_error" "$script" 2>/dev/null) || error_count=0
         local guidance_count
-        guidance_count=$(grep -c "Try:\|Next:\|Solution:\|Fix:" "$script" 2>/dev/null || echo "0")
+        guidance_count=$(grep -c "Try:\|Next:\|Solution:\|Fix:" "$script" 2>/dev/null) || guidance_count=0
         
         total_errors_ref=$((total_errors_ref + error_count))
         if [ "$error_count" -gt 0 ] && [ "$guidance_count" -gt 0 ]; then
@@ -480,7 +480,7 @@ count_complex_scripts() {
         local line_count
         line_count=$(wc -l < "$script" 2>/dev/null || echo "0")
         if [ "$line_count" -gt 200 ]; then
-            ((complex_scripts_ref++))
+            ((complex_scripts_ref++)) || true
         fi
     done < <(find_files_excluding "*.sh" "node_modules\|\.git")
 }

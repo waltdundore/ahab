@@ -135,6 +135,7 @@ run_test() {
     else
         ((TESTS_FAILED++))
         print_error "$test_name"
+        echo "  Let's figure this out — Try: vagrant status, then vagrant up if the VM is halted"
     fi
     
     # Cleanup
@@ -153,11 +154,13 @@ test_synthetic_markdown_generation() {
     
     if [ ! -f "$TEST_DIR/test.md" ]; then
         print_error "Failed to create test markdown file"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     
     if ! grep -q "# Test Document" "$TEST_DIR/test.md"; then
         print_error "Test markdown content incorrect"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     
@@ -170,16 +173,19 @@ test_synthetic_script_generation() {
     
     if [ ! -f "$TEST_DIR/test.sh" ]; then
         print_error "Failed to create test script"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     
     if [ ! -x "$TEST_DIR/test.sh" ]; then
         print_error "Test script not executable"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     
     if ! grep -q "echo 'test'" "$TEST_DIR/test.sh"; then
         print_error "Test script content incorrect"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     
@@ -192,6 +198,7 @@ test_synthetic_playbook_generation() {
     
     if [ ! -f "$TEST_DIR/playbooks/test.yml" ]; then
         print_error "Failed to create test playbook"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     
@@ -232,6 +239,7 @@ test_violation_counting() {
     
     if [ "$count" -lt 1 ]; then
         print_error "Should detect at least 1 violation (found: $count)"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     
@@ -248,6 +256,7 @@ main() {
     # Verify audit script exists
     if [ ! -f "$AUDIT_SCRIPT" ]; then
         print_error "Audit script not found: $AUDIT_SCRIPT"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         exit 1
     fi
     print_success "Audit script found"
@@ -265,6 +274,7 @@ main() {
     echo "Tests run: $TESTS_RUN"
     echo "Tests passed: $TESTS_PASSED"
     echo "Tests failed: $TESTS_FAILED"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     echo ""
     
     if [ $TESTS_FAILED -eq 0 ]; then
@@ -272,6 +282,7 @@ main() {
         exit 0
     else
         print_error "$TESTS_FAILED test(s) failed"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         exit 1
     fi
 }

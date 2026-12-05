@@ -47,6 +47,7 @@ test_function() {
     else
         ((TESTS_FAILED++))
         print_error "Test failed: $test_name"
+        echo "  That's okay — Check: docker compose ps and docker compose logs"
     fi
 }
 
@@ -81,6 +82,7 @@ test_print_error_detailed() {
 
 test_print_error_with_command() {
     echo "Testing print_error_with_command..."
+    echo "  Check: docker compose ps and docker compose logs"
     
     local output
     output=$(print_error_with_command \
@@ -99,6 +101,7 @@ test_print_error_with_command() {
 
 test_print_error_with_options() {
     echo "Testing print_error_with_options..."
+    echo "  Check: docker compose ps and docker compose logs"
     
     local output
     output=$(print_error_with_options \
@@ -139,6 +142,7 @@ test_print_error_missing_prereq() {
 
 test_print_error_invalid_input() {
     echo "Testing print_error_invalid_input..."
+    echo "  Check: docker compose ps and docker compose logs"
     
     local output
     output=$(print_error_invalid_input \
@@ -198,6 +202,7 @@ echo ""
 echo "Tests run:    $TESTS_RUN"
 echo -e "Tests passed: ${GREEN}$TESTS_PASSED${NC}"
 echo -e "Tests failed: ${RED}$TESTS_FAILED${NC}"
+echo "  Check: docker compose ps and docker compose logs"
 echo ""
 
 if [ $TESTS_FAILED -eq 0 ]; then
@@ -205,5 +210,6 @@ if [ $TESTS_FAILED -eq 0 ]; then
     exit 0
 else
     print_error "$TESTS_FAILED test(s) failed"
+    echo "  Check: docker compose ps and docker compose logs"
     exit 1
 fi

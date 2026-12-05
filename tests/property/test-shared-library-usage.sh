@@ -92,6 +92,7 @@ source "$PROJECT_ROOT/scripts/lib/common.sh"
 
 print_success "Using shared library functions"
 print_error "Error handling from library"
+echo "  Let's figure this out — Try: make test, or run this file directly: bash <path>"
 '
     
     if run_check_on_directory; then
@@ -100,6 +101,7 @@ print_error "Error handling from library"
         return 0
     else
         print_error "False positive: flagged proper library usage"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -126,6 +128,7 @@ exit 0
         return 0
     else
         print_error "False positive: flagged simple script"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -162,6 +165,7 @@ print_success() {
         return 0
     else
         print_error "False positive: flagged library file"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -181,6 +185,7 @@ test_empty_directory() {
         return 0
     else
         print_error "False positive: flagged empty directory"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -272,10 +277,12 @@ print_success() {
 
 die() {
     print_error "$1"
+    echo "  Try: make test, or run this file directly: bash <path>"
     exit 1
 }
 
 print_error "Something failed"
+echo "  Try: make test, or run this file directly: bash <path>"
 '
     
     if run_check_on_directory; then
@@ -348,6 +355,7 @@ print_error() {
 }
 
 print_error "Failed in script1"
+echo "  Try: make test, or run this file directly: bash <path>"
 '
     
     create_test_file "script2.sh" '#!/usr/bin/env bash
@@ -356,6 +364,7 @@ print_error() {
 }
 
 print_error "Failed in script2"
+echo "  Try: make test, or run this file directly: bash <path>"
 '
     
     create_test_file "script3.sh" '#!/usr/bin/env bash
@@ -364,6 +373,7 @@ print_error() {
 }
 
 print_error "Failed in script3"
+echo "  Try: make test, or run this file directly: bash <path>"
 '
     
     if run_check_on_directory; then
@@ -432,6 +442,7 @@ print_error() {
     echo "ERROR: $1" >&2
 }
 print_error "Not using library"
+echo "  Try: make test, or run this file directly: bash <path>"
 '
     
     if run_check_on_directory; then
@@ -501,6 +512,7 @@ This is a README file.
         return 0
     else
         print_error "False positive: flagged non-shell files"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -566,6 +578,7 @@ print_info \"Using shared library\"
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on proper usage"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -594,6 +607,7 @@ print_error() {
 }
 
 print_error \"Iteration $iteration failed\"
+echo "  Try: make test, or run this file directly: bash <path>"
 "
             if run_check_on_directory; then
                 # Acceptable
@@ -634,6 +648,7 @@ exit 0
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on simple script"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -684,6 +699,7 @@ print_error() {
     echo \"ERROR: \$1\" >&2
 }
 print_error \"Bad\"
+echo "  Try: make test, or run this file directly: bash <path>"
 "
             if run_check_on_directory; then
                 # Acceptable
@@ -704,11 +720,13 @@ print_error \"Bad\"
 verify_prerequisites() {
     if [ ! -f "$CHECK_SCRIPT" ]; then
         print_error "Check script not found at: $CHECK_SCRIPT"
+        echo "  Try: make test, or run this file directly: bash <path>"
         exit 1
     fi
     
     if [ ! -f "$COMMON_LIB" ]; then
         print_error "Common library not found at: $COMMON_LIB"
+        echo "  Try: make test, or run this file directly: bash <path>"
         exit 1
     fi
 }

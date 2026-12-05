@@ -98,6 +98,7 @@ check_script_for_violations() {
         while IFS= read -r cmd; do
             if is_package_manager "$cmd"; then
                 print_error "VIOLATION: Package manager '$cmd' found in $script_file"
+                echo "  No worries — Try: vagrant status, then vagrant up if the VM is halted"
                 ((violations++))
             fi
         done <<< "$package_managers"
@@ -173,6 +174,7 @@ test_bootstrap_uses_system_tools() {
         return 0
     else
         print_error "bootstrap.sh contains violations"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
 }
@@ -272,6 +274,7 @@ main() {
         return 0
     else
         print_error "$test_failures property test(s) failed"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         echo ""
         return 1
     fi

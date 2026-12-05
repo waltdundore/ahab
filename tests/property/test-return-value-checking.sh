@@ -196,6 +196,7 @@ fi
         return 0
     else
         print_error "False positive: flagged properly checked git command"
+        echo "  No worries — Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -216,6 +217,7 @@ git commit -m "Update" && git push origin main
         return 0
     else
         print_error "False positive: flagged properly checked git command"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -236,6 +238,7 @@ make clean || true
         return 0
     else
         print_error "False positive: flagged command with || true"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -278,6 +281,7 @@ echo "Pulled code"
     
     if run_check_on_file "unchecked_git.sh"; then
         print_error "False negative: missed unchecked git command"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     else
@@ -300,6 +304,7 @@ make test
     
     if run_check_on_file "multiple_unchecked.sh"; then
         print_error "False negative: missed multiple unchecked commands"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     else
@@ -323,6 +328,7 @@ deploy() {
     
     if run_check_on_file "unchecked_in_function.sh"; then
         print_error "False negative: missed unchecked command in function"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     else
@@ -392,6 +398,7 @@ test_empty_file() {
         return 0
     else
         print_error "False positive: flagged empty file"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -482,6 +489,7 @@ make build && echo "Built"
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on checked make"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -505,6 +513,7 @@ echo "Done"
 '
             if run_check_on_file "iter_${iteration}_unchecked_make.sh"; then
                 print_error "Iteration $iteration: False negative on unchecked make"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             else
                 ((TESTS_PASSED++))
@@ -532,6 +541,7 @@ make clean || true
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on || true"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -609,6 +619,7 @@ main() {
     # Verify check script exists
     if [ ! -f "$CHECK_SCRIPT" ]; then
         print_error "Check script not found at: $CHECK_SCRIPT"
+        echo "  Try: make test, or run this file directly: bash <path>"
         exit 1
     fi
     

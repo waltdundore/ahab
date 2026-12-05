@@ -104,8 +104,90 @@ no credentials.
 ## 8. Open items
 
 1. Restore ssh identity from `admins-macbook-pro` to estate hosts (unblock
-   helpdesk CLI, cross-machine intercom).
+   helpdesk CLI, cross-machine intercom). Operator action: add
+   `~/.ssh/agent_d701_ed25519.pub` (PM box) to
+   `wdundore@d701:~/.ssh/authorized_keys` and
+   `ansible_user@arm2:~/.ssh/authorized_keys`, or repair the 1Password agent
+   (key lists, signing fails).
 2. NetBox desired-state pass for the campaign's in-scope services (needs API
    token or GitOps Engineer on d701).
 3. First audit round: Auditor at `README.md` square 1 on the target repo
    (repo to be named by operator; not yet fixed in this plan).
+
+## 9. Decisions (operator-approved 2026-12-04)
+
+- **D-C1 — git is the log.** Any state change or decision not committed (plan
+  doc) or ticketed (helpdesk) is uncommitted and non-actionable. A decision
+  that exists only in one harness's context does not exist.
+- **D-C2 — failover by promotion.** If the PM harness is silent past its
+  reporting deadline, the d701 GitOps harness assumes PM duties by reading
+  only committed state (this doc + open tickets) — the most-up-to-date log
+  wins. No side-channel decisions during failover. PM retro-audits the
+  failover period on return.
+- **D-C3 — no exit nodes.** Exit nodes route public internet traffic, which
+  nothing in this campaign lacks. If d701 harnesses ever need the loaner
+  directly, the correct tool is a tailscale **subnet router** on
+  `admins-macbook-pro` advertising `10.2.9.0/24`. Not doing it now: the PM
+  box relays loaner queries over curl.
+- **D-C4 — no consensus daemon.** No Raft implementation, no etcd, no new
+  service. Git + helpdesk already provide the ordered, replicated,
+  crash-recoverable decision history this scale needs (§3, §5, D-C1/C2 are
+  the pattern; the protocol is the plumbing we already run).
+
+## 10. Coordination rules — first principles
+
+The four available compute endpoints (providers `gx10-6ca0`, `gx10-741d`,
+`admins-macbook-pro`, and loaner `10.2.9.49`) serve the same 35B-class model.
+Capability therefore differentiates nothing; **hosts, credentials, and network
+position do.** Every rule below follows from that.
+
+- **R1 — one ledger per fact class, no duplicates.** Decisions and work items
+  → helpdesk tickets. Code and plan state → git. Desired state → NetBox.
+  Actual state → Uptime Kuma. A fact written in two places is a fact that
+  will be wrong in one of them.
+- **R2 — role = host, one writer per role.** PM (`gx10-6ca0` /
+  `admins-macbook-pro`): plan docs on `dev`, assignments, approvals. Auditor
+  (`admins-macbook-pro` model / `d701`): read-only on the project, sole
+  writer of audit tickets, fixes nothing. GitOps (`gx10-741d` / `d701`): sole
+  writer of infra, NetBox, and `prod`. Separation is proven by host, never by
+  model name.
+- **R3 — loaner is a stateless analyst.** No credentials, no write access,
+  reachable only from `admins-macbook-pro`/`gx10-*`. Feed it raw bulk input
+  (full README, logs, BLUEPRINT excerpts); take back digests, drafts, and
+  reviews. Its job is to keep raw text off the context of credentialed hosts.
+- **R4 — envelope or it didn't happen.** Every cross-harness message about
+  code or state carries `TO / REPO / REF / ACTION / TICKET / NEXT_CMD`
+  (§4) with a complete, unabbreviated `NEXT_CMD`.
+- **R5 — verify before commit.** No writer's work reaches `prod`, closes a
+  ticket, or updates NetBox without an independent read by a different host
+  (auditor for audit claims; PM for plan/assignment changes). This is the
+  crash-fault-vs-bad-plan boundary: ordered replication does not make a plan
+  correct.
+- **R6 — cheapest sufficient compute.** Bulk reading and summarizing →
+  loaner. Reasoning and tool work → the `gx10-*` hosts. PM holds decisions
+  and assignments only, never raw logs.
+- **R7 — monitor-down is automatic intake.** Any Kuma monitor DOWN beyond its
+  retry window is a confirmed delta: file the ticket (Source
+  `netbox-vs-kuma-delta`, assignee `gitops-engineer`) without waiting for a
+  human to notice.
+
+### The three loops (all actions reduce to these)
+
+```
+Auditor loop   read square → run every claimed command, repeat flaky ones
+               → ticket each defect (SHA + observed + expected + full fix
+               cmds + assignee) → next square → progress digest to PM
+
+GitOps loop    fetch dev → read assigned tickets → apply fix with the
+               ticket's own commands → verify with the ticket's verification
+               command → promote dev→prod → close ticket with proof →
+               daily digest to PM (deltas, NetBox changes, monitors)
+
+PM loop        read tickets + Kuma deltas → update plan doc on dev →
+               assign/close tickets → loaner digests bulk reads →
+               approve/reject GitOps proposals → report to operator
+```
+
+Failure handling: any loop whose peer is silent past deadline executes D-C2
+(promotion) or files a blocker ticket — never waits silently, never invents
+state.

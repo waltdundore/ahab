@@ -151,20 +151,43 @@ run_shellcheck_validation() {
         return $SHELLCHECK_SKIPPED_RC
     fi
 
-    local shellcheck_errors=0
-    
-    for script in scripts/*.sh; do
-        if [ -f "$script" ]; then
-            echo "  Checking: $script"
-            if ! shellcheck --severity=warning "$script" 2>&1; then
-                echo -e "${RED}  ✗ FAIL: Shellcheck warnings in $script${NC}"
-                echo "  Try: make help for usage, and check the values shown above"
-                ((shellcheck_errors++))
-            fi
+    # Scope history (ticket 24321): the gate used to iterate top-level
+    # scripts/*.sh ONLY, which hid a real parse error in
+    # tests/integration/test-os-install-journey.sh (ticket 24320). Now every
+    # .sh in the tree is checked. Pre-existing style warnings are recorded in
+    # .shellcheck-baseline (file:SCcode pairs) and ratcheted down as they get
+    # fixed (make shellcheck-baseline regenerates). SYNTAX errors (SC1xxx) are
+    # NEVER baselined — a script that cannot parse always fails.
+    local baseline=".shellcheck-baseline"
+    local findings
+    findings="$(find . -name '*.sh' -type f -not -path './.git/*' -not -path './modules/*' -print0 \
+        | xargs -0 -n 1 shellcheck --severity=warning --format=gcc 2>/dev/null \
+        | grep -E '\.sh:[0-9]+:[0-9]+:' || true)"
+
+    local fail=0 line file code
+    while IFS= read -r line; do
+        [ -z "$line" ] && continue
+        file="${line%%:*}"
+        code="$(printf '%s' "$line" | grep -oE 'SC[0-9]+' | head -1)"
+        [ -z "$code" ] && continue
+        case "$code" in
+            SC1*)
+                echo -e "${RED}  ✗ SYNTAX (never baselined): $line${NC}"
+                fail=1
+                continue
+                ;;
+        esac
+        if [ -f "$baseline" ] && grep -qxF "$file:$code" "$baseline"; then
+            continue
         fi
-    done
-    
-    return $shellcheck_errors
+        echo -e "${RED}  ✗ NEW shellcheck finding: $line${NC}"
+        fail=1
+    done <<< "$findings"
+
+    if [ "$fail" -eq 0 ]; then
+        echo "  ✓ No shellcheck findings beyond the baseline; zero syntax errors."
+    fi
+    return $fail
 }
 
 # ==============================================================================
@@ -236,7 +259,7 @@ check_rule_s10_zero_warnings() {
         echo "⚠ INCOMPLETE: shellcheck suite SKIPPED — tool not installed (see line above); no green result possible"
         return 1
     else
-        echo "✗ FAIL: $rc script(s) have shellcheck warnings"
+        echo "✗ FAIL: shellcheck findings above (new warnings or syntax errors) — fix them, or ratchet the baseline with 'make shellcheck-baseline' after a deliberate fix wave"
         echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi

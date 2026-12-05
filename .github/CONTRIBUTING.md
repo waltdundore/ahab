@@ -49,10 +49,10 @@ Thank you for your interest in contributing to Ahab! This document provides guid
 
 ### Testing Requirements
 
-- All changes must pass: `make test`
+- All changes must pass: `make test` — runs locally, NO VM required (NASA standards, security standards incl. tree-wide shellcheck, simple integration tests, reference integrity, accountability audit)
 - Add tests for new functionality
-- Test on the target platform (workstation VM, not host)
-- Verify security compliance: `make audit`
+- For changes that affect the VM or service deployment: test on the target platform (workstation VM, not host). For docs/lint/CI-only changes, `make test` is the complete bar.
+- Verify security compliance: `make audit` (now a leg of `make test`; thresholds documented in scripts/audit-accountability.sh header)
 
 ### Documentation
 

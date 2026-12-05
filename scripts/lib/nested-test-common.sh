@@ -460,7 +460,7 @@ Remove all test VMs:
 
 ## Troubleshooting
 
-If you encounter issues:
+Should you encounter issues:
 
 1. Ensure nested virtualization is enabled in your BIOS
 2. Check that VirtualBox supports nested virtualization

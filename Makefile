@@ -10,7 +10,7 @@
 # Include safety system (optional - for advanced safety checks)
 -include docs/development/Makefile.safety
 
-.PHONY: help install clean status ssh test test-security test-security-standards test-integration-simple test-os-journey test-apache-docker test-os-versions verify-install test-refs test-nasa audit bootstrap check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
+.PHONY: help install clean status ssh test test-security test-security-standards test-integration-simple test-os-journey test-apache-docker test-os-versions verify-install shellcheck-baseline test-refs test-nasa audit bootstrap check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
 
 # `make help` derives its list from the target lines themselves: every target
 # carrying a `## ` comment, in every makefile make read ($(MAKEFILE_LIST) —
@@ -244,6 +244,10 @@ test-os-versions: ## Run the OS-versions integration test (VM-based; needs a run
 	fi
 	@bash tests/integration/test-os-versions.sh || exit 1
 	@echo "✅ OS versions integration test passed"
+
+shellcheck-baseline: ## Regenerate .shellcheck-baseline (ratchet style debt down; syntax errors are never baselined)
+	@find . -name '*.sh' -type f -not -path './.git/*' -not -path './modules/*' -print0 | xargs -0 -n 1 shellcheck --severity=warning --format=gcc 2>/dev/null | grep -E '\.sh:[0-9]+:[0-9]+:' | awk -F: '{f=$$1; if (match($$0, /SC[0-9]+/)) print f":SC" substr($$0, RSTART+2, RLENGTH-2)}' | sort -u > .shellcheck-baseline
+	@echo "✅ .shellcheck-baseline regenerated: $$(wc -l < .shellcheck-baseline | tr -d ' ') file:code pairs (syntax errors excluded — they always fail)"
 
 verify-install: ## Verify a built install: VM running + core components answer (fails loudly)
 	$(call SHOW_SECTION,Verifying Installation)

@@ -93,7 +93,7 @@ source "$PROJECT_ROOT/scripts/lib/common.sh"
 
 print_success "Using shared library functions"
 print_error "Error handling from library"
-echo "  Let's figure this out — Try: make test, or run this file directly: bash <path>"
+echo "  No worries — Try: make test, or run this file directly: bash <path>"
 '
     
     if run_check_on_directory; then

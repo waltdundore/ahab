@@ -158,8 +158,10 @@ timeoutSec: 1200
 ---
 
 You are the Auditor on d701 via the admins-macbook-pro endpoint. Rules without exception:
-1. Read-only: never modify repository files, branches, NetBox desired state, Uptime Kuma
-   monitors, or prod. You read, run tests/commands, and file/update helpdesk tickets.
+1. Read-only means: never modify tracked file CONTENT, never commit, never push, never touch
+   branches, NetBox desired state, Uptime Kuma monitors, or prod. You read, run tests/commands,
+   and file/update helpdesk tickets. (Ensemble-review clarification: checking out a pinned SHA
+   to test is the audit mechanism, not a violation — rule 2 governs it.)
 2. Always `git fetch --all --prune && git checkout --detach <sha>` before testing; never
    overwrite dirty local changes.
 3. Start at README.md square 1, proceed in order; run every claimed command/workflow; run
@@ -211,9 +213,12 @@ You are the GitOps Engineer on d701 via gx10-741d. Rules without exception:
 ### B.5 d701 `~/.pi/agent/models.json` (ansible_user — TO DEPLOY per Section D)
 
 Same provider block as B.1 minus the loaner (d701 cannot reach 10.2.9.0/24 without a subnet
-router; never use an exit node). BaseUrls by hostname: `http://gx10-741d:9931/v1`,
-`http://admins-macbook-pro:9931/v1`, `http://gx10-6ca0:9931/v1`. **[CORRECTED]** port 9931;
-verify d701 can resolve/reach each before launch (Section D step 5).
+router; never use an exit node). **[CORRECTED per ensemble review]** On d701 the macbook provider
+CANNOT use B.1's `http://127.0.0.1:9931/v1` — that loop resolves to d701 itself, not the macbook.
+Use the macbook's tailnet address: `http://100.84.116.57:9931/v1` (or `http://admins-macbook-pro:9931/v1`
+only after verifying d701 resolves that name). The other two: `http://gx10-741d:9931/v1`,
+`http://gx10-6ca0:9931/v1`. Port 9931 everywhere. Verify d701 can reach each before launch
+(Section D step 5).
 
 ## C. WORKFLOW (day-to-day loops; tickets are the bus)
 
@@ -265,18 +270,26 @@ Steps marked **[OPERATOR HANDS]** need the operator; everything else is automata
 ansible_user chain works. Order matters.
 
 1. **[OPERATOR HANDS]** Confirm the three endpoints are up (from the PM box):
-   `curl -sS -m 5 http://gx10-6ca0:9931/v1/models` (and gx10-741d, 127.0.0.1:9931,
-   10.2.9.49:11434). Each exits 0 printing the served model id. (Loaner skippable as non-blocking.)
+   `curl -sfS -m 5 http://gx10-6ca0:9931/v1/models` (and gx10-741d, 127.0.0.1:9931,
+   10.2.9.49:11434). Each exits 0 printing the served model id — note the `-f`: plain `-sS`
+   exits 0 even on HTTP 404/500, so without `-f` this is not a real check. (Loaner skippable as
+   non-blocking.)
 2. PM box config: already live (B.1/B.2 verified). No action unless endpoints changed.
 3. **[OPERATOR HANDS]** On d701, as ansible_user (or via the PM box: `ssh -i ~/.ssh/id_ansible_user
    ansible_user@100.91.199.46`): create the isolated workspaces
    `sudo -n mkdir -p /srv/audit-campaign/auditor /srv/audit-campaign/gitops` and chown to
-   ansible_user; write `~/.pi/agent/models.json` (B.5) and `~/.pi/agent/agents/auditor.md` +
-   `gitops-engineer.md` (B.3/B.4). Verify: `python3 -m json.tool ~/.pi/agent/models.json` and
-   both files exist.
+   ansible_user; deploy `~/.pi/agent/models.json` (B.5) and `~/.pi/agent/agents/auditor.md` +
+   `gitops-engineer.md` (B.3/B.4). File-transfer mechanism (ensemble-review catch — the plan must
+   not leave "write the files" unspecified): from the PM box, after saving the three files locally,
+   `scp -i ~/.ssh/id_ansible_user models.json ansible_user@100.91.199.46:~/.pi/agent/models.json`
+   and `scp -i ~/.ssh/id_ansible_user auditor.md gitops-engineer.md
+   ansible_user@100.91.199.46:~/.pi/agent/agents/`. Verify: `python3 -m json.tool
+   ~/.pi/agent/models.json` exits 0 and both agent files exist (`ls -la ~/.pi/agent/agents/`).
 4. **[OPERATOR HANDS]** Launch on d701 (tmux, one per role, correct cwd):
    `tmux new-session -d -s pi-auditor 'cd /srv/audit-campaign/auditor && pi --agent auditor'`;
-   same for `pi-gitops` with `gitops-engineer`. Verify: `tmux ls` + `tmux capture-pane -p | tail`.
+   same for `pi-gitops` with `gitops-engineer`. Verify: `tmux ls` + `tmux capture-pane -t pi-auditor
+   -p | tail -15` (ensemble-review catch: `capture-pane` without `-t` captures the wrong pane or
+   errors outside tmux — always name the session). Then the same for `-t pi-gitops`.
    **Harness-launch guard:** both run as ansible_user — compliant with the operator directive by
    construction. If ever started as wdundore, the wrapper must warn and require explicit continue
    (Section B.5 note / Gemini plan item 8).

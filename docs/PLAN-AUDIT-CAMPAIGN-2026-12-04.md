@@ -191,3 +191,51 @@ PM loop        read tickets + Kuma deltas → update plan doc on dev →
 Failure handling: any loop whose peer is silent past deadline executes D-C2
 (promotion) or files a blocker ticket — never waits silently, never invents
 state.
+
+## 11. Ticket state machine and decision quorum (operator-specified 2026-12-04)
+
+Tickets are assigned by **agent type**, and the type defines the lane:
+
+```
+OPEN ─assign type─┬─ auditor ──→ test → evidence note → CLOSE
+                  │                └→ reassign (needs more info / planning)
+                  ├─ gitops-engineer → implement → verify with the ticket's
+                  │                      own commands → CLOSE with proof
+                  └─ planning ──→ VOTE PHASE: voters reply in parallel with
+                                   VOTE envelopes → quorum counted →
+                                   decision note → assign executor
+                                   └→ quorum absent/tied → NEEDS_OPERATOR
+                                        (operator or Gemini channel decides)
+```
+
+- **VOTE envelope** (every planning vote, one note per voter):
+  `VOTE: <option> | FROM: <agent@host> | CONF: <0-1> | WHY: <one line> |
+  NEXT_CMD: <complete command>`
+- **Quorum rule:** decision commits at majority of votes cast (min 3 voters;
+  fewer available → all available). Tie, or votes below quorum after one
+  round → `NEEDS_OPERATOR`; the operator (optionally via Gemini) decides and
+  the decision note closes the vote. Indecision surfaces as NEEDS_OPERATOR,
+  never as a confident guess.
+- **Why quorum beats solo thinking:** parallel short votes cost ~20–40 s
+  total (measured endpoint latency), aggregation is deterministic, and a
+  hallucinated plan gets outvoted instead of committed. One model thinking
+  alone is the slowest and least reliable path available.
+- **Vote transport:** credentialed harnesses post internal notes. The loaner
+  has no credentials — it votes through the PM's curl relay and the PM scribes
+  its ballot with `FROM` attribution. Attribution lives in the envelope, not
+  the helpdesk account, until per-harness helpdesk identities exist.
+- **Interim identity:** one helpdesk service account posts for all agents;
+  the envelope `FROM` field is the author of record.
+
+### Operator update cadence (how the operator stays informed)
+
+1. **The operator is the quorum chair.** Planning tickets arrive with votes
+   counted, or flagged `NEEDS_OPERATOR` — the only mandatory decision point.
+2. **The queue is the status board.** Every work item is a ticket with the
+   §4 envelope in its body; no parallel reporting channel.
+3. **Daily digest ticket** (and git commit): deltas found, tickets closed,
+   promotions, blockers, vote outcomes.
+4. **Immediate escalation ticket** for: operator-only actions (credentials,
+   console), D-C2 promotion events, and any BLOCK.
+5. **Heartbeat:** PM posts a heartbeat note daily; stale >24 h ⇒ PM assumed
+   down ⇒ D-C2 promotion fires.

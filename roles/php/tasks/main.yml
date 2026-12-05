@@ -48,7 +48,9 @@
     name: "{{ php_packages }}"
     state: present
   when: ansible_os_family == "RedHat"
-  notify: restart apache
+  notify:
+    - Restart apache
+    - Restart php-fpm
   tags: [php, packages]
 
 - name: Install PHP packages (Debian family)
@@ -57,7 +59,9 @@
     state: present
     update_cache: true
   when: ansible_os_family == "Debian"
-  notify: restart apache
+  notify:
+    - Restart apache
+    - Restart php-fpm
   tags: [php, packages]
 
 - name: Install additional PHP extensions
@@ -65,7 +69,9 @@
     name: "{{ php_extensions }}"
     state: present
   when: php_extensions is defined and php_extensions | length > 0
-  notify: restart apache
+  notify:
+    - Restart apache
+    - Restart php-fpm
   tags: [php, packages, extensions]
 
 # ------------------------------------------------------------------------------
@@ -87,7 +93,12 @@
     - { regexp: "^;?display_errors =", line: "display_errors = {{ php_display_errors }}" }
     - { regexp: "^;?error_reporting =", line: "error_reporting = {{ php_error_reporting }}" }
     - { regexp: "^;?date.timezone =", line: "date.timezone = {{ php_timezone }}" }
-  notify: restart apache
+  # php.ini feeds BOTH SAPIs: apache (mod_php) and php-fpm. The FPM handler is
+  # guarded by php_fpm_enabled, so the second notifier is a no-op when FPM is off
+  # (ticket 24322: php-fpm handlers had zero notifiers — silent stale deploys).
+  notify:
+    - Restart apache
+    - Restart php-fpm
   tags: [php, config]
 
 # ------------------------------------------------------------------------------
@@ -99,7 +110,7 @@
     name: php
     state: present
   when: ansible_os_family == "Debian"
-  notify: restart apache
+  notify: Restart apache
   tags: [php, apache]
 
 - name: Create PHP info test file

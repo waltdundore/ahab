@@ -74,7 +74,7 @@
     line: "ServerName {{ apache_server_name }}"
     state: present
   when: ansible_os_family == "RedHat"
-  notify: restart apache
+  notify: Restart apache
   tags: [apache, config]
 
 - name: Configure Apache ServerName (Debian)
@@ -85,7 +85,7 @@
     create: true
     state: present
   when: ansible_os_family == "Debian"
-  notify: restart apache
+  notify: Restart apache
   tags: [apache, config]
 
 - name: Enable servername config (Debian)
@@ -93,7 +93,7 @@
   args:
     creates: /etc/apache2/conf-enabled/servername.conf
   when: ansible_os_family == "Debian"
-  notify: restart apache
+  notify: Restart apache
   tags: [apache, config]
 
 # ------------------------------------------------------------------------------
@@ -106,7 +106,7 @@
     regexp: "^\\s*Options.*Indexes"
     line: "    Options -Indexes +FollowSymLinks"
     state: present
-  notify: restart apache
+  notify: Restart apache
   tags: [apache, security]
 
 - name: Set ServerTokens to Prod
@@ -116,7 +116,7 @@
     line: "ServerTokens Prod"
     state: present
     create: true
-  notify: restart apache
+  notify: Restart apache
   tags: [apache, security]
 
 - name: Set ServerSignature to Off
@@ -126,7 +126,7 @@
     line: "ServerSignature Off"
     state: present
     create: true
-  notify: restart apache
+  notify: Restart apache
   tags: [apache, security]
 
 # ------------------------------------------------------------------------------

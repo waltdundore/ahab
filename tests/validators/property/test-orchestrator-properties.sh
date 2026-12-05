@@ -1,4 +1,5 @@
 #!/bin/bash
+# Usage: bash tests/validators/property/test-orchestrator-properties.sh
 # Property-Based Tests for Pre-Release Orchestrator
 # Feature: pre-release-checklist, Property 1: Orchestrator executes all validators
 # Validates: Requirements 1.1

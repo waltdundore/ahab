@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash tests/property/test-parnas-principle.sh
 # ==============================================================================
 # Property Test: Parnas's Information Hiding Principle
 # ==============================================================================

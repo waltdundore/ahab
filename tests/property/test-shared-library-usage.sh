@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash tests/property/test-shared-library-usage.sh
 # ==============================================================================
 # Property Test: Shared Library Usage
 # ==============================================================================

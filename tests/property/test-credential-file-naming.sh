@@ -1,4 +1,5 @@
 #!/bin/bash
+# Usage: bash tests/property/test-credential-file-naming.sh
 # Property Test: Credential File Naming
 # Validates: Requirements 3.3 - Credential files follow naming conventions
 

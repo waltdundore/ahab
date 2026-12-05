@@ -1,4 +1,5 @@
 #!/bin/bash
+# Usage: bash tests/validators/property/test-code-compliance-properties.sh
 # Property-Based Tests for Code Compliance Validator
 # Feature: pre-release-checklist, Property 1: Code follows Core Principles
 # Validates: Requirements 1.1, 1.2, 1.3, 1.4, 1.5

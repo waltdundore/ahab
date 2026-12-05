@@ -1,4 +1,5 @@
 #!/bin/bash
+# Usage: bash tests/test-role-variables.sh
 # Test role-specific variable definitions
 
 set -euo pipefail

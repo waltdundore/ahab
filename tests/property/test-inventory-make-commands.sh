@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash tests/property/test-inventory-make-commands.sh
 # ==============================================================================
 # Property Test: Make command usage for inventory operations
 # ==============================================================================

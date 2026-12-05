@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash tests/property/test-duplicate-code-detection.sh
 # ==============================================================================
 # Property Test: Duplicate Code Detection
 # ==============================================================================

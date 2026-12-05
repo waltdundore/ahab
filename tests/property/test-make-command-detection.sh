@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash tests/property/test-make-command-detection.sh
 # ==============================================================================
 # Property Test: Make command detection accuracy
 # ==============================================================================

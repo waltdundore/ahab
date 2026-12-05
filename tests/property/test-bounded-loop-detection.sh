@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash tests/property/test-bounded-loop-detection.sh
 # ==============================================================================
 # Property Test: Bounded Loop Detection
 # ==============================================================================

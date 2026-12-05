@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash tests/property/test-return-value-checking.sh
 # ==============================================================================
 # Property Test: Return Value Checking Detection
 # ==============================================================================

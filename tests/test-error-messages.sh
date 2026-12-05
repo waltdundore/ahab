@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Usage: bash tests/test-error-messages.sh
 # ==============================================================================
 # Test Enhanced Error Message Functions
 # ==============================================================================

@@ -48,6 +48,7 @@ if [ -f "$CHECK_PATH/requirements.txt" ]; then
         # Parse results
         if [ -f /tmp/pip-audit.json ]; then
             print_error "Vulnerabilities found in Python dependencies"
+            echo "  No worries — Check: docker compose ps and docker compose logs"
             cat /tmp/pip-audit.json
             increment_error
         else
@@ -68,6 +69,7 @@ if [ -f "$CHECK_PATH/package.json" ]; then
             print_success "No vulnerabilities found in Node.js dependencies"
         else
             print_error "Vulnerabilities found in Node.js dependencies"
+            echo "  Check: docker compose ps and docker compose logs"
             cat /tmp/npm-audit.json
             increment_error
         fi
@@ -117,6 +119,7 @@ while IFS= read -r -d '' dockerfile; do
             print_success "No critical vulnerabilities in $base_image"
         else
             print_error "Vulnerabilities found in $base_image"
+            echo "  Check: docker compose ps and docker compose logs"
             cat /tmp/trivy-scan.txt
             increment_error
         fi

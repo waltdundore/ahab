@@ -93,6 +93,7 @@ scan_image() {
         return 0
     else
         print_error "Scan failed: $image"
+        echo "  That's okay — Check: docker compose ps and docker compose logs"
         return 1
     fi
 }
@@ -102,6 +103,7 @@ analyze_results() {
     
     if [[ ! -f "$results_file" ]]; then
         print_error "Results file not found: $results_file"
+        echo "  Check: docker compose ps and docker compose logs"
         return 1
     fi
     
@@ -185,6 +187,7 @@ main() {
                 ;;
             *)
                 print_error "Unknown option: $1"
+                echo "  Check: docker compose ps and docker compose logs"
                 usage
                 exit 1
                 ;;

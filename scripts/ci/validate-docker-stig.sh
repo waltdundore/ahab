@@ -51,6 +51,7 @@ while IFS= read -r -d '' dockerfile; do
     
     if ! grep -q "^USER " "$dockerfile"; then
         print_error "Dockerfile missing USER directive: $dockerfile"
+        echo "  That's okay — Check: docker compose ps and docker compose logs"
         echo "  STIG Violation: STIG-DKER-EE-001010"
         echo "  Requirement: Containers must run as non-root user"
         echo "  Fix: Add USER directive before CMD/ENTRYPOINT"
@@ -63,6 +64,7 @@ while IFS= read -r -d '' dockerfile; do
         # Check if USER is set to root
         if grep -q "^USER root\|^USER 0" "$dockerfile"; then
             print_error "Dockerfile explicitly sets USER to root: $dockerfile"
+            echo "  Check: docker compose ps and docker compose logs"
             echo "  STIG Violation: STIG-DKER-EE-001010"
             echo "  Requirement: Containers must run as non-root user"
             echo "  Fix: Change USER to non-root user (UID >= 1000)"
@@ -87,6 +89,7 @@ while IFS= read -r -d '' compose_file; do
     # Check for security_opt
     if ! grep -q "security_opt:" "$compose_file"; then
         print_error "Missing security_opt in: $compose_file"
+        echo "  Check: docker compose ps and docker compose logs"
         echo "  STIG Violation: STIG-DKER-EE-003010"
         echo "  Requirement: Containers must use security hardening options"
         echo "  Fix: Add security_opt to all services"
@@ -100,6 +103,7 @@ while IFS= read -r -d '' compose_file; do
         # Check for required security options
         if ! grep -A2 "security_opt:" "$compose_file" | grep -q "no-new-privileges:true"; then
             print_error "Missing no-new-privileges in: $compose_file"
+            echo "  Check: docker compose ps and docker compose logs"
             echo "  STIG Violation: STIG-DKER-EE-003010"
             echo "  Requirement: Must prevent privilege escalation"
             echo ""
@@ -135,6 +139,7 @@ while IFS= read -r -d '' compose_file; do
     
     if ! grep -q "resources:" "$compose_file"; then
         print_error "Missing resource limits in: $compose_file"
+        echo "  Check: docker compose ps and docker compose logs"
         echo "  STIG Violation: STIG-DKER-EE-003020"
         echo "  Requirement: Containers must have CPU and memory limits"
         echo "  Fix: Add deploy.resources section"
@@ -150,6 +155,7 @@ while IFS= read -r -d '' compose_file; do
         # Check for both CPU and memory limits
         if ! grep -A5 "resources:" "$compose_file" | grep -q "cpus:"; then
             print_error "Missing CPU limits in: $compose_file"
+            echo "  Check: docker compose ps and docker compose logs"
             echo "  STIG Violation: STIG-DKER-EE-003020"
             echo ""
             increment_error
@@ -157,6 +163,7 @@ while IFS= read -r -d '' compose_file; do
         
         if ! grep -A5 "resources:" "$compose_file" | grep -q "memory:"; then
             print_error "Missing memory limits in: $compose_file"
+            echo "  Check: docker compose ps and docker compose logs"
             echo "  STIG Violation: STIG-DKER-EE-003020"
             echo ""
             increment_error
@@ -181,6 +188,7 @@ while IFS= read -r -d '' compose_file; do
     
     if grep -q "privileged:[[:space:]]*true" "$compose_file"; then
         print_error "Privileged container found in: $compose_file"
+        echo "  Check: docker compose ps and docker compose logs"
         echo "  STIG Violation: STIG-DKER-EE-003030"
         echo "  Requirement: Containers must not run in privileged mode"
         echo "  Fix: Remove 'privileged: true' or use specific capabilities"
@@ -238,9 +246,11 @@ if [ "$ERRORS" -eq 0 ]; then
     exit 0
 else
     print_error "$ERRORS STIG violation(s) found"
+    echo "  Check: docker compose ps and docker compose logs"
     echo ""
     echo "Failed Requirements:"
     [ "$ERRORS" -gt 0 ] && echo "  ✗ $ERRORS critical violation(s)"
+    echo "  Check: docker compose ps and docker compose logs"
     [ "$WARNINGS" -gt 0 ] && echo "  ⚠ $WARNINGS warning(s)"
     echo ""
     echo "See ahab/docs/DOCKER_STIG_COMPLIANCE.md for remediation guidance"

@@ -74,6 +74,7 @@ while IFS= read -r -d '' script; do
             print_warning "Script defines error handling functions locally: $script"
             echo "  Consider: Source error handling from scripts/lib/common.sh"
             echo "  Functions available: print_error, print_success, print_warning, die"
+            echo "  Let's figure this out — Check: re-run this check locally via make test"
             echo ""
             has_local_functions=true
             increment_warning
@@ -115,6 +116,7 @@ while IFS= read -r -d '' makefile; do
             
             if [ ! -f "$makefile_dir/$included_file" ] && [ ! -f "$PROJECT_ROOT/$included_file" ]; then
                 print_error "Included Makefile not found: $included_file"
+                echo "  Check: re-run this check locally via make test"
                 echo "  Referenced in: $makefile"
                 echo "  Fix: Create the included Makefile or fix the include path"
                 echo ""

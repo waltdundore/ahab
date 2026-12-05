@@ -53,6 +53,7 @@ if [ -f "$VAULT_FILE" ]; then
         print_success "Ansible Vault configured and encrypted"
     else
         print_error "Vault file exists but is not encrypted: $VAULT_FILE"
+        echo "  No worries — Try: vagrant status, then vagrant up if the VM is halted"
         echo "  STIG Violation: STIG-ANSI-IA-000001"
         echo "  Requirement: Secrets must be encrypted with Ansible Vault"
         echo "  Fix: Encrypt the vault file"
@@ -122,6 +123,7 @@ if [ -f "$CHECK_PATH/config/ansible.cfg.production" ]; then
         print_success "Audit logging enabled in ansible.cfg"
     else
         print_error "Audit logging not enabled"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         echo "  STIG Violation: STIG-ANSI-AU-000001"
         echo "  Requirement: Ansible must log all operations"
         echo "  Fix: Enable log_path in ansible.cfg"
@@ -183,6 +185,7 @@ print_subsection "STIG-ANSI-SC-000001: SSH Security Check"
 if [ -f "$CHECK_PATH/config/ansible.cfg.production" ]; then
     if grep -q "^host_key_checking = False" "$CHECK_PATH/config/ansible.cfg.production"; then
         print_error "Host key checking disabled in production"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         echo "  STIG Violation: STIG-ANSI-SC-000001"
         echo "  Requirement: SSH host keys must be verified"
         echo "  Fix: Enable host_key_checking in production ansible.cfg"
@@ -251,9 +254,11 @@ if [ "$ERRORS" -eq 0 ]; then
     exit 0
 else
     print_error "$ERRORS STIG violation(s) found"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     echo ""
     echo "Failed Requirements:"
     [ "$ERRORS" -gt 0 ] && echo "  ✗ $ERRORS critical violation(s)"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     [ "$WARNINGS" -gt 0 ] && echo "  ⚠ $WARNINGS warning(s)"
     echo ""
     echo "See ahab/docs/ANSIBLE_STIG_COMPLIANCE.md for remediation guidance"

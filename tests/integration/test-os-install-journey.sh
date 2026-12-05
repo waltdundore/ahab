@@ -19,6 +19,10 @@
 
 set -euo pipefail
 
+# Cleanup on exit
+cleanup_on_exit() { :; }
+trap cleanup_on_exit EXIT
+
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'

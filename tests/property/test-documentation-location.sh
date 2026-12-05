@@ -28,6 +28,10 @@
 
 set -euo pipefail
 
+# Cleanup on exit
+cleanup_on_exit() { :; }
+trap cleanup_on_exit EXIT
+
 # Source test helpers
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib/test-helpers.sh

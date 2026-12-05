@@ -14,6 +14,10 @@
 
 set -euo pipefail
 
+# Cleanup on exit
+cleanup_on_exit() { :; }
+trap cleanup_on_exit EXIT
+
 # Source shared color definitions (DRY)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/../../lib/colors.sh"

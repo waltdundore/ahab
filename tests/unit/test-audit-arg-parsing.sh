@@ -12,6 +12,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
+# Cleanup on exit (remove the fixture dir created by arg-parsing tests)
+cleanup_on_exit() { rm -rf "$REPO_ROOT/tests/fixtures/arg-test"; }
+trap cleanup_on_exit EXIT
+
 # Source test helpers
 source "$SCRIPT_DIR/../lib/test-helpers.sh"
 source "$SCRIPT_DIR/../lib/assertions.sh"

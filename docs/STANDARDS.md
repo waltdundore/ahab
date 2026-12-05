@@ -111,7 +111,7 @@ function_name() {
 **Validation** (MANDATORY):
 ```bash
 # Run before every commit
-make validate-scripts  # Must pass
+make test-security-standards  # Must pass (tree-wide shellcheck since 24321)
 shellcheck script.sh   # Must have no warnings
 bash -n script.sh      # Must have no syntax errors
 ```
@@ -627,7 +627,7 @@ fixed stuff
 - [ ] Code passes `shellcheck` with no warnings
 - [ ] Code passes `bash -n` syntax check
 - [ ] All tests pass: `make test`
-- [ ] NASA standards validated: `make validate-nasa`
+- [ ] NASA standards validated: `make test-nasa`
 - [ ] Documentation updated
 - [ ] Error messages are helpful
 - [ ] Commit message follows format
@@ -652,9 +652,9 @@ fixed stuff
 
 ```bash
 # Pre-commit hook
-make validate-scripts  # Must pass
-make test              # Must pass
-make validate-nasa     # Must pass
+make test-security-standards  # Must pass (includes tree-wide shellcheck)
+make test              # Must pass (includes make test-nasa and make audit)
+make test-nasa         # Must pass
 ```
 
 ### Code Review (MANDATORY):

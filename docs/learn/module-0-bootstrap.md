@@ -122,6 +122,8 @@ rung 3 of the ladder and the exit gate of milestone **M0**.
 different Makefile than rung 2's):
 
 ```bash
+# NOTE: the lab-* targets live in the dundore-homelab repo, not here —
+# run them from a dundore-homelab checkout (they provision the lab VMs).
 make lab-host      # ready this host so the test VMs can reach the internet
 make lab-up        # build the blank test box and converge it from code
 make lab-status    # what's actually in the lab right now (VM states + containers)

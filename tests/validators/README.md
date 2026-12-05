@@ -137,25 +137,25 @@ test_full_workflow_with_violations() {
 ### All Tests
 ```bash
 cd ahab
-make test-validators
+bash tests/validators/test-*.sh   # no make target yet (registered in helpdesk 24326)
 ```
 
 ### Unit Tests Only
 ```bash
 cd ahab
-make test-validators-unit
+bash tests/validators/test-*.sh   # unit variants; no per-suite make target yet (24326)
 ```
 
 ### Property Tests Only
 ```bash
 cd ahab
-make test-validators-property
+bash tests/validators/test-*.sh   # property variants; no per-suite make target yet (24326)
 ```
 
 ### Integration Tests Only
 ```bash
 cd ahab
-make test-validators-integration
+bash tests/validators/test-*.sh   # integration variants; no per-suite make target yet (24326)
 ```
 
 ### Individual Test

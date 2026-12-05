@@ -57,7 +57,7 @@ Fast tests that validate individual components:
 
 **Run with:**
 ```bash
-make test-unit
+bash tests/unit/test-<name>.sh   # no make target yet (registered in helpdesk 24326)
 ```
 
 ### Integration Tests (`tests/integration/`)
@@ -75,7 +75,7 @@ Tests that validate complete workflows:
 
 **Run with:**
 ```bash
-make test-integration
+make test-integration-simple
 ```
 
 **Available tests:**
@@ -98,7 +98,7 @@ Complete workflow validation from start to finish:
 
 **Run with:**
 ```bash
-make test-e2e
+bash tests/e2e/test-workstation.sh   # requires a running VM; no make target yet (24326)
 ```
 
 **Available tests:**
@@ -153,9 +153,9 @@ All tests use shared utilities to avoid code duplication:
 make test
 
 # Run specific test category
-make test-unit
-make test-integration
-make test-e2e
+bash tests/unit/test-<name>.sh        # no make target yet (24326)
+make test-integration-simple
+bash tests/e2e/test-workstation.sh    # requires a running VM (24326)
 
 # Run OS version verification (Debian, Fedora, Ubuntu)
 make test-os-versions
@@ -164,7 +164,7 @@ make test-os-versions
 make test-nasa
 
 # Validate test scripts themselves
-make validate-tests
+make test-security-standards   # tree-wide shellcheck covers tests/ (24321 fix)
 ```
 
 ### Prerequisites
@@ -193,7 +193,7 @@ brew install vagrant virtualbox docker shellcheck ansible-lint
 # Description of what this test validates
 #
 # Usage:
-#   make test-integration  # Runs this test
+#   make test-integration-simple  # Runs this test
 #
 # Success criteria:
 #   - Criterion 1
@@ -479,7 +479,7 @@ When adding new tests:
 4. Include empathetic error messages
 5. Make tests idempotent
 6. Document in this README
-7. Run `make validate-tests` before committing
+7. Run `make test-security-standards` before committing (tree-wide shellcheck covers tests/)
 
 ## Resources
 

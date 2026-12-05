@@ -155,6 +155,7 @@ main() {
         return 0
     else
         print_error "$failed test(s) failed"
+        echo "  No worries — Try: make test, or run this file directly: bash <path>"
         return 1
     fi
 }

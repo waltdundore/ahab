@@ -260,7 +260,10 @@ count_guidance_in_scripts() {
             if check_guidance_context "$script" "$line_num"; then
                 ((guidance_ref++)) || true
             fi
-        done < <(grep -n "print_error\|echo.*✗\|echo.*FAIL" "$script" 2>/dev/null || true)
+        # Comment lines are not error OUTPUT; skip them (precision fix, same class as
+    # the dismissive word-bound fix: the check must see emitted errors, not prose
+    # about them).
+    done < <(grep -n "print_error\|echo.*✗\|echo.*FAIL" "$script" 2>/dev/null | grep -vE '^[0-9]+:[[:space:]]*#' || true)
     done < <(find_files_excluding "*.sh" "node_modules\|\.git")
 }
 
@@ -467,25 +470,11 @@ evaluate_guidance_results() {
     fi
 }
 
-count_guidance_in_scripts() {
-    local -n errors_with_guidance_ref=$1
-    local -n total_errors_ref=$2
-    
-    errors_with_guidance_ref=0
-    total_errors_ref=0
-    
-    while IFS= read -r script; do
-        local error_count
-        error_count=$(grep -c "echo.*ERROR\|print_error" "$script" 2>/dev/null) || error_count=0
-        local guidance_count
-        guidance_count=$(grep -c "Try:\|Next:\|Solution:\|Fix:" "$script" 2>/dev/null) || guidance_count=0
-        
-        total_errors_ref=$((total_errors_ref + error_count))
-        if [ "$error_count" -gt 0 ] && [ "$guidance_count" -gt 0 ]; then
-            errors_with_guidance_ref=$((errors_with_guidance_ref + error_count))
-        fi
-    done < <(find_files_excluding "*.sh" "node_modules\|\.git")
-}
+# NOTE (2026-12-05): a second, cruder count_guidance_in_scripts (per-script
+# grep -c counters) used to be defined below and silently shadowed the precise
+# per-line context check above. Removed — the context-based version is the one
+# audit_actionable_guidance intends (guidance must be NEAR the error, not merely
+# somewhere in the file).
 
 count_complex_scripts() {
     local -n complex_scripts_ref=$1

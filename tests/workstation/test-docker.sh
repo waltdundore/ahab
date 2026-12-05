@@ -89,6 +89,7 @@ if docker images alpine:latest | grep -q alpine; then
     echo -e "${GREEN}✓ Image listed correctly${NC}"
 else
     echo -e "${RED}✗ Image not found in list${NC}"
+    echo "  No worries — Check: docker compose ps and docker compose logs"
     exit 1
 fi
 
@@ -105,6 +106,7 @@ if docker build -t "$TEST_IMAGE" /tmp/docker-test &> /dev/null; then
     echo -e "${GREEN}✓ Image build successful${NC}"
 else
     echo -e "${RED}✗ Image build failed${NC}"
+    echo "  Check: docker compose ps and docker compose logs"
     exit 1
 fi
 
@@ -154,6 +156,7 @@ if docker rm "$TEST_CONTAINER" &> /dev/null; then
     echo -e "${GREEN}✓ Container remove successful${NC}"
 else
     echo -e "${RED}✗ Container remove failed${NC}"
+    echo "  Check: docker compose ps and docker compose logs"
     exit 1
 fi
 

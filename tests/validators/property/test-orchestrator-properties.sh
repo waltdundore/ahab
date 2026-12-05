@@ -26,6 +26,7 @@ NC='\033[0m'
 
 report_test_error() {
     echo -e "${RED}✗${NC} $1"
+    echo "  Let's figure this out — Try: make test, or run this file directly: bash <path>"
     ((FAILURES++))
 }
 
@@ -331,6 +332,7 @@ main() {
     echo "Summary"
     echo "=========================================="
     echo "Total Failures: $FAILURES"
+    echo "  Try: make test, or run this file directly: bash <path>"
     echo ""
     
     if [ $FAILURES -eq 0 ]; then
@@ -338,6 +340,7 @@ main() {
         exit 0
     else
         echo -e "${RED}✗ PROPERTY TESTS FAILED${NC}"
+        echo "  Try: make test, or run this file directly: bash <path>"
         exit 1
     fi
 }

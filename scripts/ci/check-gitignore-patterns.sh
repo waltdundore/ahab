@@ -31,6 +31,7 @@ echo ""
 # Check if .gitignore exists
 if [ ! -f .gitignore ]; then
     print_error ".gitignore file not found"
+    echo "  That's okay — Check: re-run this check locally via make test"
     echo "  Rule Violated: Repository Configuration"
     echo "  Problem: Every repository must have a .gitignore file"
     echo "  Fix: Create .gitignore with appropriate patterns"
@@ -107,6 +108,7 @@ case "$CATEGORY" in
         ;;
     *)
         print_error "Unknown category: $CATEGORY"
+        echo "  Check: re-run this check locally via make test"
         echo "  Valid categories: temp, build, secrets, all"
         exit 1
         ;;

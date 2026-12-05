@@ -96,6 +96,7 @@ done
         return 0
     else
         print_error "False positive: flagged valid bounded for loop"
+        echo "  That's okay — Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -118,6 +119,7 @@ done
         return 0
     else
         print_error "False positive: flagged valid bounded for loop"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -143,6 +145,7 @@ done
         return 0
     else
         print_error "False positive: flagged valid bounded while loop"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -166,6 +169,7 @@ done
         return 0
     else
         print_error "False positive: flagged valid bounded for loop"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -190,6 +194,7 @@ done
         return 0
     else
         print_error "False positive: flagged valid bounded while loop"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -213,6 +218,7 @@ done
     
     if run_check_on_file "unbounded_while_true.sh"; then
         print_error "False negative: missed unbounded while true loop"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     else
@@ -318,6 +324,7 @@ done
         return 0
     else
         print_error "False positive: flagged valid nested bounded loops"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -343,6 +350,7 @@ done
         return 0
     else
         print_error "False positive: flagged valid bounded loop with break"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -365,6 +373,7 @@ done < input.txt
         return 0
     else
         print_error "False positive: flagged valid while read loop"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -387,6 +396,7 @@ done
         return 0
     else
         print_error "False positive: flagged valid C-style for loop"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -405,6 +415,7 @@ test_empty_file() {
         return 0
     else
         print_error "False positive: flagged empty file"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -465,6 +476,7 @@ done
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on bounded loop"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -482,6 +494,7 @@ done
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on bounded while"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -497,6 +510,7 @@ done
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on array loop"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -509,6 +523,7 @@ done
 '
             if run_check_on_file "iter_${iteration}_unbounded.sh"; then
                 print_error "Iteration $iteration: False negative on while true"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             else
                 ((TESTS_PASSED++))
@@ -526,6 +541,7 @@ done
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on C-style loop"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -603,6 +619,7 @@ main() {
     # Verify check script exists
     if [ ! -f "$CHECK_SCRIPT" ]; then
         print_error "Check script not found at: $CHECK_SCRIPT"
+        echo "  Try: make test, or run this file directly: bash <path>"
         exit 1
     fi
     

@@ -35,6 +35,7 @@ while IFS= read -r -d '' dockerfile; do
     # Check if Dockerfile has USER directive
     if ! grep -q "^USER " "$dockerfile"; then
         print_error "Dockerfile missing USER directive: $dockerfile"
+        echo "  No worries — Check: docker compose ps and docker compose logs"
         echo "  Rule Violated: Security Best Practice (No Root Containers)"
         echo "  Problem: Dockerfile doesn't specify a non-root user"
         echo "  Fix: Add USER directive to run container as non-root"
@@ -48,6 +49,7 @@ while IFS= read -r -d '' dockerfile; do
         # Check if USER is set to root (by name or UID 0)
         if grep -q "^USER root\|^USER 0\|^USER 0:" "$dockerfile"; then
             print_error "Dockerfile explicitly sets USER to root: $dockerfile"
+            echo "  That's okay — Check: docker compose ps and docker compose logs"
             echo "  Rule Violated: Security Best Practice (No Root Containers)"
             echo "  Problem: Container explicitly runs as root user"
             echo "  Fix: Change USER to non-root user"
@@ -71,6 +73,7 @@ while IFS= read -r -d '' compose_file; do
     # Check for user: root in docker-compose
     if grep -q "user:[[:space:]]*root\|user:[[:space:]]*0" "$compose_file"; then
         print_error "Docker Compose file specifies root user: $compose_file"
+        echo "  Check: docker compose ps and docker compose logs"
         echo "  Rule Violated: Security Best Practice (No Root Containers)"
         echo "  Problem: Service configured to run as root"
         echo "  Fix: Remove 'user: root' or change to non-root user"

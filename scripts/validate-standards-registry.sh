@@ -34,6 +34,7 @@ print_success() {
 
 print_error() {
     echo -e "${RED}✗${RESET} $1"
+    echo "  Let's figure this out — Try: make help to list available commands"
     ((ERRORS++))
 }
 
@@ -50,6 +51,7 @@ elif [[ -f "ahab/standards-registry.yml" ]]; then
     REGISTRY_FILE="ahab/standards-registry.yml"
 else
     echo -e "${RED}✗${RESET} Cannot find standards-registry.yml"
+    echo "  Try: make help to list available commands"
     exit 1
 fi
 
@@ -64,6 +66,7 @@ echo ""
 echo "→ Checking for placeholder values..."
 if grep -i "PLACEHOLDER" "$REGISTRY_FILE" >/dev/null 2>&1; then
     print_error "Found PLACEHOLDER values in registry"
+    echo "  Try: make help to list available commands"
     grep -n -i "PLACEHOLDER" "$REGISTRY_FILE" | head -5
 else
     print_success "No PLACEHOLDER values found"
@@ -71,6 +74,7 @@ fi
 
 if grep "REQUIRED:" "$REGISTRY_FILE" >/dev/null 2>&1; then
     print_error "Found REQUIRED: placeholder text in registry"
+    echo "  Try: make help to list available commands"
     grep -n "REQUIRED:" "$REGISTRY_FILE" | head -5
 else
     print_success "No REQUIRED: placeholder text found"
@@ -86,11 +90,13 @@ for field in "${REQUIRED_METADATA[@]}"; do
         value=$(grep "^  ${field}:" "$REGISTRY_FILE" | head -1 | cut -d':' -f2- | sed 's/^[[:space:]]*//' | tr -d '"')
         if [[ -z "$value" ]]; then
             print_error "Metadata field '$field' is empty"
+            echo "  Try: make help to list available commands"
         else
             print_success "Metadata field '$field': $value"
         fi
     else
         print_error "Missing required metadata field: $field"
+        echo "  Try: make help to list available commands"
     fi
 done
 
@@ -107,6 +113,7 @@ if [[ "$TOTAL_IDS" -eq "$UNIQUE_IDS" ]]; then
     print_success "All $TOTAL_IDS standard IDs are unique"
 else
     print_error "Duplicate standard IDs found"
+    echo "  Try: make help to list available commands"
     # Show duplicates
     sort "$TEMP_IDS" | uniq -d | while read -r dup; do
         echo "  Duplicate: $dup"
@@ -126,6 +133,7 @@ for field in "${REQUIRED_FIELDS[@]}"; do
     count=$(grep -c "[[:space:]]*${field}:" "$REGISTRY_FILE" || true)
     if [[ $count -eq 0 ]]; then
         print_error "No standards found with field: $field"
+        echo "  Try: make help to list available commands"
         ((MISSING_FIELDS++))
     fi
 done
@@ -168,6 +176,7 @@ if [[ $ERRORS -eq 0 ]]; then
     exit 0
 else
     print_error "VALIDATION FAILURES DETECTED: $ERRORS errors"
+    echo "  Try: make help to list available commands"
     if [[ $WARNINGS -gt 0 ]]; then
         echo -e "${YELLOW}Also: $WARNINGS warnings found${RESET}"
     fi

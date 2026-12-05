@@ -218,6 +218,7 @@ test_production_templates_exist() {
         print_success "ansible.cfg.production template found"
     else
         print_error "ansible.cfg.production template missing"
+        echo "  Let's figure this out — Try: vagrant status, then vagrant up if the VM is halted"
         ((missing++))
     fi
     
@@ -225,6 +226,7 @@ test_production_templates_exist() {
         print_success "production.template inventory found"
     else
         print_error "production.template inventory missing"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         ((missing++))
     fi
     
@@ -233,6 +235,7 @@ test_production_templates_exist() {
         return 0
     else
         print_error "$missing production template(s) missing"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
 }

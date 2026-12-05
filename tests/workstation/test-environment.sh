@@ -58,6 +58,7 @@ if [ -f /etc/os-release ]; then
     fi
 else
     echo -e "${RED}✗ Cannot determine OS version${NC}"
+    echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 
@@ -84,6 +85,7 @@ if command -v docker &> /dev/null; then
     echo -e "${GREEN}✓ Docker $DOCKER_VERSION${NC}"
 else
     echo -e "${RED}✗ Docker not found${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 
@@ -93,6 +95,7 @@ if command -v ansible &> /dev/null; then
     echo -e "${GREEN}✓ Ansible $ANSIBLE_VERSION${NC}"
 else
     echo -e "${RED}✗ Ansible not found${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 
@@ -102,6 +105,7 @@ if command -v python3 &> /dev/null; then
     echo -e "${GREEN}✓ Python $PYTHON_VERSION${NC}"
 else
     echo -e "${RED}✗ Python 3 not found${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 
@@ -119,6 +123,7 @@ if command -v make &> /dev/null; then
     echo -e "${GREEN}✓ Make available${NC}"
 else
     echo -e "${RED}✗ Make not found${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 
@@ -135,6 +140,7 @@ if systemctl is-active --quiet docker; then
     echo -e "${GREEN}✓ Docker service running${NC}"
 else
     echo -e "${RED}✗ Docker service not running${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 
@@ -143,6 +149,7 @@ if [ -S /var/run/docker.sock ]; then
     echo -e "${GREEN}✓ Docker socket available${NC}"
 else
     echo -e "${RED}✗ Docker socket not found${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 
@@ -171,6 +178,7 @@ if docker ps &> /dev/null; then
     echo -e "${GREEN}✓ Docker access working${NC}"
 else
     echo -e "${RED}✗ Cannot access Docker${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 
@@ -180,10 +188,12 @@ if [ -d "/home/vagrant/ahab" ]; then
         echo -e "${GREEN}✓ Ahab directory writable${NC}"
     else
         echo -e "${RED}✗ Ahab directory not writable${NC}"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         exit 1
     fi
 else
     echo -e "${RED}✗ Ahab directory not found${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 
@@ -200,6 +210,7 @@ if ping -c 1 localhost &> /dev/null; then
     echo -e "${GREEN}✓ Localhost reachable${NC}"
 else
     echo -e "${RED}✗ Localhost not reachable${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 
@@ -236,6 +247,7 @@ elif [ "$AVAILABLE_GB" -gt 2 ]; then
     echo -e "${YELLOW}⚠ Low disk space (${AVAILABLE_GB}GB)${NC}"
 else
     echo -e "${RED}✗ Insufficient disk space (${AVAILABLE_GB}GB)${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 

@@ -256,6 +256,7 @@ print_section "Test Summary"
 echo "Tests run:    $TESTS_RUN"
 echo "Tests passed: $TESTS_PASSED"
 echo "Tests failed: $TESTS_FAILED"
+echo "  No worries — Check: docker compose ps and docker compose logs"
 echo ""
 
 if [ $TESTS_FAILED -eq 0 ]; then
@@ -263,5 +264,6 @@ if [ $TESTS_FAILED -eq 0 ]; then
     exit 0
 else
     print_error "Some tests failed"
+    echo "  Check: docker compose ps and docker compose logs"
     exit 1
 fi

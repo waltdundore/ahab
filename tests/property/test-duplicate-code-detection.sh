@@ -103,6 +103,7 @@ function deploy_mysql() {
         return 0
     else
         print_error "False positive: flagged unique code as duplicate"
+        echo "  Let's figure this out — Check: systemctl status <unit> on the target host"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -173,6 +174,7 @@ function check_status() {
         return 0
     else
         print_error "False positive: flagged single file"
+        echo "  Check: systemctl status <unit> on the target host"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -192,6 +194,7 @@ test_empty_directory() {
         return 0
     else
         print_error "False positive: flagged empty directory"
+        echo "  Check: systemctl status <unit> on the target host"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -588,6 +591,7 @@ function func_${iteration}_b() {
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on unique code"
+                echo "  Check: systemctl status <unit> on the target host"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -651,6 +655,7 @@ function process_b() {
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on different code"
+                echo "  Check: systemctl status <unit> on the target host"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -798,6 +803,7 @@ main() {
     # Verify check script exists
     if [ ! -f "$CHECK_SCRIPT" ]; then
         print_error "Check script not found at: $CHECK_SCRIPT"
+        echo "  Check: systemctl status <unit> on the target host"
         exit 1
     fi
     

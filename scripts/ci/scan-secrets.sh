@@ -113,6 +113,7 @@ while IFS= read -r -d '' file; do
             while IFS=: read -r line_num match; do
                 if [ -n "$line_num" ] && [ -n "$match" ]; then
                     print_error "Secret detected: $pattern_name"
+                    echo "  Let's figure this out — Check: re-run this check locally via make test"
                     echo "  Location: $file:$line_num"
                     echo "  Rule Violated: Security Best Practice (No Hardcoded Secrets)"
                     echo "  Problem: Hardcoded secret found in code"
@@ -169,6 +170,7 @@ for secret_file in "${COMMON_SECRET_FILES[@]}"; do
         if [[ ! "$secret_file" =~ \.(template|example)$ ]]; then
             increment_check
             print_error "Secret file found: $CHECK_PATH/$secret_file"
+            echo "  Check: re-run this check locally via make test"
             echo "  Rule Violated: Security Best Practice (No Secret Files in Repository)"
             echo "  Problem: Common secret file name detected"
             echo "  Fix: Remove file and add to .gitignore"

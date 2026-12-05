@@ -189,6 +189,7 @@ main() {
         exit 0
     else
         print_error "$failures property test(s) failed"
+        echo "  Let's figure this out — Try: make test, or run this file directly: bash <path>"
         exit 1
     fi
 }

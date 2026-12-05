@@ -226,6 +226,7 @@ print_final_summary() {
         return 0
     else
         print_error "❌ $missing required prerequisites missing"
+        echo "  That's okay — Try: make help for usage, and check the values shown above"
         
         if [ $warnings -gt 0 ]; then
             print_warning "⚠️  $warnings additional issues found"

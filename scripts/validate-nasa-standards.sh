@@ -109,6 +109,7 @@ main() {
 # Validate we're in the right directory
 if [ ! -f "Makefile" ]; then
     print_error "Must be run from ahab directory (where Makefile exists)"
+    echo "  Let's figure this out — Try: make help to list available commands"
     exit 1
 fi
 

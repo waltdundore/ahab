@@ -71,6 +71,7 @@ create_directory_structure() {
         return 0
     else
         echo -e "${RED}✗ Failed to create directories${NC}"
+        echo "  Let's figure this out — Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -163,6 +164,7 @@ EOF
         return 0
     else
         echo -e "${RED}✗ Failed to create MODULE.yml${NC}"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -224,6 +226,7 @@ EOF
         return 0
     else
         echo -e "${RED}✗ Failed to create Ansible tasks${NC}"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -253,6 +256,7 @@ EOF
         return 0
     else
         echo -e "${RED}✗ Failed to create Ansible handlers${NC}"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -306,6 +310,7 @@ EOF
         return 0
     else
         echo -e "${RED}✗ Failed to create Ansible variables${NC}"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -350,6 +355,7 @@ EOF
         return 0
     else
         echo -e "${RED}✗ Failed to create Dockerfile${NC}"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -426,6 +432,7 @@ EOF
         return 0
     else
         echo -e "${RED}✗ Failed to create README.md${NC}"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -457,6 +464,7 @@ echo "=========================================="
 echo "→ Testing MODULE.yml..."
 if [ ! -f "$MODULE_DIR/MODULE.yml" ]; then
     echo "✗ MODULE.yml not found"
+    echo "  Try: make help for usage, and check the values shown above"
     exit 1
 fi
 echo "✓ MODULE.yml exists"
@@ -465,6 +473,7 @@ echo "✓ MODULE.yml exists"
 echo "→ Testing Dockerfile..."
 if [ ! -f "$MODULE_DIR/Dockerfile" ]; then
     echo "✗ Dockerfile not found"
+    echo "  Try: make help for usage, and check the values shown above"
     exit 1
 fi
 echo "✓ Dockerfile exists"
@@ -474,6 +483,7 @@ echo "→ Testing Ansible role structure..."
 for dir in tasks handlers templates files vars defaults meta; do
     if [ ! -d "$MODULE_DIR/ansible/$dir" ]; then
         echo "✗ Missing ansible/$dir directory"
+        echo "  Try: make help for usage, and check the values shown above"
         exit 1
     fi
 done
@@ -491,6 +501,7 @@ EOF
         return 0
     else
         echo -e "${RED}✗ Failed to create test files${NC}"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -539,6 +550,7 @@ EOF
         return 0
     else
         echo -e "${RED}✗ Failed to create GitHub Actions workflow${NC}"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }

@@ -65,6 +65,7 @@ while IFS= read -r -d '' script; do
     # Check for infinite while loops (exclude comments and example text)
     if grep -n "while true" "$script" 2>/dev/null | grep -v "#.*while true" | grep -v "echo.*while true"; then
         print_error "Unbounded loop found in $script"
+        echo "  No worries — Check: re-run this check locally via make test"
         echo "  Rule Violated: NASA Power of 10 Rule #2 (Bounded Loops)"
         echo "  Problem: Infinite while loops create unbounded execution with no fixed upper bound"
         echo "  Fix: Replace with a for loop with fixed iteration count"

@@ -107,6 +107,7 @@ prod_push_guard() {
                 return 0
             fi
             print_error "refusing to push prod with the agent key"
+            echo "  No worries — Try: make help for usage, and check the values shown above"
             echo "use scripts/promote-to-prod.sh (operator-run)"
             echo "override: PROMOTE_ALLOW_PROD=1"
             return 1
@@ -128,12 +129,14 @@ git_publish_branch() {
     # Validate inputs
     if [ -z "$branch" ]; then
         print_error "Branch name required"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
     
     # Check if branch exists
     if ! branch_exists "$branch"; then
         print_error "Branch '$branch' does not exist locally"
+        echo "  Try: make help for usage, and check the values shown above"
         echo "Available branches:"
         git branch --format='  %(refname:short)'
         return 1
@@ -159,6 +162,7 @@ git_publish_branch() {
         return 0
     else
         print_error "✗ Failed to publish $branch to $remote"
+        echo "  Try: make help for usage, and check the values shown above"
         echo ""
         echo "Error output:"
         echo "$push_output"
@@ -267,6 +271,7 @@ git_publish_force() {
         return 0
     else
         print_error "✗ Force push failed"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -344,6 +349,7 @@ git_publish_sync() {
         return 0
     else
         print_error "✗ Failed to sync $branch from $remote"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -398,6 +404,7 @@ EOF
 # Validate that we're in a git repository
 if ! git rev-parse --git-dir >/dev/null 2>&1; then
     print_error "Not in a git repository"
+    echo "  Try: make help for usage, and check the values shown above"
     return 1 2>/dev/null || exit 1
 fi
 

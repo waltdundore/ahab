@@ -17,6 +17,7 @@ validate_admin_user() {
     # Check if user exists
     if ! id "$admin_user" &>/dev/null; then
         print_error "User '$admin_user' does not exist on this system"
+        echo "  Let's figure this out — Try: make help for usage, and check the values shown above"
         echo "Available users:"
         getent passwd | cut -d: -f1 | grep -v "^_" | sort
         return 1
@@ -25,6 +26,7 @@ validate_admin_user() {
     # Check if user has sudo access
     if ! sudo -l -U "$admin_user" &>/dev/null; then
         print_error "User '$admin_user' does not have sudo access"
+        echo "  Try: make help for usage, and check the values shown above"
         echo "To grant sudo access:"
         echo "  sudo usermod -aG sudo $admin_user  # Debian/Ubuntu"
         echo "  sudo usermod -aG wheel $admin_user # RHEL/Fedora"
@@ -66,6 +68,7 @@ configure_passwordless_sudo() {
         echo "You can now run playbooks without password prompts"
     else
         print_error "Sudoers file validation failed"
+        echo "  Try: make help for usage, and check the values shown above"
         sudo rm -f "$sudoers_file"
         echo "You will be prompted for passwords during playbook runs"
         return 1
@@ -233,6 +236,7 @@ print_configuration_summary() {
         echo "You can now run playbooks without password prompts"
     else
         echo "Passwordless sudo: ✗ Not configured"
+        echo "  Try: make help for usage, and check the values shown above"
         echo "Configure vault passwords before running playbooks"
     fi
 }

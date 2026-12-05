@@ -106,6 +106,7 @@ CMD ["python", "app.py"]
     
     if run_check_on_directory; then
         print_error "False negative: missed Dockerfile without USER directive"
+        echo "  That's okay — Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     else
@@ -137,6 +138,7 @@ CMD ["python", "app.py"]
     
     if run_check_on_directory; then
         print_error "False negative: missed explicit USER root"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     else
@@ -168,6 +170,7 @@ CMD ["python", "app.py"]
     
     if run_check_on_directory; then
         print_error "False negative: missed USER 0 (root UID)"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     else
@@ -208,6 +211,7 @@ CMD ["python", "app.py"]
         return 0
     else
         print_error "False positive: flagged non-root USER"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -239,6 +243,7 @@ CMD ["python", "app.py"]
         return 0
     else
         print_error "False positive: flagged named non-root user"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -270,6 +275,7 @@ CMD ["python", "app.py"]
         return 0
     else
         print_error "False positive: flagged non-root UID:GID"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -298,6 +304,7 @@ services:
     
     if run_check_on_directory; then
         print_error "False negative: missed user: root in compose"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     else
@@ -326,6 +333,7 @@ services:
     
     if run_check_on_directory; then
         print_error "False negative: missed user: 0 in compose"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     else
@@ -354,6 +362,7 @@ services:
     
     if run_check_on_directory; then
         print_error "False negative: missed user: 0:0 in compose"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     else
@@ -390,6 +399,7 @@ services:
         return 0
     else
         print_error "False positive: flagged non-root user in compose"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -480,6 +490,7 @@ CMD ["python", "app.py"]
     
     if run_check_on_directory; then
         print_error "False negative: missed bad Dockerfile among multiple files"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     else
@@ -528,6 +539,7 @@ CMD ["python", "app.py"]
     
     if run_check_on_directory; then
         print_error "False negative: missed Dockerfile with commented USER"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     else
@@ -568,6 +580,7 @@ CMD ["python", "app.py"]
         return 0
     else
         print_error "False positive: flagged multi-stage Dockerfile with USER"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -586,6 +599,7 @@ CMD [\"python3\", \"-m\", \"http.server\"]
 "
     if run_check_on_directory; then
         print_error "Iteration $iteration: False negative on missing USER"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
     else
         ((TESTS_PASSED++))
@@ -601,6 +615,7 @@ CMD [\"python3\", \"-m\", \"http.server\"]
 "
     if run_check_on_directory; then
         print_error "Iteration $iteration: False negative on USER root"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
     else
         ((TESTS_PASSED++))
@@ -620,6 +635,7 @@ CMD [\"python3\", \"-m\", \"http.server\"]
         ((TESTS_PASSED++))
     else
         print_error "Iteration $iteration: False positive on non-root USER"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
     fi
 }
@@ -635,6 +651,7 @@ services:
 "
     if run_check_on_directory; then
         print_error "Iteration $iteration: False negative on compose user: root"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
     else
         ((TESTS_PASSED++))
@@ -655,6 +672,7 @@ services:
         ((TESTS_PASSED++))
     else
         print_error "Iteration $iteration: False positive on compose non-root user"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
     fi
 }
@@ -670,6 +688,7 @@ services:
 "
     if run_check_on_directory; then
         print_error "Iteration $iteration: False negative on compose user: 0"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
     else
         ((TESTS_PASSED++))
@@ -783,6 +802,7 @@ main() {
     # Verify check script exists
     if [ ! -f "$CHECK_SCRIPT" ]; then
         print_error "Check script not found at: $CHECK_SCRIPT"
+        echo "  Check: docker compose ps and docker compose logs"
         exit 1
     fi
     

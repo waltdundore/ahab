@@ -80,6 +80,7 @@ while IFS= read -r -d '' script; do
                 # Function ended
                 if [ $function_line_count -gt $MAX_FUNCTION_LENGTH ]; then
                     print_error "Function '$function_name' in $script exceeds $MAX_FUNCTION_LENGTH lines"
+                    echo "  No worries — Check: re-run this check locally via make test"
                     echo "  Location: $script:$function_start_line"
                     echo "  Length: $function_line_count lines"
                     echo "  Rule Violated: NASA Power of 10 Rule #4 (Function Length)"

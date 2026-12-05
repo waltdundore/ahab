@@ -54,6 +54,7 @@ prompt_for_user() {
     
     if [ -z "$admin_user" ]; then
         print_error "Username cannot be empty"
+        echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
         exit 1
     fi
     

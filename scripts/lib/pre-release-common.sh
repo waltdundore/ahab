@@ -20,6 +20,7 @@ run_nasa_standards_validator() {
         return 0
     else
         print_error "NASA standards validation failed"
+        echo "  No worries — Try: make help for usage, and check the values shown above"
         return 1
     fi
 }
@@ -42,6 +43,7 @@ run_documentation_validator() {
     for doc in "${required_docs[@]}"; do
         if [ ! -f "$doc" ]; then
             print_error "Missing required documentation: $doc"
+            echo "  Try: make help for usage, and check the values shown above"
             ((errors++))
         else
             print_success "Found: $doc"
@@ -74,6 +76,7 @@ run_code_compliance_validator() {
     while IFS= read -r -d '' script; do
         if ! head -1 "$script" | grep -q "^#!/"; then
             print_error "Missing shebang in: $script"
+            echo "  Try: make help for usage, and check the values shown above"
             ((bad_shebangs++))
         fi
     done < <(find scripts/ -name "*.sh" -print0)
@@ -82,6 +85,7 @@ run_code_compliance_validator() {
         print_success "All scripts have proper shebangs"
     else
         print_error "$bad_shebangs scripts missing shebangs"
+        echo "  Try: make help for usage, and check the values shown above"
         ((errors++))
     fi
     
@@ -111,6 +115,7 @@ run_security_validator() {
         print_success "No root containers found"
     else
         print_error "Root containers detected"
+        echo "  Try: make help for usage, and check the values shown above"
         ((errors++))
     fi
     
@@ -165,6 +170,7 @@ run_integration_validator() {
             print_success "Make target '$target' is valid"
         else
             print_error "Make target '$target' is invalid"
+            echo "  Try: make help for usage, and check the values shown above"
             ((errors++))
         fi
     done
@@ -195,6 +201,7 @@ generate_text_report() {
                     ;;
                 "FAIL")
                     echo "✗ $validator: FAILED - $message"
+                    echo "  Try: make help for usage, and check the values shown above"
                     ;;
                 "WARN")
                     echo "⚠ $validator: WARNING - $message"
@@ -297,6 +304,7 @@ run_validators_parallel() {
             echo "$validator:PASS:" >> "$temp_dir/results"
         else
             echo "$validator:FAIL:Validation failed" >> "$temp_dir/results"
+            echo "  Try: make help for usage, and check the values shown above"
             overall_result=1
         fi
     done
@@ -328,6 +336,7 @@ print_validation_summary() {
         return 0
     else
         print_error "$failed_validators validation(s) failed - not ready for release"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
 }

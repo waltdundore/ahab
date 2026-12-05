@@ -48,6 +48,7 @@ check_shell_true() {
         # Check for shell=True that's not in comments or documentation examples
         if grep -n "shell=True" "$file" | grep -v "^\s*#" | grep -v "echo" | grep -v "print" | grep -v "BAD:" | grep -v "WRONG:" | grep -v "❌" | grep -v "example" >/dev/null 2>&1; then
             echo -e "  ${RED}✗ Found shell=True in: $file${NC}"
+            echo "  Let's figure this out — Check: docker compose ps and docker compose logs"
             grep -n "shell=True" "$file" | grep -v "^\s*#" | grep -v "echo" | grep -v "print" | grep -v "BAD:" | grep -v "WRONG:" | grep -v "❌" | grep -v "example" | head -3
             found_violations=1
         fi
@@ -74,6 +75,7 @@ check_os_system() {
         
         if grep -n "os\.system" "$file" | grep -v "^\s*#" | grep -v "echo" | grep -v "print" | grep -v "BAD:" | grep -v "WRONG:" | grep -v "❌" | grep -v "example" >/dev/null 2>&1; then
             echo -e "  ${RED}✗ Found os.system in: $file${NC}"
+            echo "  Check: docker compose ps and docker compose logs"
             grep -n "os\.system" "$file" | grep -v "^\s*#" | grep -v "echo" | grep -v "print" | grep -v "BAD:" | grep -v "WRONG:" | grep -v "❌" | grep -v "example" | head -3
             found_violations=1
         fi
@@ -100,6 +102,7 @@ check_eval_usage() {
         
         if grep -n "[^a-zA-Z_]eval(" "$file" | grep -v "^\s*#" | grep -v "echo" | grep -v "print" | grep -v "BAD:" | grep -v "WRONG:" | grep -v "❌" | grep -v "example" >/dev/null 2>&1; then
             echo -e "  ${RED}✗ Found eval() in: $file${NC}"
+            echo "  Check: docker compose ps and docker compose logs"
             grep -n "[^a-zA-Z_]eval(" "$file" | grep -v "^\s*#" | grep -v "echo" | grep -v "print" | grep -v "BAD:" | grep -v "WRONG:" | grep -v "❌" | grep -v "example" | head -3
             found_violations=1
         fi
@@ -173,6 +176,7 @@ check_hardcoded_secrets() {
             
             if grep -i -n "$pattern" "$file" | grep -v "^\s*#" | grep -v "echo" | grep -v "print" | grep -v "BAD:" | grep -v "WRONG:" | grep -v "❌" | grep -v "example" | grep -v "FAKE" | grep -v "DOCS" >/dev/null 2>&1; then
                 echo -e "  ${RED}✗ Potential hardcoded secret in: $file${NC}"
+                echo "  Check: docker compose ps and docker compose logs"
                 grep -i -n "$pattern" "$file" | grep -v "^\s*#" | grep -v "echo" | grep -v "print" | grep -v "BAD:" | grep -v "WRONG:" | grep -v "❌" | grep -v "example" | grep -v "FAKE" | grep -v "DOCS" | head -1
                 found_violations=1
             fi

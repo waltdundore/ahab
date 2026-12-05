@@ -75,6 +75,7 @@ EOF
         return 0
     else
         print_error "Failed to detect non-root user"
+        echo "  No worries — Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -98,6 +99,7 @@ EOF
         return 0
     else
         print_error "Failed to detect root user violation"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -129,6 +131,7 @@ EOF
         return 0
     else
         print_error "Failed to detect read-only filesystem"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -162,6 +165,7 @@ EOF
         return 0
     else
         print_error "Failed to detect capability dropping"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -193,6 +197,7 @@ EOF
         return 0
     else
         print_error "Failed to detect security options"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -227,6 +232,7 @@ EOF
         return 0
     else
         print_error "Failed to detect resource limits"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -260,6 +266,7 @@ EOF
         return 0
     else
         print_error "Failed to detect network isolation"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -288,6 +295,7 @@ EOF
         return 0
     else
         print_error "Failed to detect minimal base image"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -311,6 +319,7 @@ EOF
         return 0
     else
         print_error "Failed to detect non-minimal base image"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -339,6 +348,7 @@ EOF
         return 0
     else
         print_error "Failed to detect health check"
+        echo "  Check: docker compose ps and docker compose logs"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -493,6 +503,7 @@ main() {
         return 0
     else
         print_error "✗ Some tests failed - Docker STIG compliance validation has issues"
+        echo "  Check: docker compose ps and docker compose logs"
         return 1
     fi
 }

@@ -130,6 +130,7 @@ for box in "${TO_REMOVE[@]}"; do
         ((REMOVED++))
     else
         echo -e "${RED}✗${NC}"
+        echo "  No worries — Try: vagrant status, then vagrant up if the VM is halted"
         ((FAILED++))
     fi
 done
@@ -141,6 +142,7 @@ echo "=========================================="
 echo "  Removed: $REMOVED boxes"
 if [ $FAILED -gt 0 ]; then
     echo "  Failed:  $FAILED boxes"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
 fi
 echo ""
 

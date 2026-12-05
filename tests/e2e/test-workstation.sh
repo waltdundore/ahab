@@ -172,6 +172,7 @@ verify_installation() {
     
     if ! vagrant ssh -c "test -d ~/git/ahab-inventory" 2>/dev/null; then
         print_error "ahab-inventory repository not cloned"
+        echo "  Try: clone the ahab-inventory repository into the VM home (see the ahab-config README for the URL)"
         return 1
     fi
     print_success "ahab-inventory cloned"

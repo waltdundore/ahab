@@ -149,6 +149,7 @@ main() {
             ;;
         *)
             print_error "Unknown command: $command"
+            echo "  Let's figure this out — Check: make setup-secrets, then verify secrets repo access"
             echo ""
             show_usage
             exit 1

@@ -26,6 +26,7 @@ NC='\033[0m'
 
 report_test_error() {
     echo -e "${RED}✗${NC} $1"
+    echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
     ((FAILURES++))
 }
 
@@ -527,6 +528,7 @@ main() {
     echo "Summary"
     echo "=========================================="
     echo "Total Failures: $FAILURES"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     echo ""
     
     if [ $FAILURES -eq 0 ]; then
@@ -534,6 +536,7 @@ main() {
         exit 0
     else
         echo -e "${RED}✗ PROPERTY TESTS FAILED${NC}"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         exit 1
     fi
 }

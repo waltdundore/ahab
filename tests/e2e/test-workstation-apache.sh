@@ -59,6 +59,7 @@ fi
 
 if ! command -v VBoxManage &> /dev/null; then
     echo -e "${RED}✗ VirtualBox not found${NC}"
+    echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
     echo "  Install: brew install --cask virtualbox"
     ((MISSING++))
 else
@@ -102,6 +103,7 @@ echo ""
 if ! SKIP_MULTI_TEST=true VAGRANT_VAGRANTFILE=Vagrantfile.workstation-test vagrant_with_timeout 600 up; then
     echo ""
     echo -e "${RED}✗ Failed to start test workstation${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 
@@ -159,6 +161,7 @@ if vagrant ssh -c "curl -s http://localhost/" > /dev/null 2>&1; then
     echo ""
 else
     echo "✗ Apache is not responding"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 INNEREOF
@@ -170,6 +173,7 @@ chmod +x /tmp/deploy-apache.sh
 if [ $? -ne 0 ]; then
     echo ""
     echo -e "${RED}✗ Apache deployment failed${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 

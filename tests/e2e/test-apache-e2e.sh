@@ -68,6 +68,7 @@ fi
 # Check Ansible
 if ! command -v ansible &> /dev/null; then
     echo -e "${RED}✗ Ansible not found${NC}"
+    echo "  No worries — Try: vagrant status, then vagrant up if the VM is halted"
     echo "  Install: brew install ansible"
     ((MISSING_PREREQS++))
 else
@@ -324,6 +325,7 @@ cd "$CONTROL_DIR"
 if ! vagrant_with_timeout 600 up; then
     echo ""
     echo -e "${RED}✗ Failed to create VM${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 
@@ -342,6 +344,7 @@ echo ""
 if ! ansible-playbook -i inventory/hosts playbooks/webserver.yml; then
     echo ""
     echo -e "${RED}✗ Ansible deployment failed${NC}"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 

@@ -47,6 +47,7 @@ assert_true() {
         return 0
     else
         echo -e "${RED}✗${NC} $message"
+        echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -65,6 +66,7 @@ assert_contains() {
         return 0
     else
         echo -e "${RED}✗${NC} $message"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         echo -e "  Expected to find: $needle"
         ((TESTS_FAILED++))
         return 1
@@ -84,6 +86,7 @@ assert_not_contains() {
         return 0
     else
         echo -e "${RED}✗${NC} $message"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         echo -e "  Should not contain: $needle"
         ((TESTS_FAILED++))
         return 1
@@ -98,6 +101,7 @@ print_summary() {
     echo "Tests run:    $TESTS_RUN"
     echo "Tests passed: $TESTS_PASSED"
     echo "Tests failed: $TESTS_FAILED"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
     echo ""
     
     if [ $TESTS_FAILED -eq 0 ]; then
@@ -105,6 +109,7 @@ print_summary() {
         return 0
     else
         echo -e "${RED}✗ Some tests failed${NC}"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
 }

@@ -102,6 +102,7 @@ if grep -q "test" README.md; then
     echo "✓ Tests passed"
 else
     echo "✗ Tests failed"
+    echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
     exit 1
 fi
 EOF
@@ -182,6 +183,7 @@ test_audit_on_clean_repo() {
     # Verify exit code is 0 (no violations)
     if [ $audit_exit_code -ne 0 ]; then
         print_error "Audit should return exit code 0 for clean repository"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         echo "Audit output:"
         echo "$audit_output"
         return 1
@@ -194,6 +196,7 @@ test_audit_on_clean_repo() {
         print_success "Compliance score is 100%"
     else
         print_error "Compliance score should be 100% for clean repository"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         echo "Audit output:"
         echo "$audit_output"
         return 1
@@ -204,6 +207,7 @@ test_audit_on_clean_repo() {
         print_success "No violations reported"
     else
         print_error "Clean repository should have zero violations"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         echo "Audit output:"
         echo "$audit_output"
         return 1
@@ -264,6 +268,7 @@ verify_audit_detects_violations() {
     # Verify exit code is 1 (violations found)
     if [ $audit_exit_code -ne 1 ]; then
         print_error "Audit should return exit code 1 when violations are found"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         echo "Audit output:"
         echo "$audit_output"
         return 1
@@ -279,10 +284,12 @@ verify_audit_detects_violations() {
             print_success "Violations reported: $violation_count"
         else
             print_error "Should report violations > 0"
+            echo "  Try: vagrant status, then vagrant up if the VM is halted"
             return 1
         fi
     else
         print_error "Audit output should include violation count"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         echo "Audit output:"
         echo "$audit_output"
         return 1
@@ -332,6 +339,7 @@ main() {
     # Setup
     setup_clean_repo || {
         print_error "Setup failed"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         exit 1
     }
     
@@ -350,6 +358,7 @@ main() {
         return 0
     else
         print_error "$failed test(s) failed"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
 }

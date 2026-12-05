@@ -9,6 +9,7 @@ record_milestone_failure() {
     local milestone_file=$3
     
     echo "MILESTONE_${milestone_num}_STATUS=FAILED" >> "$milestone_file"
+    echo "  That's okay — Try: make help for usage, and check the values shown above"
     echo "MILESTONE_${milestone_num}_ERROR=$error_message" >> "$milestone_file"
 }
 

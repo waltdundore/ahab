@@ -148,6 +148,7 @@ die() {
     local exit_code="${2:-1}"
     
     print_error "$message"
+    echo "  Let's figure this out — Try: make help for usage, and check the values shown above"
     exit "$exit_code"
 }
 
@@ -224,6 +225,7 @@ validate_not_empty() {
     
     if [ -z "$value" ]; then
         print_error "$name is required"
+        echo "  Try: make help for usage, and check the values shown above"
         exit 1
     fi
 }
@@ -341,6 +343,7 @@ check_git_repo() {
 check_git_clean() {
     if ! git diff-index --quiet HEAD --; then
         print_error "You have uncommitted changes"
+        echo "  Try: make help for usage, and check the values shown above"
         echo ""
         git status --short
         echo ""
@@ -398,12 +401,14 @@ check_yaml_placeholders() {
     
     if grep -i "PLACEHOLDER" "$file" >/dev/null 2>&1; then
         print_error "Found PLACEHOLDER values in $file"
+        echo "  Try: make help for usage, and check the values shown above"
         grep -n -i "PLACEHOLDER" "$file" | head -5
         return 1
     fi
     
     if grep "REQUIRED:" "$file" >/dev/null 2>&1; then
         print_error "Found REQUIRED: placeholder text in $file"
+        echo "  Try: make help for usage, and check the values shown above"
         grep -n "REQUIRED:" "$file" | head -5
         return 1
     fi
@@ -458,6 +463,7 @@ check_prerequisites() {
             print_success "$cmd installed"
         else
             print_error "$cmd not installed"
+            echo "  Try: make help for usage, and check the values shown above"
             ((missing++))
         fi
     done
@@ -509,6 +515,7 @@ print_summary() {
         return 0
     else
         print_error "$script_name validation failed with $ERRORS error(s)"
+        echo "  Try: make help for usage, and check the values shown above"
         if [ $WARNINGS -gt 0 ]; then
             print_warning "Also found $WARNINGS warning(s)"
         fi
@@ -535,6 +542,7 @@ require_arg() {
     
     if [ -z "$arg_value" ]; then
         print_error "$arg_name is required"
+        echo "  Try: make help for usage, and check the values shown above"
         echo ""
         show_usage "$(basename "$0")" "$usage"
         exit 1
@@ -728,6 +736,7 @@ assert_command() {
     
     if ! command -v "$cmd" >/dev/null 2>&1; then
         print_error "$error_msg"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
     return 0
@@ -741,6 +750,7 @@ assert_file_exists() {
     
     if [ ! -f "$file" ]; then
         print_error "$error_msg"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
     return 0
@@ -754,6 +764,7 @@ assert_dir_exists() {
     
     if [ ! -d "$dir" ]; then
         print_error "$error_msg"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
     return 0
@@ -768,6 +779,7 @@ assert_equals() {
     
     if [ "$expected" != "$actual" ]; then
         print_error "$error_msg"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
     return 0
@@ -781,6 +793,7 @@ assert_not_empty() {
     
     if [ -z "$value" ]; then
         print_error "$error_msg"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
     return 0
@@ -795,6 +808,7 @@ assert_contains() {
     
     if [[ ! "$haystack" =~ $needle ]]; then
         print_error "$error_msg"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
     return 0
@@ -809,6 +823,7 @@ assert_exit_code() {
     
     if [ "$expected" -ne "$actual" ]; then
         print_error "$error_msg"
+        echo "  Try: make help for usage, and check the values shown above"
         return 1
     fi
     return 0
@@ -848,6 +863,7 @@ print_error_detailed() {
     local link="${4:-}"
     
     echo -e "${RED}✗ ERROR${NC}: $message" >&2
+    echo "  Try: make help for usage, and check the values shown above"
     echo "" >&2
     
     if [ -n "$context" ]; then
@@ -869,6 +885,7 @@ print_error_detailed() {
 
 # Print error with command suggestion
 # Usage: print_error_with_command "message" "command"
+echo "  Try: make help for usage, and check the values shown above"
 # Example:
 #   print_error_with_command \
 #       "Configuration file not found" \
@@ -878,6 +895,7 @@ print_error_with_command() {
     local command="$2"
     
     echo -e "${RED}✗ ERROR${NC}: $message" >&2
+    echo "  Try: make help for usage, and check the values shown above"
     echo "" >&2
     echo "Try running:" >&2
     echo "  ${BLUE}$command${NC}" >&2
@@ -886,6 +904,7 @@ print_error_with_command() {
 
 # Print error with multiple options
 # Usage: print_error_with_options "message" "option1" "option2" "option3"
+echo "  Try: make help for usage, and check the values shown above"
 # Example:
 #   print_error_with_options \
 #       "No terminal emulator found" \
@@ -897,6 +916,7 @@ print_error_with_options() {
     shift
     
     echo -e "${RED}✗ ERROR${NC}: $message" >&2
+    echo "  Try: make help for usage, and check the values shown above"
     echo "" >&2
     echo "Try one of these:" >&2
     for option in "$@"; do
@@ -918,6 +938,7 @@ print_error_missing_prereq() {
     local link="${3:-}"
     
     echo -e "${RED}✗ ERROR${NC}: $tool is not installed" >&2
+    echo "  Try: make help for usage, and check the values shown above"
     echo "" >&2
     echo "Context: This script requires $tool to function" >&2
     echo "" >&2
@@ -933,6 +954,7 @@ print_error_missing_prereq() {
 
 # Print error for invalid input with examples
 # Usage: print_error_invalid_input "input" "field_name" "valid_example1" "valid_example2"
+echo "  Try: make help for usage, and check the values shown above"
 # Example:
 #   print_error_invalid_input \
 #       "v1.0" \
@@ -945,6 +967,7 @@ print_error_invalid_input() {
     shift 2
     
     echo -e "${RED}✗ ERROR${NC}: Invalid $field_name: $input" >&2
+    echo "  Try: make help for usage, and check the values shown above"
     echo "" >&2
     echo "Valid examples:" >&2
     for example in "$@"; do

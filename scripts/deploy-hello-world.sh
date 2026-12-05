@@ -48,6 +48,7 @@ generate_hello_world_html() {
     # Check if template exists
     if [ ! -f "$template_file" ]; then
         print_error "Template file not found: $template_file"
+        echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     
@@ -137,12 +138,14 @@ main() {
     # Generate HTML
     if ! generate_hello_world_html; then
         print_error "Failed to generate HTML"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         exit 1
     fi
     
     # Deploy to workstation
     if ! deploy_to_workstation; then
         print_error "Failed to deploy to workstation"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         exit 1
     fi
     

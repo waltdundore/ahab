@@ -54,6 +54,7 @@ source "$SCRIPT_DIR/../lib/colors.sh"
     else
         mv "$file.bak" "$file"
         print_error "Fix failed: $file"
+        echo "  Let's figure this out — Check: docker compose ps and docker compose logs"
         return 1
     fi
 }
@@ -85,6 +86,7 @@ main() {
         return 0
     else
         print_error "$failed files failed to fix"
+        echo "  Check: docker compose ps and docker compose logs"
         return 1
     fi
 }

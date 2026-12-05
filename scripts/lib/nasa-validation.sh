@@ -23,6 +23,7 @@ validate_nasa_rule_1() {
     # Check for goto statements (exclude comments and strings)
     if grep -n "goto\|setjmp\|longjmp" "$file" 2>/dev/null | grep -v "#.*goto\|#.*setjmp\|#.*longjmp" | grep -v "echo.*goto\|echo.*setjmp\|echo.*longjmp" >/dev/null; then
         print_error "Rule #1 violation in $file: goto/setjmp/longjmp found"
+        echo "  No worries — Try: make help for usage, and check the values shown above"
         violations=$((violations + 1))
     fi
     
@@ -42,6 +43,7 @@ validate_nasa_rule_2() {
     # Check for unbounded while loops (exclude test strings and comments)
     if grep -n "while true\|while \[\[ true \]\]\|while \[ true \]" "$file" | grep -v "create_test_file\|#.*while true" >/dev/null 2>&1; then
         print_error "Rule #2 violation in $file: unbounded while loop found"
+        echo "  Try: make help for usage, and check the values shown above"
         grep -n "while true\|while \[\[ true \]\]\|while \[ true \]" "$file" | grep -v "create_test_file\|#.*while true" | head -3
         violations=$((violations + 1))
     fi
@@ -73,6 +75,7 @@ validate_nasa_rule_4() {
             
             if [ "$func_length" -gt 60 ]; then
                 print_error "Rule #4 violation in $file:$line_num: function '$func_name' is $func_length lines (max: 60)"
+                echo "  Try: make help for usage, and check the values shown above"
                 violations=$((violations + 1))
             fi
         done < <(get_shell_function_lengths "$file")
@@ -162,6 +165,7 @@ validate_nasa_file() {
         print_success "✓ $file: NASA compliant"
     else
         print_error "✗ $file: $file_violations violations"
+        echo "  Try: make help for usage, and check the values shown above"
     fi
     
     return $file_violations

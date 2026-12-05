@@ -33,6 +33,7 @@ main() {
     
     if [ -z "$module_name" ]; then
         print_error "Module name is required"
+        echo "  No worries — Try: make install MODULES=core"
         show_usage
         exit 1
     fi

@@ -110,6 +110,7 @@ main() {
         return 0
     else
         print_error "$failed files failed to fix"
+        echo "  No worries — Try: make help to list available commands"
         return 1
     fi
 }

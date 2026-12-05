@@ -107,6 +107,16 @@ network-switches-test:
 install:
 	$(call SHOW_SECTION,Ahab - Install)
 	@if [ -n "$(MODULES)" ]; then \
+		for m in $(MODULES); do \
+			if [ ! -f "modules/$$m/module.yml" ]; then \
+				echo "❌ Unknown module: $$m"; \
+				echo "Valid modules: $$(for d in modules/*/; do [ -f "$$d/module.yml" ] && basename "$$d"; done | tr '\n' ' ')"; \
+				exit 1; \
+			fi; \
+		done; \
+		echo "✅ MODULES validated: $(MODULES)"; \
+	fi
+	@if [ -n "$(MODULES)" ]; then \
 		echo "Workstation + Modules: $(MODULES)"; \
 	else \
 		echo "Workstation only"; \

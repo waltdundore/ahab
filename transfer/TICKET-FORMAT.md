@@ -1,0 +1,68 @@
+# Helpdesk ticket format — dundore estate (canonical, 2026-12-04/05)
+
+Source of truth: the `file-tickets.sh` block pasted by the operator (markers
+`claude:*`) and the house style of today's `[AUDIT]`/`[gitops]`/`[PM]`/`[auditor-test]`
+tickets. One queue: helpdesk.dundore.net (Zammad 7.3). No tickets/ files, no
+todo.md rows, no chat-only asks.
+
+## Title
+
+`<marker-or-lane> <one-line problem statement>`
+
+- Prefix with your lane marker so duplicates are visible in the list:
+  `[claude:<slug>]`, `[gitops]`, `[AUDIT <date>]`, `[PM <date>]`, `[auditor-test]`,
+  `[walt:<slug>]`, `[todo:<ID>]`, or `<repo>:` for repo-scoped findings.
+- State the problem, not the category: "prod/dev trunks diverged — ff-only
+  promotion impossible" beats "git issue".
+- If it supersedes or duplicates another ticket, say so IN the title:
+  `[MERGED into <id>] ...`.
+
+## Body — written for the human who will execute it
+
+Three things, in this order:
+
+1. **What is going on.** 2–6 lines of context: what was observed, where, when,
+   by whom, and why it matters (which law/plan rule it breaks). Cite exact
+   measurements — command output lines, file:line, counts, dates. No envelope
+   headers (TO/REPO/REF); those belong in chat messages between agents, not in
+   tickets.
+2. **What needs to change.** The decision (yes/no questions numbered) or the
+   fix in one or two sentences. If it needs a decision, ask it explicitly.
+3. **Exactly how.** Complete, copy-pasteable commands — 2-space indent, full
+   paths, no `...`, no shorthand. State which host/account runs each command.
+   End with:
+
+   ```
+   Verify: <exact command> -> <exact expected output>
+   ```
+
+   and, where relevant, a `Not covered:` / risk note stating what this ticket
+   deliberately does NOT include.
+
+## Filing mechanics (Zammad 7.3 API, from the PM box)
+
+- Token: `~/.config/dundore/zammad_claude_api_token` (claude@dundore.net) can
+  create tickets; `zammad_api_token` (walt@dundore.org) is read-limited.
+- POST `/api/v1/tickets` REQUIRES `group_id: 1` and `customer_id` (else 422).
+- States: new=1 open=2 pending reminder=3 closed=4 merged=5 pending close=6.
+  The claude token may set 4; state 5 (merged) is rejected — mark duplicates
+  with a `[MERGED into <id>]` title and close with state 4.
+- `/articles` endpoints are blocked for both tokens: you cannot read or add
+  notes via API. Correct an existing ticket by PUT `/api/v1/tickets/<id>`
+  with `{"text": "..."}` (replaces body) or `{"title": "..."}`.
+- Idempotency: the sanctioned path is `file-tickets.sh` on a host with
+  /nas/secrets (`hd() { python3 scripts/helpdesk.py new --marker ... --title ...
+  --body @-; }` — every write idempotent on its marker). Direct API filings
+  must check the queue for an existing marker/title first.
+
+## Example (abridged from the canonical block)
+
+```
+Kuma has 0 notification channels (F6): name the alert target
+
+Every Kuma monitor, including the new "openbao unsealed" and "geekend", alerts
+no one.
+Decide the target (email address, ntfy topic, Matrix room, ...); the value goes
+in OpenBao or /nas/secrets, git carries only the reference. Claude wires it on
+the answer.
+```

@@ -17,7 +17,7 @@ check_force_flag "$@"
 
 print_section "Fixing Duplicate Color Definitions"
 
-# Simple approach: just update the most problematic files
+# Simple approach: update the most problematic files
 fix_test_file() {
     local file="$1"
     

@@ -24,7 +24,7 @@ init_counters
 # Path to check (default to current directory)
 CHECK_PATH="${1:-.}"
 
-# Minimum lines to consider as duplicate (avoid flagging trivial duplicates)
+# Minimum lines to consider as duplicate (avoid flagging minor duplicates)
 MIN_DUPLICATE_LINES=5
 
 print_section "Duplicate Code Detection Check"

@@ -322,7 +322,7 @@ test_slack_token() {
     
     ((TESTS_RUN++))
     
-    # Use clearly fake test pattern that won't trigger GitHub detection
+    # Use a fake test pattern that won't trigger GitHub detection
     local test_secret="TEST_SLACK_TOKEN_NOT_REAL"
     create_test_file "slack_token.py" "# Bad: hardcoded Slack token
 SLACK_TOKEN = \"${test_secret}\"
@@ -344,7 +344,7 @@ test_stripe_key() {
     
     ((TESTS_RUN++))
     
-    # Use clearly fake test pattern that won't trigger GitHub detection
+    # Use a fake test pattern that won't trigger GitHub detection
     local test_secret="EXAMPLE_NOT_REAL_STRIPE_KEY_FOR_TESTING"
     create_test_file "stripe_key.js" "// Bad: hardcoded Stripe key
 const stripeKey = \"${test_secret}\";

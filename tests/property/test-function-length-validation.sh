@@ -304,12 +304,12 @@ test_function_way_over_limit() {
 }
 
 test_function_61_lines() {
-    print_section "Test 8: Function with 61 lines (just over limit) (should fail)"
+    print_section "Test 8: Function with 61 lines (slightly over limit) (should fail)"
     
     ((TESTS_RUN++))
     
     local func_content
-    func_content=$(generate_function_with_lines "just_over_limit" 61)
+    func_content=$(generate_function_with_lines "slightly_over_limit" 61)
     
     create_test_file "function_61_lines.sh" "$func_content"
     

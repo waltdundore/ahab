@@ -62,7 +62,7 @@ while IFS= read -r -d '' script; do
     # This is harder to detect reliably, so we focus on common patterns
     if grep -n "^[[:space:]]*[a-z_][a-z0-9_]*[[:space:]]*$" "$script" 2>/dev/null | grep -v "^[[:space:]]*#" >/dev/null; then
         # This might be a function call without checking return value
-        # But it's hard to distinguish from variable assignments, so we just warn
+        # But it's hard to distinguish from variable assignments, so we only warn
         print_info "Potential unchecked function calls in $script (manual review recommended)"
     fi
     

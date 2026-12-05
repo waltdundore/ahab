@@ -360,7 +360,11 @@ audit_dismissive_language() {
     local scripts_with_dismissive=0
     
     while IFS= read -r script; do
-        if file_contains "$script" "just\|simply\|obviously\|clearly\|trivial"; then
+        # Word boundaries: match the dismissive WORDS in prose, not substrings
+        # inside identifiers or CSS (justify-content contains "just"; measured
+        # false positive on tests/{integration,integration,e2e,lib} fixtures,
+        # 2026-12-05). \b is GNU grep BRE word boundary.
+        if file_contains "$script" "\bjust\b\|\bsimply\b\|\bobviously\b\|\bclearly\b\|\btrivial\b"; then
             ((scripts_with_dismissive++)) || true
             echo -e "${YELLOW}  Dismissive language in: $script${NC}"
         fi

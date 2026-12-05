@@ -377,6 +377,13 @@ audit:
 	@echo "   Purpose: Audit code for accountability and empathy standards"
 	@bash scripts/audit-accountability.sh
 
+.PHONY: audit-deps
+audit-deps:
+	$(call SHOW_SECTION,Running Dependency Minimization Audit)
+	@echo "→ Running: bash scripts/audit-dependencies.sh"
+	@echo "   Purpose: Verify the Make-only, minimal-dependencies principle (NASA Rule 4)"
+	@bash scripts/audit-dependencies.sh
+
 # ==============================================================================
 # Secrets Management Commands
 # ==============================================================================

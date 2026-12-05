@@ -68,6 +68,13 @@ audit_empathetic_language() {
     local script_path="$1"
     local script_name="${script_path##*/}"
     
+    # Skip validation-system scripts (self-reference: they cannot be expected to
+    # contain the phrases they grep for). Same convention as audit_bounded_loops.
+    if [[ "$script_name" == audit-* ]] || [[ "$script_name" == *"audit-common.sh"* ]]; then
+        check_pass "$script_name: Validation script (skipped)"
+        return
+    fi
+    
     echo "→ Checking for empathetic language in $script_name..."
     if grep -q "frustrating\|Let's figure this out\|No worries\|That's okay\|We'll help\|Don't worry" "$script_path"; then
         check_pass "$script_name: Contains empathetic language"
@@ -176,7 +183,12 @@ find_files_excluding() {
     local pattern="$1"
     local exclude_pattern="$2"
     
-    find . -name "$pattern" -type f | grep -v "$exclude_pattern" || true
+    # The validation system itself is excluded from scan sets: it is meta-tooling,
+    # and content checks that scan it produce self-referential results (the audit
+    # scripts contain the very patterns they grep for). Same convention as the
+    # audit_bounded_loops skip.
+    local full_exclude="${exclude_pattern}\|./scripts/audit-\|./scripts/lib/audit-common"
+    find . -name "$pattern" -type f | grep -v "$full_exclude" || true
 }
 
 # Count lines in file safely

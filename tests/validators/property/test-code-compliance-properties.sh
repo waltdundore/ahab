@@ -28,7 +28,7 @@ NC='\033[0m'
 report_test_error() {
     echo -e "${RED}✗${NC} $1"
     echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
-    ((FAILURES++))
+    FAILURES=$(( FAILURES + 1 ))
 }
 
 report_test_success() {
@@ -271,7 +271,7 @@ test_property_direct_vagrant_fails() {
         # Verify validator failed
         if [ $exit_code -eq 0 ]; then
             report_test_error "Iteration $i: Validator should have failed for direct vagrant/ansible command"
-            ((iteration_failures++))
+            iteration_failures=$(( iteration_failures + 1 ))
         fi
         
         cleanup_test_env
@@ -314,7 +314,7 @@ test_property_python_not_docker_fails() {
         # Verify validator failed
         if [ $exit_code -eq 0 ]; then
             report_test_error "Iteration $i: Validator should have failed for Python not in Docker"
-            ((iteration_failures++))
+            iteration_failures=$(( iteration_failures + 1 ))
         fi
         
         cleanup_test_env
@@ -357,7 +357,7 @@ test_property_cd_commands_fail() {
         # Verify validator failed
         if [ $exit_code -eq 0 ]; then
             report_test_error "Iteration $i: Validator should have failed for cd commands"
-            ((iteration_failures++))
+            iteration_failures=$(( iteration_failures + 1 ))
         fi
         
         cleanup_test_env
@@ -418,7 +418,7 @@ test_property_valid_code_passes() {
         # Verify validator passed
         if [ $exit_code -ne 0 ]; then
             report_test_error "Iteration $i: Validator should have passed for valid code (type: $code_type)"
-            ((iteration_failures++))
+            iteration_failures=$(( iteration_failures + 1 ))
         fi
         
         cleanup_test_env
@@ -475,7 +475,7 @@ test_property_mixed_code_fails() {
         # Verify validator failed
         if [ $exit_code -eq 0 ]; then
             report_test_error "Iteration $i: Validator should have failed for mixed code with violations"
-            ((iteration_failures++))
+            iteration_failures=$(( iteration_failures + 1 ))
         fi
         
         cleanup_test_env

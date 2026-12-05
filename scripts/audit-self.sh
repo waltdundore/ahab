@@ -80,11 +80,11 @@ audit_script_quality() {
     local compliant_count=0
     
     while IFS= read -r script; do
-        ((script_count++))
+        script_count=$(( script_count + 1 ))
         
         # Check for strict error handling
         if grep -q "set -euo pipefail" "$script"; then
-            ((compliant_count++))
+            compliant_count=$(( compliant_count + 1 ))
         else
             echo -e "${YELLOW}  Missing strict error handling: $script${NC}"
         fi
@@ -113,11 +113,11 @@ audit_documentation_quality() {
     local outdated_files=0
     
     while IFS= read -r file; do
-        ((doc_files++))
+        doc_files=$(( doc_files + 1 ))
         
         # Check for placeholder content
         if grep -qi "TODO\|FIXME\|PLACEHOLDER" "$file"; then
-            ((outdated_files++))
+            outdated_files=$(( outdated_files + 1 ))
             echo -e "${YELLOW}  Contains placeholders: $file${NC}"
         fi
     done < <(find . -name "*.md" -type f | grep -v ".git")
@@ -148,7 +148,7 @@ audit_security_posture() {
         
         while IFS= read -r file; do
             if grep -qi "$secret_patterns" "$file" 2>/dev/null; then
-                ((secrets_found++))
+                secrets_found=$(( secrets_found + 1 ))
                 echo -e "${RED}  Potential secret in: $file${NC}"
             fi
         done < <(find . -type f -name "*.sh" -o -name "*.yml" -o -name "*.yaml" | grep -v ".git")
@@ -164,7 +164,7 @@ audit_security_posture() {
     local executable_count=0
     while IFS= read -r script; do
         if [ -x "$script" ]; then
-            ((executable_count++))
+            executable_count=$(( executable_count + 1 ))
         fi
     done < <(find scripts -name "*.sh" -type f)
     

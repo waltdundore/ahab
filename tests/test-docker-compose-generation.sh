@@ -45,7 +45,7 @@ TEST_MODULE="apache"
 # ==============================================================================
 
 run_test() {
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
 }
 
 print_test() {
@@ -54,12 +54,12 @@ print_test() {
 
 print_pass() {
     print_success "PASS: $1"
-    ((TESTS_PASSED++))
+    TESTS_PASSED=$(( TESTS_PASSED + 1 ))
 }
 
 print_fail() {
     print_error "FAIL: $1"
-    ((TESTS_FAILED++))
+    TESTS_FAILED=$(( TESTS_FAILED + 1 ))
 }
 
 cleanup() {

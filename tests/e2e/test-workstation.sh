@@ -120,63 +120,50 @@ start_workstation() {
     return 0
 }
 
+# NASA Rule 4 (bounded, short functions): the per-tool and per-repo checks
+# below are the same shape, so they live in helpers instead of being
+# inlined seven times (the inlined form exceeded the 60-line function cap
+# when guidance lines were added — CI red, 2026-12-05).
+check_tool_in_vm() {
+    local display_name="$1" version_cmd="$2"
+    if ! vagrant ssh -c "$version_cmd" >/dev/null 2>&1; then
+        print_error "$display_name not installed in VM"
+        print_info "The bootstrap script may have failed."
+        return 1
+    fi
+    print_success "$display_name installed"
+    return 0
+}
+
+check_repo_in_vm() {
+    local repo_name="$1" guidance="${2:-}"
+    if ! vagrant ssh -c "test -d ~/git/$repo_name" 2>/dev/null; then
+        print_error "$repo_name repository not cloned"
+        [ -n "$guidance" ] && echo "  Try: $guidance"
+        return 1
+    fi
+    print_success "$repo_name cloned"
+    return 0
+}
+
 verify_installation() {
     print_info "Verifying workstation setup..."
     echo ""
-    
+
     # NASA Rule 5: Multiple assertions
     print_info "Checking installed tools..."
-    
-    if ! vagrant ssh -c "git --version" >/dev/null 2>&1; then
-        print_error "Git not installed in VM"
-        print_info "The bootstrap script may have failed."
-        return 1
-    fi
-    print_success "Git installed"
-    
-    if ! vagrant ssh -c "ansible --version" >/dev/null 2>&1; then
-        print_error "Ansible not installed in VM"
-        print_info "The bootstrap script may have failed."
-        return 1
-    fi
-    print_success "Ansible installed"
-    
-    if ! vagrant ssh -c "vagrant --version" >/dev/null 2>&1; then
-        print_error "Vagrant not installed in VM"
-        print_info "The bootstrap script may have failed."
-        return 1
-    fi
-    print_success "Vagrant installed"
-    
-    if ! vagrant ssh -c "VBoxManage --version" >/dev/null 2>&1; then
-        print_error "VirtualBox not installed in VM"
-        print_info "The bootstrap script may have failed."
-        return 1
-    fi
-    print_success "VirtualBox installed"
-    
+    check_tool_in_vm "Git" "git --version" || return 1
+    check_tool_in_vm "Ansible" "ansible --version" || return 1
+    check_tool_in_vm "Vagrant" "vagrant --version" || return 1
+    check_tool_in_vm "VirtualBox" "VBoxManage --version" || return 1
+
     echo ""
     print_info "Checking cloned repositories..."
-    
-    if ! vagrant ssh -c "test -d ~/git/ahab" 2>/dev/null; then
-        print_error "ahab repository not cloned"
-        return 1
-    fi
-    print_success "ahab cloned"
-    
-    if ! vagrant ssh -c "test -d ~/git/ahab-config" 2>/dev/null; then
-        print_error "ahab-config repository not cloned"
-        return 1
-    fi
-    print_success "ahab-config cloned"
-    
-    if ! vagrant ssh -c "test -d ~/git/ahab-inventory" 2>/dev/null; then
-        print_error "ahab-inventory repository not cloned"
-        echo "  Try: clone the ahab-inventory repository into the VM home (see the ahab-config README for the URL)"
-        return 1
-    fi
-    print_success "ahab-inventory cloned"
-    
+    check_repo_in_vm "ahab" || return 1
+    check_repo_in_vm "ahab-config" || return 1
+    check_repo_in_vm "ahab-inventory" \
+        "clone the ahab-inventory repository into the VM home (see the ahab-config README for the URL)" || return 1
+
     echo ""
     print_success "All verifications passed"
     return 0

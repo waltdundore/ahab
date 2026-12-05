@@ -43,24 +43,24 @@ check_security() {
         else
             echo "✗ FAIL: Security pattern violations found"
             echo "  Run 'make test-security' for details"
-            ((ERRORS++))
+            ERRORS=$(( ERRORS + 1 ))
         fi
     else
         echo "⚠ WARNING: Improved security validation script not found"
         echo "  Falling back to basic checks..."
         
         if ! check_hardcoded_secrets; then
-            ((ERRORS++))
+            ERRORS=$(( ERRORS + 1 ))
         fi
         
         echo ""
         if ! check_command_injection; then
-            ((ERRORS++))
+            ERRORS=$(( ERRORS + 1 ))
         fi
         
         echo ""
         if ! check_privileged_containers; then
-            ((ERRORS++))
+            ERRORS=$(( ERRORS + 1 ))
         fi
     fi
     echo ""
@@ -76,17 +76,17 @@ main() {
     echo ""
     
     # Run all checks and count errors
-    check_rule_s10_zero_warnings || ((ERRORS++))
+    check_rule_s10_zero_warnings || ERRORS=$(( ERRORS + 1 ))
     echo ""
-    check_rule_s2_bounded_loops || ((ERRORS++))
+    check_rule_s2_bounded_loops || ERRORS=$(( ERRORS + 1 ))
     echo ""
-    check_rule_s7_return_values || ((ERRORS++))
+    check_rule_s7_return_values || ERRORS=$(( ERRORS + 1 ))
     echo ""
-    check_rule_s4_function_length || ((ERRORS++))
+    check_rule_s4_function_length || ERRORS=$(( ERRORS + 1 ))
     echo ""
-    check_ansible_playbooks || ((ERRORS++))
+    check_ansible_playbooks || ERRORS=$(( ERRORS + 1 ))
     echo ""
-    check_makefile || ((ERRORS++))
+    check_makefile || ERRORS=$(( ERRORS + 1 ))
     echo ""
     check_security
     

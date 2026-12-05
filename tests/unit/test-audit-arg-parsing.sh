@@ -142,11 +142,11 @@ main() {
     local failed=0
     
     # Run tests
-    test_help_flag || ((failed++))
-    test_quick_mode || ((failed++))
-    test_output_format || ((failed++))
-    test_invalid_argument || ((failed++))
-    test_argument_combinations || ((failed++))
+    test_help_flag || failed=$(( failed + 1 ))
+    test_quick_mode || failed=$(( failed + 1 ))
+    test_output_format || failed=$(( failed + 1 ))
+    test_invalid_argument || failed=$(( failed + 1 ))
+    test_argument_combinations || failed=$(( failed + 1 ))
     
     # Report results
     echo ""

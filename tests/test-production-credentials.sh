@@ -220,7 +220,7 @@ test_production_templates_exist() {
     else
         print_error "ansible.cfg.production template missing"
         echo "  Let's figure this out — Try: vagrant status, then vagrant up if the VM is halted"
-        ((missing++))
+        missing=$(( missing + 1 ))
     fi
     
     if [ -f "$REPO_ROOT/inventory/production.template" ]; then
@@ -228,7 +228,7 @@ test_production_templates_exist() {
     else
         print_error "production.template inventory missing"
         echo "  Try: vagrant status, then vagrant up if the VM is halted"
-        ((missing++))
+        missing=$(( missing + 1 ))
     fi
     
     if [ $missing -eq 0 ]; then
@@ -257,7 +257,7 @@ test_gitignore_configured() {
         print_success "ansible.cfg is in .gitignore"
     else
         print_warning "ansible.cfg should be in .gitignore"
-        ((missing++))
+        missing=$(( missing + 1 ))
     fi
     
     if grep -q "^\.vault_pass$" "$REPO_ROOT/.gitignore" 2>/dev/null || \
@@ -265,7 +265,7 @@ test_gitignore_configured() {
         print_success ".vault_pass is in .gitignore"
     else
         print_warning ".vault_pass should be in .gitignore"
-        ((missing++))
+        missing=$(( missing + 1 ))
     fi
     
     if grep -q "^inventory/production$" "$REPO_ROOT/.gitignore" 2>/dev/null || \
@@ -273,7 +273,7 @@ test_gitignore_configured() {
         print_success "inventory/production is in .gitignore"
     else
         print_warning "inventory/production should be in .gitignore"
-        ((missing++))
+        missing=$(( missing + 1 ))
     fi
     
     if [ $missing -eq 0 ]; then
@@ -300,15 +300,15 @@ main() {
     local failed=0
     
     # Run tests
-    test_production_templates_exist || ((failed++))
+    test_production_templates_exist || failed=$(( failed + 1 ))
     test_gitignore_configured || true  # Warnings only
     test_ansible_cfg_exists || true  # Not a failure if not configured
-    test_ansible_cfg_valid || ((failed++))
+    test_ansible_cfg_valid || failed=$(( failed + 1 ))
     test_inventory_exists || true  # Not a failure if not configured
-    test_ansible_connection || ((failed++))
-    test_ansible_become || ((failed++))
-    test_sudo_configuration || ((failed++))
-    test_vault_configuration || ((failed++))
+    test_ansible_connection || failed=$(( failed + 1 ))
+    test_ansible_become || failed=$(( failed + 1 ))
+    test_sudo_configuration || failed=$(( failed + 1 ))
+    test_vault_configuration || failed=$(( failed + 1 ))
     
     # Report results
     echo ""

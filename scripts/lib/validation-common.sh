@@ -26,8 +26,8 @@ add_validator_result() {
     VALIDATOR_STATUS+=("$status")
     
     case "$status" in
-        "FAIL") ((TOTAL_ERRORS++)) ;;
-        "WARN") ((TOTAL_WARNINGS++)) ;;
+        "FAIL") TOTAL_ERRORS=$(( TOTAL_ERRORS + 1 )) ;;
+        "WARN") TOTAL_WARNINGS=$(( TOTAL_WARNINGS + 1 )) ;;
     esac
 }
 
@@ -93,10 +93,10 @@ generate_validation_summary() {
     # Count results
     for status in "${VALIDATOR_STATUS[@]}"; do
         case "$status" in
-            "PASS") ((passed++)) ;;
-            "FAIL") ((failed++)) ;;
-            "WARN") ((warnings++)) ;;
-            "SKIP") ((skipped++)) ;;
+            "PASS") passed=$(( passed + 1 )) ;;
+            "FAIL") failed=$(( failed + 1 )) ;;
+            "WARN") warnings=$(( warnings + 1 )) ;;
+            "SKIP") skipped=$(( skipped + 1 )) ;;
         esac
     done
     

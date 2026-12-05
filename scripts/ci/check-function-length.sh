@@ -52,7 +52,7 @@ while IFS= read -r -d '' script; do
     
     line_num=0
     while IFS= read -r line; do
-        ((line_num++))
+        line_num=$(( line_num + 1 ))
         
         # Check for function definition
         if [[ $line =~ ^[[:space:]]*([a-zA-Z_][a-zA-Z0-9_]*)[[:space:]]*\(\)[[:space:]]*\{ ]] || \
@@ -69,7 +69,7 @@ while IFS= read -r -d '' script; do
             brace_count=1
         elif [ "$in_function" = true ]; then
             # Count lines in function
-            ((function_line_count++))
+            function_line_count=$(( function_line_count + 1 ))
             
             # Count braces to find end of function
             open_braces=$(echo "$line" | tr -cd '{' | wc -c)

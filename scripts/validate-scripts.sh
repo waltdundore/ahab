@@ -52,19 +52,19 @@ for script in "$SCRIPT_DIR"/*.sh "$CONTROL_DIR"/bootstrap.sh; do
             echo -e "${RED}✗ Syntax error${NC}"
             echo "  No worries — Try: make help to list available commands"
             bash -n "$script"
-            ((ERRORS++))
+            ERRORS=$(( ERRORS + 1 ))
         fi
         
         # Check executable
         if [ ! -x "$script" ]; then
             echo -e "    ${YELLOW}⚠ Not executable${NC}"
-            ((WARNINGS++))
+            WARNINGS=$(( WARNINGS + 1 ))
         fi
         
         # Check shebang
         if ! head -1 "$script" | grep -q '^#!/'; then
             echo -e "    ${YELLOW}⚠ Missing shebang${NC}"
-            ((WARNINGS++))
+            WARNINGS=$(( WARNINGS + 1 ))
         fi
     fi
 done
@@ -93,19 +93,19 @@ for script in "$SCRIPT_DIR"/*.py; do
             echo -e "${RED}✗ Syntax error${NC}"
             echo "  Try: make help to list available commands"
             python3 -m py_compile "$script"
-            ((ERRORS++))
+            ERRORS=$(( ERRORS + 1 ))
         fi
         
         # Check executable
         if [ ! -x "$script" ]; then
             echo -e "    ${YELLOW}⚠ Not executable${NC}"
-            ((WARNINGS++))
+            WARNINGS=$(( WARNINGS + 1 ))
         fi
         
         # Check shebang
         if ! head -1 "$script" | grep -q '^#!/'; then
             echo -e "    ${YELLOW}⚠ Missing shebang${NC}"
-            ((WARNINGS++))
+            WARNINGS=$(( WARNINGS + 1 ))
         fi
     fi
 done
@@ -124,7 +124,7 @@ echo -n "  Checking for potential unquoted variables ... "
 if grep -r '\$[A-Z_]\+[^"{}]' "$SCRIPT_DIR"/*.sh 2>/dev/null | grep -v '^\s*#' | grep -v 'if \[\[' > /dev/null; then
     echo -e "${YELLOW}⚠ Found some${NC}"
     echo "    (This is a basic check - manual review recommended)"
-    ((WARNINGS++))
+    WARNINGS=$(( WARNINGS + 1 ))
 else
     echo -e "${GREEN}✓${NC}"
 fi
@@ -139,14 +139,14 @@ for script in "$SCRIPT_DIR"/*.sh; do
                 echo -e "${YELLOW}⚠ Missing in some scripts${NC}"
             fi
             echo "    - $(basename "$script")"
-            ((missing_set_e++))
+            missing_set_e=$(( missing_set_e + 1 ))
         fi
     fi
 done
 if [ $missing_set_e -eq 0 ]; then
     echo -e "${GREEN}✓${NC}"
 else
-    ((WARNINGS++))
+    WARNINGS=$(( WARNINGS + 1 ))
 fi
 
 # Check for proper error handling

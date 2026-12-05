@@ -45,7 +45,7 @@ run_documentation_validator() {
         if [ ! -f "$doc" ]; then
             print_error "Missing required documentation: $doc"
             echo "  Try: make help for usage, and check the values shown above"
-            ((errors++))
+            errors=$(( errors + 1 ))
         else
             print_success "Found: $doc"
         fi
@@ -66,7 +66,7 @@ run_code_compliance_validator() {
     print_info "Running shellcheck validation..."
     if ! find scripts/ -name "*.sh" -exec shellcheck {} \;; then
         print_error "Shellcheck validation failed"
-        ((errors++))
+        errors=$(( errors + 1 ))
     else
         print_success "Shellcheck validation passed"
     fi
@@ -78,7 +78,7 @@ run_code_compliance_validator() {
         if ! head -1 "$script" | grep -q "^#!/"; then
             print_error "Missing shebang in: $script"
             echo "  Try: make help for usage, and check the values shown above"
-            ((bad_shebangs++))
+            bad_shebangs=$(( bad_shebangs + 1 ))
         fi
     done < <(find scripts/ -name "*.sh" -print0)
     
@@ -87,7 +87,7 @@ run_code_compliance_validator() {
     else
         print_error "$bad_shebangs scripts missing shebangs"
         echo "  Try: make help for usage, and check the values shown above"
-        ((errors++))
+        errors=$(( errors + 1 ))
     fi
     
     return $errors
@@ -107,7 +107,7 @@ run_security_validator() {
         print_success "No hardcoded secrets found"
     else
         print_error "Hardcoded secrets detected"
-        ((errors++))
+        errors=$(( errors + 1 ))
     fi
     
     # Check for root containers
@@ -117,7 +117,7 @@ run_security_validator() {
     else
         print_error "Root containers detected"
         echo "  Try: make help for usage, and check the values shown above"
-        ((errors++))
+        errors=$(( errors + 1 ))
     fi
     
     return $errors
@@ -146,7 +146,7 @@ run_dependencies_validator() {
         else
             print_warning "Missing optional tool: $tool"
             if [ "$strict_mode" = "true" ]; then
-                ((errors++))
+                errors=$(( errors + 1 ))
             fi
         fi
     done
@@ -172,7 +172,7 @@ run_integration_validator() {
         else
             print_error "Make target '$target' is invalid"
             echo "  Try: make help for usage, and check the values shown above"
-            ((errors++))
+            errors=$(( errors + 1 ))
         fi
     done
     

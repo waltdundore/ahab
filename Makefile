@@ -10,7 +10,7 @@
 # Include safety system (optional - for advanced safety checks)
 -include docs/development/Makefile.safety
 
-.PHONY: help install clean status ssh test test-security test-security-standards test-integration-simple test-os-journey test-apache-docker test-os-versions verify-install shellcheck-baseline test-refs test-nasa audit bootstrap check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
+.PHONY: all help install clean status ssh test test-security test-security-standards test-integration-simple test-os-journey test-apache-docker test-os-versions verify-install shellcheck-baseline test-refs test-nasa test-unit test-property audit bootstrap check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
 
 # `make help` derives its list from the target lines themselves: every target
 # carrying a `## ` comment, in every makefile make read ($(MAKEFILE_LIST) —
@@ -169,16 +169,21 @@ clean: ## Destroy the workstation VM and remove .vagrant
 # Testing Commands
 # ==============================================================================
 
-test: ## Run the local suite: nasa, security standards, integration, refs, accountability audit
+test: ## Run the local suite: nasa, security standards, integration, refs, unit, accountability audit
 	$(call SHOW_SECTION,Running Ahab Test Suite)
 	@echo "This runs:"
 	@echo "  1. NASA Power of 10 standards validation"
 	@echo "  2. Security standards validation"
 	@echo "  3. Simple integration tests (no VM required)"
 	@echo "  4. Reference integrity (Makefile + playbooks point at real files/targets)"
-	@echo "  5. Accountability audit (ticket 24329: a gate nobody runs normalizes ignoring red)"
+	@echo "  5. Unit test suite (tests/unit/) — ticket 24317"
+	@echo "  6. Accountability audit (ticket 24329: a gate nobody runs normalizes ignoring red)"
 	@echo ""
-	@if $(MAKE) test-nasa && $(MAKE) test-security-standards && $(MAKE) test-integration-simple && $(MAKE) test-refs && $(MAKE) audit; then \
+	@echo "NOTE: the property suite (tests/property/) is NOT gated here — 3 suites are"
+	@echo "      honest reds pending product/policy decisions (see 'make test-property')."
+	@echo "      Run it on demand: make test-property"
+	@echo ""
+	@if $(MAKE) test-nasa && $(MAKE) test-security-standards && $(MAKE) test-integration-simple && $(MAKE) test-refs && $(MAKE) test-unit && $(MAKE) audit; then \
 		echo ""; \
 		echo "=========================================="; \
 		echo "✅ All Tests Passed"; \
@@ -228,6 +233,41 @@ test-integration-simple: ## Run the simple integration tests (no VM required)
 		echo "✅ Simple integration tests passed"; \
 	else \
 		echo "⚠ No simple integration tests found"; \
+	fi
+
+test-unit: ## Run the unit test suite (tests/unit/) — ticket 24317
+	$(call SHOW_SECTION,Running Unit Test Suite)
+	@echo "→ Running: tests/unit/test-*.sh"
+	@echo "   Purpose: Unit tests for the dependency-audit tooling + script-usage policy"
+	@fail=0; \
+	for t in tests/unit/test-*.sh; do \
+		echo "  → $$t"; \
+		bash "$$t" || fail=1; \
+	done; \
+	if [ $$fail -eq 0 ]; then \
+		echo "✅ Unit suite passed"; \
+	else \
+		echo "❌ Unit suite: one or more failures"; exit 1; \
+	fi
+
+test-property: ## Run the property test suite (tests/property/) — ticket 24312
+	$(call SHOW_SECTION,Running Property Test Suite)
+	@echo "→ Running: tests/property/test-*.sh"
+	@echo "   Purpose: Property tests for ci-cd-enforcement + dependency-minimization"
+	@echo "   NOTE: 3 suites are honest reds pending a product/policy decision (not regressions):"
+	@echo "     - test-documentation-location : policy contradicts DOCUMENTATION_MAP (docs/ is the technical-doc home; docs/archive/ is intentional per AGENTS.md)"
+	@echo "     - test-inventory-make-commands : BLUEPRINT D-41 — inventory-* targets never implemented"
+	@echo "     - test-parnas-principle        : BLUEPRINT D-29 — ahab.conf absent (M1 prerequisite)"
+	@fail=0; \
+	for t in tests/property/test-*.sh; do \
+		case "$$t" in *.example) continue;; esac; \
+		echo "  → $$t"; \
+		bash "$$t" || fail=1; \
+	done; \
+	if [ $$fail -eq 0 ]; then \
+		echo "✅ Property suite passed"; \
+	else \
+		echo "❌ Property suite: failures above (3 are documented reds — see NOTE)"; exit 1; \
 	fi
 
 test-os-journey: ## Run the OS install-journey integration test (VM-based; needs a running VM)

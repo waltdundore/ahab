@@ -90,7 +90,7 @@ run_check_on_directory() {
 test_dockerfile_no_user() {
     print_section "Test 1: Dockerfile without USER directive (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -108,11 +108,11 @@ CMD ["python", "app.py"]
     if run_check_on_directory; then
         print_error "False negative: missed Dockerfile without USER directive"
         echo "  That's okay — Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected missing USER directive"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -120,7 +120,7 @@ CMD ["python", "app.py"]
 test_dockerfile_explicit_root() {
     print_section "Test 2: Dockerfile with explicit USER root (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -140,11 +140,11 @@ CMD ["python", "app.py"]
     if run_check_on_directory; then
         print_error "False negative: missed explicit USER root"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected explicit USER root"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -152,7 +152,7 @@ CMD ["python", "app.py"]
 test_dockerfile_root_uid() {
     print_section "Test 3: Dockerfile with USER 0 (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -172,11 +172,11 @@ CMD ["python", "app.py"]
     if run_check_on_directory; then
         print_error "False negative: missed USER 0 (root UID)"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected USER 0 (root UID)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -188,7 +188,7 @@ CMD ["python", "app.py"]
 test_dockerfile_with_nonroot_user() {
     print_section "Test 4: Dockerfile with non-root USER (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -208,12 +208,12 @@ CMD ["python", "app.py"]
     
     if run_check_on_directory; then
         print_success "Correctly identified non-root USER"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged non-root USER"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -221,7 +221,7 @@ CMD ["python", "app.py"]
 test_dockerfile_with_named_user() {
     print_section "Test 5: Dockerfile with named non-root user (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -240,12 +240,12 @@ CMD ["python", "app.py"]
     
     if run_check_on_directory; then
         print_success "Correctly identified named non-root user"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged named non-root user"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -253,7 +253,7 @@ CMD ["python", "app.py"]
 test_dockerfile_with_uid_gid() {
     print_section "Test 6: Dockerfile with UID:GID (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -272,12 +272,12 @@ CMD ["python", "app.py"]
     
     if run_check_on_directory; then
         print_success "Correctly identified non-root UID:GID"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged non-root UID:GID"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -289,7 +289,7 @@ CMD ["python", "app.py"]
 test_compose_user_root() {
     print_section "Test 7: docker-compose with user: root (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -306,11 +306,11 @@ services:
     if run_check_on_directory; then
         print_error "False negative: missed user: root in compose"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected user: root in compose"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -318,7 +318,7 @@ services:
 test_compose_user_zero() {
     print_section "Test 8: docker-compose with user: 0 (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -335,11 +335,11 @@ services:
     if run_check_on_directory; then
         print_error "False negative: missed user: 0 in compose"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected user: 0 in compose"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -347,7 +347,7 @@ services:
 test_compose_user_zero_colon_zero() {
     print_section "Test 9: docker-compose with user: 0:0 (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -364,11 +364,11 @@ services:
     if run_check_on_directory; then
         print_error "False negative: missed user: 0:0 in compose"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected user: 0:0 in compose"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -380,7 +380,7 @@ services:
 test_compose_nonroot_user() {
     print_section "Test 10: docker-compose with non-root user (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -396,12 +396,12 @@ services:
     
     if run_check_on_directory; then
         print_success "Correctly identified non-root user in compose"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged non-root user in compose"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -409,7 +409,7 @@ services:
 test_compose_no_user_specified() {
     print_section "Test 11: docker-compose without user specified (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -426,11 +426,11 @@ services:
     
     if run_check_on_directory; then
         print_success "Correctly handled compose without user directive"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_warning "Compose without user directive flagged (acceptable - relies on Dockerfile)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -442,7 +442,7 @@ services:
 test_compose_privileged_mode() {
     print_section "Test 12: docker-compose with privileged: true (warning)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -461,11 +461,11 @@ services:
     # (it's a valid use case for hardware access)
     if run_check_on_directory; then
         print_success "Correctly handled privileged mode (warning only)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_warning "Privileged mode caused failure (acceptable - security concern)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -473,7 +473,7 @@ services:
 test_multiple_dockerfiles() {
     print_section "Test 13: Multiple Dockerfiles, one with root (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -492,11 +492,11 @@ CMD ["python", "app.py"]
     if run_check_on_directory; then
         print_error "False negative: missed bad Dockerfile among multiple files"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected bad Dockerfile among multiple files"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -504,7 +504,7 @@ CMD ["python", "app.py"]
 test_empty_dockerfile() {
     print_section "Test 14: Empty Dockerfile (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -513,11 +513,11 @@ test_empty_dockerfile() {
     
     if run_check_on_directory; then
         print_success "Correctly handled empty Dockerfile"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_warning "Empty Dockerfile flagged (acceptable)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -525,7 +525,7 @@ test_empty_dockerfile() {
 test_dockerfile_with_comments() {
     print_section "Test 15: Dockerfile with USER in comments (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -541,11 +541,11 @@ CMD ["python", "app.py"]
     if run_check_on_directory; then
         print_error "False negative: missed Dockerfile with commented USER"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected missing USER (comments don't count)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -553,7 +553,7 @@ CMD ["python", "app.py"]
 test_multistage_dockerfile() {
     print_section "Test 16: Multi-stage Dockerfile with USER in final stage (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Clean test directory
     rm -rf "$TEST_DIR"/*
@@ -577,12 +577,12 @@ CMD ["python", "app.py"]
     
     if run_check_on_directory; then
         print_success "Correctly identified USER in multi-stage Dockerfile"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged multi-stage Dockerfile with USER"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -592,7 +592,7 @@ CMD ["python", "app.py"]
 #------------------------------------------------------------------------------
 
 # Test case generators for iteration tests
-test_dockerfile_no_user() {
+gen_dockerfile_no_user() {
     local iteration=$1
     create_dockerfile "Dockerfile" "FROM alpine:latest
 RUN apk add --no-cache python3
@@ -601,9 +601,9 @@ CMD [\"python3\", \"-m\", \"http.server\"]
     if run_check_on_directory; then
         print_error "Iteration $iteration: False negative on missing USER"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
     else
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     fi
 }
 
@@ -617,9 +617,9 @@ CMD [\"python3\", \"-m\", \"http.server\"]
     if run_check_on_directory; then
         print_error "Iteration $iteration: False negative on USER root"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
     else
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     fi
 }
 
@@ -633,11 +633,11 @@ USER appuser
 CMD [\"python3\", \"-m\", \"http.server\"]
 "
     if run_check_on_directory; then
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     else
         print_error "Iteration $iteration: False positive on non-root USER"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
     fi
 }
 
@@ -653,13 +653,13 @@ services:
     if run_check_on_directory; then
         print_error "Iteration $iteration: False negative on compose user: root"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
     else
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     fi
 }
 
-test_compose_nonroot_user() {
+gen_compose_nonroot_user() {
     local iteration=$1
     local uid=$((1000 + RANDOM % 1000))
     create_compose_file "docker-compose.yml" "version: '3.8'
@@ -670,11 +670,11 @@ services:
     command: sleep infinity
 "
     if run_check_on_directory; then
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     else
         print_error "Iteration $iteration: False positive on compose non-root user"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
     fi
 }
 
@@ -690,9 +690,9 @@ services:
     if run_check_on_directory; then
         print_error "Iteration $iteration: False negative on compose user: 0"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
     else
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     fi
 }
 
@@ -704,18 +704,18 @@ run_iteration_tests() {
         print_info "Completed $iteration/$MIN_ITERATIONS iterations..."
     fi
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     rm -rf "$TEST_DIR"/*
     
     # Generate random test case
     local test_type=$((RANDOM % 10))
     
     case $test_type in
-        0|1) test_dockerfile_no_user "$iteration" ;;
+        0|1) gen_dockerfile_no_user "$iteration" ;;
         2)   test_dockerfile_root_user "$iteration" ;;
         3|4) test_dockerfile_nonroot_user "$iteration" ;;
         5|6) test_compose_root_user "$iteration" ;;
-        7|8) test_compose_nonroot_user "$iteration" ;;
+        7|8) gen_compose_nonroot_user "$iteration" ;;
         9)   test_compose_uid_zero "$iteration" ;;
     esac
 }

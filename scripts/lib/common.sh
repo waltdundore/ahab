@@ -53,7 +53,7 @@ load_config() {
         
         # Move up one directory
         search_dir="$(dirname "$search_dir")"
-        ((depth++))
+        depth=$(( depth + 1 ))
         
         # Stop if we've reached root
         if [ "$search_dir" = "/" ]; then
@@ -464,7 +464,7 @@ check_prerequisites() {
         else
             print_error "$cmd not installed"
             echo "  Try: make help for usage, and check the values shown above"
-            ((missing++))
+            missing=$(( missing + 1 ))
         fi
     done
     

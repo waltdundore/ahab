@@ -123,7 +123,7 @@ main() {
     for demo in "${demos[@]}"; do
         echo ""
         if ! "$demo"; then
-            ((failed_demos++))
+            failed_demos=$(( failed_demos + 1 ))
         fi
     done
     

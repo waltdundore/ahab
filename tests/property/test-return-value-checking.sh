@@ -115,7 +115,7 @@ run_check_on_file() {
 test_make_with_if_check() {
     print_section "Test 1: make command with if check (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "checked_make_if.sh" '
 if make test; then
@@ -128,11 +128,11 @@ fi
     
     if run_check_on_file "checked_make_if.sh"; then
         print_success "Correctly identified checked make command with if"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged properly checked make command"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -140,7 +140,7 @@ fi
 test_make_with_and_operator() {
     print_section "Test 2: make command with && operator (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "checked_make_and.sh" '
 make build && echo "Build successful"
@@ -148,11 +148,11 @@ make build && echo "Build successful"
     
     if run_check_on_file "checked_make_and.sh"; then
         print_success "Correctly identified checked make command with &&"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged properly checked make command"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -160,7 +160,7 @@ make build && echo "Build successful"
 test_make_with_or_operator() {
     print_section "Test 3: make command with || operator (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "checked_make_or.sh" '
 make test || exit 1
@@ -168,11 +168,11 @@ make test || exit 1
     
     if run_check_on_file "checked_make_or.sh"; then
         print_success "Correctly identified checked make command with ||"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged properly checked make command"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -180,7 +180,7 @@ make test || exit 1
 test_git_with_if_check() {
     print_section "Test 4: git command with if check (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "checked_git_if.sh" '
 if git pull origin main; then
@@ -193,12 +193,12 @@ fi
     
     if run_check_on_file "checked_git_if.sh"; then
         print_success "Correctly identified checked git command with if"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged properly checked git command"
         echo "  No worries — Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -206,7 +206,7 @@ fi
 test_git_with_and_operator() {
     print_section "Test 5: git command with && operator (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "checked_git_and.sh" '
 git commit -m "Update" && git push origin main
@@ -214,12 +214,12 @@ git commit -m "Update" && git push origin main
     
     if run_check_on_file "checked_git_and.sh"; then
         print_success "Correctly identified checked git command with &&"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged properly checked git command"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -227,7 +227,7 @@ git commit -m "Update" && git push origin main
 test_command_with_or_true() {
     print_section "Test 6: Command with || true (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "checked_or_true.sh" '
 make clean || true
@@ -235,12 +235,12 @@ make clean || true
     
     if run_check_on_file "checked_or_true.sh"; then
         print_success "Correctly identified command with || true"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged command with || true"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -252,7 +252,7 @@ make clean || true
 test_unchecked_make_command() {
     print_section "Test 7: Unchecked make command (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "unchecked_make.sh" '
 make test
@@ -261,11 +261,11 @@ echo "Continuing regardless of test result"
     
     if run_check_on_file "unchecked_make.sh"; then
         print_error "False negative: missed unchecked make command"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected unchecked make command"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -273,7 +273,7 @@ echo "Continuing regardless of test result"
 test_unchecked_git_command() {
     print_section "Test 8: Unchecked git command (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "unchecked_git.sh" '
 git pull origin main
@@ -283,11 +283,11 @@ echo "Pulled code"
     if run_check_on_file "unchecked_git.sh"; then
         print_error "False negative: missed unchecked git command"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected unchecked git command"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -295,7 +295,7 @@ echo "Pulled code"
 test_multiple_unchecked_commands() {
     print_section "Test 9: Multiple unchecked commands (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "multiple_unchecked.sh" '
 make clean
@@ -306,11 +306,11 @@ make test
     if run_check_on_file "multiple_unchecked.sh"; then
         print_error "False negative: missed multiple unchecked commands"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected multiple unchecked commands"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -318,7 +318,7 @@ make test
 test_unchecked_in_function() {
     print_section "Test 10: Unchecked command in function (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "unchecked_in_function.sh" '
 deploy() {
@@ -330,11 +330,11 @@ deploy() {
     if run_check_on_file "unchecked_in_function.sh"; then
         print_error "False negative: missed unchecked command in function"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected unchecked command in function"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -346,7 +346,7 @@ deploy() {
 test_make_in_subshell() {
     print_section "Test 11: make in subshell with check (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "make_subshell.sh" '
 result=$(make test && echo "pass" || echo "fail")
@@ -355,11 +355,11 @@ echo "Result: $result"
     
     if run_check_on_file "make_subshell.sh"; then
         print_success "Correctly handled make in subshell"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_warning "May have flagged make in subshell (acceptable)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -367,7 +367,7 @@ echo "Result: $result"
 test_make_with_pipe() {
     print_section "Test 12: make with pipe (edge case)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "make_pipe.sh" '
 make test | tee test.log
@@ -377,11 +377,11 @@ make test | tee test.log
     # This should ideally be flagged
     if run_check_on_file "make_pipe.sh"; then
         print_warning "Pipe may hide return value (implementation dependent)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Correctly detected potential issue with piped command"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -389,18 +389,18 @@ make test | tee test.log
 test_empty_file() {
     print_section "Test 13: Empty file (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "empty.sh" ''
     
     if run_check_on_file "empty.sh"; then
         print_success "Correctly handled empty file"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged empty file"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -408,7 +408,7 @@ test_empty_file() {
 test_comments_only() {
     print_section "Test 14: File with comments only (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "comments_only.sh" '
 # This is a comment
@@ -418,11 +418,11 @@ test_comments_only() {
     
     if run_check_on_file "comments_only.sh"; then
         print_success "Correctly handled comments"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_warning "May flag commented commands (known limitation)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -430,7 +430,7 @@ test_comments_only() {
 test_make_in_if_condition() {
     print_section "Test 15: make in if condition (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "make_if_condition.sh" '
 if make build; then
@@ -441,11 +441,11 @@ fi
     # The first make is checked, but the second make inside the if is not
     if run_check_on_file "make_if_condition.sh"; then
         print_warning "May not catch unchecked make inside if block"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Detected unchecked make inside if block"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -461,7 +461,7 @@ run_iteration_tests() {
         print_info "Completed $iteration/$MIN_ITERATIONS iterations..."
     fi
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Generate random test case
     local test_type=$((RANDOM % 6))
@@ -475,10 +475,10 @@ if make test; then
 fi
 '
             if run_check_on_file "iter_${iteration}_checked_if.sh"; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on checked make"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
         1)
@@ -487,11 +487,11 @@ fi
 make build && echo "Built"
 '
             if run_check_on_file "iter_${iteration}_checked_and.sh"; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on checked make"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
         2)
@@ -500,10 +500,10 @@ make build && echo "Built"
 git pull || exit 1
 '
             if run_check_on_file "iter_${iteration}_checked_or.sh"; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on checked git"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
         3)
@@ -515,9 +515,9 @@ echo "Done"
             if run_check_on_file "iter_${iteration}_unchecked_make.sh"; then
                 print_error "Iteration $iteration: False negative on unchecked make"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             else
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
         4)
@@ -528,9 +528,9 @@ echo "Committed"
 '
             if run_check_on_file "iter_${iteration}_unchecked_git.sh"; then
                 print_error "Iteration $iteration: False negative on unchecked git"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             else
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
         5)
@@ -539,11 +539,11 @@ echo "Committed"
 make clean || true
 '
             if run_check_on_file "iter_${iteration}_or_true.sh"; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on || true"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
     esac

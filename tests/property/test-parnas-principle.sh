@@ -132,7 +132,7 @@ check_file_sources_config() {
 test_module_registry_is_single_source() {
     print_section "Test 1: MODULE_REGISTRY.yml is single source for modules"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # The key test: look for hardcoded module lists (arrays or case statements)
     # that enumerate multiple modules without reading from registry
@@ -152,24 +152,24 @@ test_module_registry_is_single_source() {
         # Look for hardcoded module arrays or lists
         if grep -E "modules=\(.*apache.*mysql|apache.*php.*mysql|mysql.*apache.*php" "$file" 2>/dev/null | grep -v "^\s*#" > /dev/null; then
             print_warning "Hardcoded module list in: $(basename "$file")"
-            ((violations++))
+            violations=$(( violations + 1 ))
         fi
         
         # Look for case statements with multiple modules hardcoded
         if grep -E "case.*apache\|mysql\|php|case.*mysql\|apache" "$file" 2>/dev/null | grep -v "^\s*#" > /dev/null; then
             print_warning "Hardcoded module case statement in: $(basename "$file")"
-            ((violations++))
+            violations=$(( violations + 1 ))
         fi
     done < <(find "$PROJECT_ROOT" -type f \( -name "*.sh" -o -name "*.py" -o -name "Makefile*" \) 2>/dev/null)
     
     if [ $violations -eq 0 ]; then
         print_success "No hardcoded module lists found - registry is single source"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Found $violations hardcoded module lists"
         echo "  No worries — Try: vagrant status, then vagrant up if the VM is halted"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -177,7 +177,7 @@ test_module_registry_is_single_source() {
 test_config_is_single_source_for_os() {
     print_section "Test 2: ahab.conf is single source for OS versions"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Look for hardcoded OS version numbers (not variable references)
     local violations=0
@@ -196,18 +196,18 @@ test_config_is_single_source_for_os() {
         # But allow variable usage like $FEDORA_VERSION
         if grep -E "FEDORA_VERSION=[0-9]+|DEBIAN_VERSION=[0-9]+|UBUNTU_VERSION=[0-9]+" "$file" 2>/dev/null | grep -v "^\s*#" > /dev/null; then
             print_warning "Hardcoded OS version assignment in: $(basename "$file")"
-            ((violations++))
+            violations=$(( violations + 1 ))
         fi
     done < <(find "$PROJECT_ROOT" -type f \( -name "*.sh" -o -name "*.py" -o -name "Makefile*" -o -name "Vagrantfile*" \) 2>/dev/null)
     
     if [ $violations -eq 0 ]; then
         print_success "No hardcoded OS versions found - ahab.conf is single source"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Found $violations hardcoded OS version assignments"
         echo "  Try: vagrant status, then vagrant up if the VM is halted"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -225,25 +225,25 @@ test_scripts_source_config() {
             continue
         fi
         
-        ((TESTS_RUN++))
-        ((scripts_checked++))
+        TESTS_RUN=$(( TESTS_RUN + 1 ))
+        scripts_checked=$(( scripts_checked + 1 ))
         
         if check_file_sources_config "$script"; then
             print_success "$(basename "$script") properly sources config"
-            ((TESTS_PASSED++))
+            TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         else
             print_error "$(basename "$script") uses config variables without sourcing ahab.conf"
             echo "  Try: vagrant status, then vagrant up if the VM is halted"
-            ((TESTS_FAILED++))
+            TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             all_passed=false
         fi
     done < <(find "$PROJECT_ROOT" -name "*.sh" -type f 2>/dev/null)
     
     # If no scripts were checked, that's still a pass
     if [ $scripts_checked -eq 0 ]; then
-        ((TESTS_RUN++))
+        TESTS_RUN=$(( TESTS_RUN + 1 ))
         print_success "No non-test scripts found (or all scripts properly source config)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     fi
     
     $all_passed
@@ -252,7 +252,7 @@ test_scripts_source_config() {
 test_no_hardcoded_module_lists() {
     print_section "Test 4: No hardcoded module lists in code"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Look for patterns that suggest hardcoded module lists
     # e.g., case statements with module names, arrays of modules
@@ -268,18 +268,18 @@ test_no_hardcoded_module_lists() {
         # Look for case statements with module patterns
         if grep -q "apache.*mysql.*php\|mysql.*apache.*php" "$file" 2>/dev/null; then
             print_warning "Possible hardcoded module list in: $file"
-            ((violations++))
+            violations=$(( violations + 1 ))
         fi
     done < <(find "$PROJECT_ROOT" -type f \( -name "*.sh" -o -name "*.py" -o -name "Makefile*" \) 2>/dev/null)
     
     if [ $violations -eq 0 ]; then
         print_success "No hardcoded module lists found"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Found $violations potential hardcoded module lists"
         echo "  Try: vagrant status, then vagrant up if the VM is halted"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -287,7 +287,7 @@ test_no_hardcoded_module_lists() {
 test_no_hardcoded_os_versions() {
     print_section "Test 5: No hardcoded OS version numbers in code"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Look for hardcoded version numbers (e.g., "fedora:43", "debian/13")
     local violations=0
@@ -301,18 +301,18 @@ test_no_hardcoded_os_versions() {
         # Look for hardcoded OS versions
         if grep -E "fedora[:/]4[0-9]|debian[:/]1[0-9]|ubuntu[:/]2[0-9]\." "$file" 2>/dev/null | grep -v "^\s*#" > /dev/null; then
             print_warning "Possible hardcoded OS version in: $file"
-            ((violations++))
+            violations=$(( violations + 1 ))
         fi
     done < <(find "$PROJECT_ROOT" -type f \( -name "*.sh" -o -name "*.py" -o -name "Makefile*" -o -name "Vagrantfile*" \) 2>/dev/null)
     
     if [ $violations -eq 0 ]; then
         print_success "No hardcoded OS versions found"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Found $violations potential hardcoded OS versions"
         echo "  Try: vagrant status, then vagrant up if the VM is halted"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -320,7 +320,7 @@ test_no_hardcoded_os_versions() {
 test_registry_completeness() {
     print_section "Test 6: MODULE_REGISTRY.yml contains all referenced modules"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Find all module references in the codebase
     local referenced_modules
@@ -343,12 +343,12 @@ test_registry_completeness() {
     
     if $all_in_registry; then
         print_success "All referenced modules are in registry"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Some referenced modules missing from registry"
         echo "  Try: vagrant status, then vagrant up if the VM is halted"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -356,7 +356,7 @@ test_registry_completeness() {
 test_config_completeness() {
     print_section "Test 7: ahab.conf contains all OS alternatives"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Check that config file has entries for all major OS families
     local required_vars=("FEDORA_VERSION" "DEBIAN_VERSION" "UBUNTU_VERSION")
@@ -372,11 +372,11 @@ test_config_completeness() {
     
     if $all_present; then
         print_success "All OS version variables present in ahab.conf"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Some OS version variables missing from ahab.conf"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -391,7 +391,7 @@ run_iteration_tests() {
     # Each iteration verifies the property with different random checks
     # This simulates property-based testing by varying the inputs
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Randomly check one of several aspects (simplified for speed)
     local check_type=$((RANDOM % 2))
@@ -400,17 +400,17 @@ run_iteration_tests() {
         0)
             # Check that MODULE_REGISTRY.yml exists and is readable
             if [ -r "$MODULE_REGISTRY" ]; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
         1)
             # Check that ahab.conf exists and is readable
             if [ -r "$CONFIG_FILE" ]; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
     esac
@@ -476,8 +476,17 @@ main() {
     fi
     
     if [ ! -f "$CONFIG_FILE" ]; then
+        # ahab.conf lives OUTSIDE the repo (operator-local config). Its
+        # absence is a REGISTERED, tracked product gap — BLUEPRINT D-29
+        # ("ahab.conf absent (43 tracked files cite the last one)"), an M1
+        # prerequisite — not a regression and not a test bug. The config
+        # single-source property this test verifies is therefore NOT EVALUABLE
+        # until ahab.conf exists. Fail loudly but ACCURATELY (the prior
+        # "Try: vagrant status" message was nonsense for a config-file check).
         print_error "ahab.conf not found at: $CONFIG_FILE"
-        echo "  Try: vagrant status, then vagrant up if the VM is halted"
+        echo "  This is a registered gap (BLUEPRINT D-29, M1 prerequisite), not a regression."
+        echo "  The config single-source property is not evaluable until ahab.conf exists."
+        echo "  Tracked: see BLUEPRINT.md D-29; do not treat as a new failure."
         exit 1
     fi
     

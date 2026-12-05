@@ -92,7 +92,7 @@ apply_fix() {
             rm -f "$file.bak"
         fi
         
-        ((FIXES_APPLIED++))
+        FIXES_APPLIED=$(( FIXES_APPLIED + 1 ))
         echo ""
     fi
 }
@@ -210,7 +210,7 @@ GITHUB_USER=$(get_config "GITHUB_USER" "waltdundore")' "$script"
                     rm -f "$script.bak"
                 fi
                 
-                ((FIXES_APPLIED++))
+                FIXES_APPLIED=$(( FIXES_APPLIED + 1 ))
             fi
         fi
     done < <(find scripts/ -name "*.sh" -type f -print0 2>/dev/null || true)

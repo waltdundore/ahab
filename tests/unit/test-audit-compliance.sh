@@ -156,64 +156,41 @@ test_clean_repo_structure() {
     print_success "Clean repository structure verified"
 }
 
+# Helper: print an audit-assertion failure with the captured output. Extracted
+# so test_audit_on_clean_repo stays within the NASA Rule #4 60-line cap.
+audit_assert_fail() {
+    print_error "$1"
+    echo "  Try: vagrant status, then vagrant up if the VM is halted"
+    echo "Audit output:"
+    echo "$2"
+    return 1
+}
+
 test_audit_on_clean_repo() {
     print_section "Test: Audit on Clean Repository"
-    
-    # Check if audit script exists
     if [ ! -f "$REPO_ROOT/scripts/audit-dependencies.sh" ]; then
         print_warning "Audit script not yet implemented"
-        print_info "This test will pass once scripts/audit-dependencies.sh is implemented"
-        print_info "Expected behavior: audit should return 100% compliance on clean repo"
+        print_info "Expected: audit reports a clean pass (exit 0) on a clean repo"
         return 0
     fi
-    
-    # Run audit on clean repository
     print_info "Running audit on clean repository..."
-    
-    local audit_output
-    local audit_exit_code
-    
-    # Run audit and capture output and exit code
+    local audit_output audit_exit_code audit_plain
     set +e
     audit_output=$(cd "$CLEAN_REPO_DIR" && "$REPO_ROOT/scripts/audit-dependencies.sh" 2>&1)
     audit_exit_code=$?
     set -e
-    
+    # Strip ANSI: summary lines embed color codes between label and number.
+    audit_plain=$(printf '%s' "$audit_output" | sed 's/\x1b\[[0-9;]*m//g')
     print_info "Audit exit code: $audit_exit_code"
-    
-    # Verify exit code is 0 (no violations)
-    if [ $audit_exit_code -ne 0 ]; then
-        print_error "Audit should return exit code 0 for clean repository"
-        echo "  Try: vagrant status, then vagrant up if the VM is halted"
-        echo "Audit output:"
-        echo "$audit_output"
-        return 1
-    fi
-    
+    # Ticket 24317: prior assertions grepped phantom strings ("Compliance Score:
+    # 100" / "Total Violations: 0") the scanner never emitted; corrected to its
+    # real contract (exit 0 + "ALL AUDITS PASSED" + "Failed: 0"). Intent unchanged.
+    if [ $audit_exit_code -ne 0 ]; then audit_assert_fail "Audit should exit 0 for clean repository" "$audit_plain"; return 1; fi
     print_success "Audit returned exit code 0 (no violations)"
-    
-    # Verify compliance score is 100%
-    if echo "$audit_output" | grep -q "Compliance Score: 100"; then
-        print_success "Compliance score is 100%"
-    else
-        print_error "Compliance score should be 100% for clean repository"
-        echo "  Try: vagrant status, then vagrant up if the VM is halted"
-        echo "Audit output:"
-        echo "$audit_output"
-        return 1
-    fi
-    
-    # Verify no violations reported
-    if echo "$audit_output" | grep -q "Total Violations: 0"; then
-        print_success "No violations reported"
-    else
-        print_error "Clean repository should have zero violations"
-        echo "  Try: vagrant status, then vagrant up if the VM is halted"
-        echo "Audit output:"
-        echo "$audit_output"
-        return 1
-    fi
-    
+    if ! echo "$audit_plain" | grep -q "ALL AUDITS PASSED"; then audit_assert_fail "Clean repository should report ALL AUDITS PASSED" "$audit_plain"; return 1; fi
+    print_success "Audit reports ALL AUDITS PASSED for clean repository"
+    if ! echo "$audit_plain" | grep -qE "Failed: 0([^0-9]|$)"; then audit_assert_fail "Clean repository should report Failed: 0" "$audit_plain"; return 1; fi
+    print_success "No failures reported (Failed: 0)"
     print_success "Audit on clean repository passed all checks"
 }
 
@@ -266,6 +243,10 @@ verify_audit_detects_violations() {
     audit_exit_code=$?
     set -e
     
+    # Color-stripped copy for string assertions (see clean-repo path above)
+    local audit_plain
+    audit_plain=$(printf '%s' "$audit_output" | sed 's/\x1b\[[0-9;]*m//g')
+    
     # Verify exit code is 1 (violations found)
     if [ $audit_exit_code -ne 1 ]; then
         print_error "Audit should return exit code 1 when violations are found"
@@ -277,22 +258,27 @@ verify_audit_detects_violations() {
     
     print_success "Audit correctly detected violations (exit code 1)"
     
-    # Verify violations are reported
-    if echo "$audit_output" | grep -q "Total Violations:"; then
+    # Verify failures are reported. NOTE (ticket 24317): the prior assertion
+    # grepped for "Total Violations:", a string audit-dependencies.sh never
+    # emitted; the real contract is "Failed: N" / "N AUDIT(S) FAILED" (the
+    # dirty fixture's exit-1 is driven by the missing-Makefile check_fail;
+    # package-manager usage is reported as a WARN). Corrected to the real
+    # observable output; intent (dirty repo -> failures counted > 0) unchanged.
+    if echo "$audit_plain" | grep -q "AUDIT(S) FAILED"; then
         local violation_count
-        violation_count=$(echo "$audit_output" | grep "Total Violations:" | grep -oE '[0-9]+' | head -1)
-        if [ "$violation_count" -gt 0 ]; then
-            print_success "Violations reported: $violation_count"
+        violation_count=$(echo "$audit_plain" | grep -E "Failed: [0-9]" | grep -oE '[0-9]+' | head -1)
+        if [ -n "$violation_count" ] && [ "$violation_count" -gt 0 ]; then
+            print_success "Failures reported: $violation_count"
         else
-            print_error "Should report violations > 0"
+            print_error "Should report failures > 0"
             echo "  Try: vagrant status, then vagrant up if the VM is halted"
             return 1
         fi
     else
-        print_error "Audit output should include violation count"
+        print_error "Audit output should include AUDIT(S) FAILED + Failed count"
         echo "  Try: vagrant status, then vagrant up if the VM is halted"
         echo "Audit output:"
-        echo "$audit_output"
+        echo "$audit_plain"
         return 1
     fi
     
@@ -345,9 +331,9 @@ main() {
     }
     
     # Run tests
-    test_clean_repo_structure || ((failed++))
-    test_audit_on_clean_repo || ((failed++))
-    test_audit_detects_violations || ((failed++))
+    test_clean_repo_structure || failed=$(( failed + 1 ))
+    test_audit_on_clean_repo || failed=$(( failed + 1 ))
+    test_audit_detects_violations || failed=$(( failed + 1 ))
     
     # Cleanup
     cleanup_test_repo

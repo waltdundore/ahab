@@ -28,7 +28,7 @@ NC='\033[0m'
 report_test_error() {
     echo -e "${RED}✗${NC} $1"
     echo "  Let's figure this out — Try: make test, or run this file directly: bash <path>"
-    ((FAILURES++))
+    FAILURES=$(( FAILURES + 1 ))
 }
 
 report_test_success() {
@@ -162,7 +162,7 @@ test_property_orchestrator_executes_all_validators() {
         for validator_name in "${validator_names[@]}"; do
             if ! echo "$output" | grep -q "Running: $validator_name"; then
                 report_test_error "Iteration $i: Validator $validator_name was not executed"
-                ((iteration_failures++))
+                iteration_failures=$(( iteration_failures + 1 ))
                 all_executed=false
                 break
             fi
@@ -172,7 +172,7 @@ test_property_orchestrator_executes_all_validators() {
             # Verify report was generated
             if [ ! -f "pre-release-report.txt" ]; then
                 report_test_error "Iteration $i: Report was not generated"
-                ((iteration_failures++))
+                iteration_failures=$(( iteration_failures + 1 ))
             fi
         fi
         
@@ -232,7 +232,7 @@ test_property_orchestrator_fails_on_validator_failure() {
         # Verify orchestrator failed
         if [ $exit_code -eq 0 ]; then
             report_test_error "Iteration $i: Orchestrator should have failed but passed"
-            ((iteration_failures++))
+            iteration_failures=$(( iteration_failures + 1 ))
         fi
         
         # Cleanup
@@ -286,7 +286,7 @@ test_property_orchestrator_passes_on_all_success() {
         # Verify orchestrator passed
         if [ $exit_code -ne 0 ]; then
             report_test_error "Iteration $i: Orchestrator should have passed but failed (exit code: $exit_code)"
-            ((iteration_failures++))
+            iteration_failures=$(( iteration_failures + 1 ))
         fi
         
         # Cleanup

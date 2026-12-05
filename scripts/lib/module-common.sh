@@ -199,14 +199,14 @@ validate_module_for_release() {
             check_pass "Required file exists: $file"
         else
             check_fail "Missing required file: $file"
-            ((errors++))
+            errors=$(( errors + 1 ))
         fi
     done
     
     # Check for placeholder content
     if grep -r "PLACEHOLDER\|TODO\|FIXME" "$module_dir" >/dev/null 2>&1; then
         check_fail "Module contains placeholder content"
-        ((errors++))
+        errors=$(( errors + 1 ))
     else
         check_pass "No placeholder content found"
     fi

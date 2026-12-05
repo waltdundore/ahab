@@ -51,7 +51,7 @@ MISSING_PREREQS=0
 if ! command -v vagrant &> /dev/null; then
     echo -e "${RED}✗ Vagrant not found${NC}"
     echo "  Install: https://www.vagrantup.com/downloads"
-    ((MISSING_PREREQS++))
+    MISSING_PREREQS=$(( MISSING_PREREQS + 1 ))
 else
     echo -e "${GREEN}✓ Vagrant installed${NC}"
 fi
@@ -60,7 +60,7 @@ fi
 if ! command -v VBoxManage &> /dev/null; then
     echo -e "${RED}✗ VirtualBox not found${NC}"
     echo "  Install: https://www.virtualbox.org/wiki/Downloads"
-    ((MISSING_PREREQS++))
+    MISSING_PREREQS=$(( MISSING_PREREQS + 1 ))
 else
     echo -e "${GREEN}✓ VirtualBox installed${NC}"
 fi
@@ -70,7 +70,7 @@ if ! command -v ansible &> /dev/null; then
     echo -e "${RED}✗ Ansible not found${NC}"
     echo "  No worries — Try: vagrant status, then vagrant up if the VM is halted"
     echo "  Install: brew install ansible"
-    ((MISSING_PREREQS++))
+    MISSING_PREREQS=$(( MISSING_PREREQS + 1 ))
 else
     echo -e "${GREEN}✓ Ansible installed${NC}"
 fi
@@ -421,7 +421,7 @@ while [ $ATTEMPT -lt $MAX_ATTEMPTS ]; do
     
     echo -n "."
     sleep 2
-    ((ATTEMPT++))
+    ATTEMPT=$(( ATTEMPT + 1 ))
 done
 
 echo ""

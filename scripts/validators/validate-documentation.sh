@@ -187,13 +187,13 @@ check_ahab_docs() {
                 ;;
         esac
         
-        ((checked++))
+        checked=$(( checked + 1 ))
         
         # Check if this is technical documentation
         if is_technical_doc "$file"; then
             report_error "Technical documentation not in ahab/docs/: $file"
             echo "  Move to: ahab/docs/$(basename "$file")"
-            ((errors++))
+            errors=$(( errors + 1 ))
         fi
     done < <(find "$PROJECT_ROOT/ahab" -name "*.md" -type f 2>/dev/null)
     
@@ -220,13 +220,13 @@ check_ahab_gui_docs() {
                     ;;
             esac
             
-            ((checked++))
+            checked=$(( checked + 1 ))
             
             # Check if this is technical documentation
             if is_technical_doc "$file"; then
                 report_error "Technical documentation not in ahab-gui/docs/: $file"
                 echo "  Move to: ahab-gui/docs/$(basename "$file")"
-                ((errors++))
+                errors=$(( errors + 1 ))
             fi
         done < <(find "$PROJECT_ROOT/ahab-gui" -name "*.md" -type f 2>/dev/null)
     fi
@@ -285,7 +285,7 @@ validate_documentation_format() {
             continue
         fi
         
-        ((checked++))
+        checked=$(( checked + 1 ))
         
         # Check for required frontmatter
         if ! has_required_frontmatter "$file"; then
@@ -295,7 +295,7 @@ validate_documentation_format() {
             echo "    **Date**: $(date +%Y-%m-%d)"
             echo "    **Status**: Draft|Active|Deprecated"
             echo "    **Audience**: Users|Developers|Educators|Leaders"
-            ((errors++))
+            errors=$(( errors + 1 ))
         fi
     done < <(find_markdown_files)
     
@@ -317,20 +317,20 @@ validate_cross_references() {
     
     # Check all markdown files for broken links
     while IFS= read -r file; do
-        ((checked++))
+        checked=$(( checked + 1 ))
         
         # Extract all links from file
         while IFS= read -r link; do
             [ -z "$link" ] && continue
             
-            ((links_checked++))
+            links_checked=$(( links_checked + 1 ))
             
             # Check if link is valid
             if ! is_valid_link "$link" "$file"; then
                 report_error "Broken link in $file"
                 echo "  Link: $link"
                 echo "  Target file not found"
-                ((errors++))
+                errors=$(( errors + 1 ))
             fi
         done < <(extract_links "$file")
     done < <(find_markdown_files)
@@ -353,7 +353,7 @@ validate_technical_accuracy() {
     
     # Check for outdated OS version references
     while IFS= read -r file; do
-        ((checked++))
+        checked=$(( checked + 1 ))
         
         # Check for outdated OS versions
         for os_version in "${OUTDATED_OS_VERSIONS[@]}"; do
@@ -363,7 +363,7 @@ validate_technical_accuracy() {
                 for current in "${CURRENT_OS_VERSIONS[@]}"; do
                     echo "    - $current"
                 done
-                ((errors++))
+                errors=$(( errors + 1 ))
             fi
         done
         
@@ -371,14 +371,14 @@ validate_technical_accuracy() {
         if grep -ni "rocky linux" "$file" 2>/dev/null | grep -v "no longer\|deprecated\|removed"; then
             report_warning "Reference to Rocky Linux in $file"
             echo "  Rocky Linux is no longer supported (use Fedora 43, Debian 13, or Ubuntu 24.04)"
-            ((warnings++))
+            warnings=$(( warnings + 1 ))
         fi
         
         # Check for outdated Python versions
         if grep -n "python 3\.[0-9]" "$file" 2>/dev/null | grep -v "3.11\|3.12"; then
             report_warning "Outdated Python version reference in $file"
             echo "  Current Python version: 3.11"
-            ((warnings++))
+            warnings=$(( warnings + 1 ))
         fi
     done < <(find_markdown_files)
     

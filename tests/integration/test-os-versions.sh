@@ -100,25 +100,25 @@ FAILED=0
 
 # Test Debian
 if test_os "debian" "$DEBIAN_VERSION"; then
-    ((PASSED++))
+    PASSED=$(( PASSED + 1 ))
 else
-    ((FAILED++))
+    FAILED=$(( FAILED + 1 ))
 fi
 echo ""
 
 # Test Fedora
 if test_os "fedora" "$FEDORA_VERSION"; then
-    ((PASSED++))
+    PASSED=$(( PASSED + 1 ))
 else
-    ((FAILED++))
+    FAILED=$(( FAILED + 1 ))
 fi
 echo ""
 
 # Test Ubuntu
 if test_os "ubuntu" "$UBUNTU_VERSION"; then
-    ((PASSED++))
+    PASSED=$(( PASSED + 1 ))
 else
-    ((FAILED++))
+    FAILED=$(( FAILED + 1 ))
 fi
 echo ""
 

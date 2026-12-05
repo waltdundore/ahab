@@ -135,7 +135,7 @@ check_required_tools() {
         case "$cmd" in
             "docker")
                 if ! check_docker_running; then
-                    ((missing++))
+                    missing=$(( missing + 1 ))
                 fi
                 ;;
             "shellcheck")
@@ -148,12 +148,12 @@ check_required_tools() {
                     print_success "shellcheck: ShellCheck ${sc_version:-unknown version}"
                 else
                     print_error "shellcheck: Not installed — required by 'make test'; fix: converge playbooks/install-prerequisites.yml"
-                    ((missing++))
+                    missing=$(( missing + 1 ))
                 fi
                 ;;
             *)
                 if ! check_command_version "$cmd"; then
-                    ((missing++))
+                    missing=$(( missing + 1 ))
                 fi
                 ;;
         esac
@@ -172,7 +172,7 @@ check_optional_tools() {
         case "$cmd" in
             *)
                 if ! check_command_version "$cmd"; then
-                    ((warnings++))
+                    warnings=$(( warnings + 1 ))
                 fi
                 ;;
         esac
@@ -196,7 +196,7 @@ check_additional_requirements() {
             print_warning "User in docker group: No"
             echo "  → Add with: sudo usermod -aG docker \$USER"
             echo "  → Then log out and back in"
-            ((warnings++))
+            warnings=$(( warnings + 1 ))
         fi
     fi
     

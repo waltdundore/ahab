@@ -50,7 +50,7 @@ test_credential_file_naming() {
     
     for pattern in "${credential_patterns[@]}"; do
         while IFS= read -r -d '' file; do
-            ((total_files++))
+            total_files=$(( total_files + 1 ))
             
             local filename
             filename=$(basename "$file")
@@ -79,6 +79,26 @@ test_credential_file_naming() {
                 print_debug "✓ Contains template values: $relative_path"
                 continue
             fi
+
+            # Content-aware refinement (ticket 24312): a name-glob hit is not
+            # evidence of a credential FILE. Tools (*.sh) manage credentials
+            # but do not store them — plaintext secrets in script content are
+            # scripts/ci/scan-secrets.sh's job (wired into make test). An
+            # $ANSIBLE_VAULT-encrypted file is the sanctioned encrypted-at-rest
+            # pattern. Anything else must actually contain credential-shaped
+            # values to count as a violation.
+            if [[ "$filename" == *.sh ]]; then
+                print_debug "✓ Script (name match only; content scanned by scan-secrets.sh): $relative_path"
+                continue
+            fi
+            if head -1 "$file" 2>/dev/null | grep -q '^\$ANSIBLE_VAULT'; then
+                print_debug "✓ Encrypted vault (sanctioned pattern): $relative_path"
+                continue
+            fi
+            if ! grep -qiE $'(password|passwd|secret|api[_-]?key|apikey|token|private[_-]?key)[[:space:]]*[:=][[:space:]]*["\']?[A-Za-z0-9+/_=-]{6,}' "$file" 2>/dev/null; then
+                print_debug "✓ No credential-shaped values in content: $relative_path"
+                continue
+            fi
             
             # Check if it's a known safe file
             case "$filename" in
@@ -96,7 +116,7 @@ test_credential_file_naming() {
             print_warning "⚠ Potential credential file not following conventions: $relative_path"
             print_info "  Should be: ${filename}.template or ${filename}.example"
             print_info "  Or add to .gitignore if it's a real credential file"
-            ((violations++))
+            violations=$(( violations + 1 ))
             
         done < <(find "$PROJECT_ROOT" -name "$pattern" -type f -print0 2>/dev/null)
     done
@@ -114,7 +134,7 @@ test_credential_file_naming() {
             if ! grep -q "CHANGE_ME\|TODO\|REPLACE_ME\|EXAMPLE" "$PROJECT_ROOT/$template" 2>/dev/null; then
                 print_warning "⚠ Credential file should be template: $template"
                 print_info "  Rename to: ${template}.template"
-                ((violations++))
+                violations=$(( violations + 1 ))
             fi
         fi
     done
@@ -160,7 +180,7 @@ test_no_hardcoded_credentials_in_templates() {
         for pattern in "${suspicious_patterns[@]}"; do
             if grep -i "$pattern" "$file" 2>/dev/null | grep -v "CHANGE_ME\|TODO\|REPLACE_ME\|EXAMPLE" >/dev/null; then
                 print_warning "⚠ Potential hardcoded credential in template: $relative_path"
-                ((violations++))
+                violations=$(( violations + 1 ))
             fi
         done
         
@@ -176,13 +196,13 @@ test_no_hardcoded_credentials_in_templates() {
 }
 
 main() {
-    print_header "Property Test: Credential File Naming"
+    print_section "Property Test: Credential File Naming"
     
     local failures=0
     
     # Run property tests
-    test_credential_file_naming || ((failures++))
-    test_no_hardcoded_credentials_in_templates || ((failures++))
+    test_credential_file_naming || failures=$(( failures + 1 ))
+    test_no_hardcoded_credentials_in_templates || failures=$(( failures + 1 ))
     
     # Summary
     if [[ $failures -eq 0 ]]; then

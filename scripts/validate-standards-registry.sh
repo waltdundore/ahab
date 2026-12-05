@@ -35,12 +35,12 @@ print_success() {
 print_error() {
     echo -e "${RED}✗${RESET} $1"
     echo "  Let's figure this out — Try: make help to list available commands"
-    ((ERRORS++))
+    ERRORS=$(( ERRORS + 1 ))
 }
 
 print_warning() {
     echo -e "${YELLOW}⚠${RESET} $1"
-    ((WARNINGS++))
+    WARNINGS=$(( WARNINGS + 1 ))
 }
 
 # Find registry file
@@ -134,7 +134,7 @@ for field in "${REQUIRED_FIELDS[@]}"; do
     if [[ $count -eq 0 ]]; then
         print_error "No standards found with field: $field"
         echo "  Try: make help to list available commands"
-        ((MISSING_FIELDS++))
+        MISSING_FIELDS=$(( MISSING_FIELDS + 1 ))
     fi
 done
 

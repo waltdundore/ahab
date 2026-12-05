@@ -34,7 +34,7 @@ validate_no_direct_vagrant_ansible() {
     
     # Check Python files for direct vagrant usage
     while IFS= read -r file; do
-        ((checked++))
+        checked=$(( checked + 1 ))
         
         # Skip test files and example files
         if [[ "$file" =~ /tests/ ]] || [[ "$file" =~ \.example ]]; then
@@ -45,20 +45,20 @@ validate_no_direct_vagrant_ansible() {
         if grep -n "subprocess\.\(run\|call\|Popen\).*['\"]vagrant" "$file" 2>/dev/null | grep -v "make "; then
             report_error "Direct vagrant command in $file"
             echo "  Use make commands instead (e.g., 'make install' not 'vagrant up')"
-            ((errors++))
+            errors=$(( errors + 1 ))
         fi
         
         # Check for subprocess calls to ansible
         if grep -n "subprocess\.\(run\|call\|Popen\).*['\"]ansible" "$file" 2>/dev/null | grep -v "make "; then
             report_error "Direct ansible command in $file"
             echo "  Use make commands instead"
-            ((errors++))
+            errors=$(( errors + 1 ))
         fi
     done < <(find_python_files)
     
     # Check shell scripts for direct vagrant usage
     while IFS= read -r file; do
-        ((checked++))
+        checked=$(( checked + 1 ))
         
         # Skip test files, example files, and the validators themselves
         if [[ "$file" =~ /tests/ ]] || [[ "$file" =~ \.example ]] || [[ "$file" =~ /validators/ ]]; then
@@ -69,14 +69,14 @@ validate_no_direct_vagrant_ansible() {
         if grep -n "^\s*vagrant\s\+\(up\|ssh\|halt\|destroy\|reload\)" "$file" 2>/dev/null | grep -v "^[[:space:]]*#"; then
             report_error "Direct vagrant command in $file"
             echo "  Use make commands instead (e.g., 'make install' not 'vagrant up')"
-            ((errors++))
+            errors=$(( errors + 1 ))
         fi
         
         # Check for direct ansible-playbook commands
         if grep -n "^\s*ansible-playbook" "$file" 2>/dev/null | grep -v "^[[:space:]]*#"; then
             report_error "Direct ansible-playbook command in $file"
             echo "  Use make commands instead"
-            ((errors++))
+            errors=$(( errors + 1 ))
         fi
     done < <(find_shell_scripts)
     
@@ -97,7 +97,7 @@ validate_python_in_docker() {
     
     # Check shell scripts for Python execution
     while IFS= read -r file; do
-        ((checked++))
+        checked=$(( checked + 1 ))
         
         # Skip test files and validators
         if [[ "$file" =~ /tests/ ]] || [[ "$file" =~ /validators/ ]]; then
@@ -108,7 +108,7 @@ validate_python_in_docker() {
         # This is a heuristic check - we look for python3 without docker nearby
         local line_num=0
         while IFS= read -r line; do
-            ((line_num++))
+            line_num=$(( line_num + 1 ))
             
             # Skip comments
             if [[ "$line" =~ ^[[:space:]]*# ]]; then
@@ -129,7 +129,7 @@ validate_python_in_docker() {
                     report_error "Python execution not in Docker: $file:$line_num"
                     echo "  Line: $line"
                     echo "  Use: docker run --rm -v \$(pwd):/workspace python:3.11-slim python script.py"
-                    ((errors++))
+                    errors=$(( errors + 1 ))
                 fi
             fi
         done < "$file"
@@ -151,7 +151,7 @@ validate_no_cd_commands() {
     local checked=0
     
     while IFS= read -r file; do
-        ((checked++))
+        checked=$(( checked + 1 ))
         
         # Skip test files and validators
         if [[ "$file" =~ /tests/ ]] || [[ "$file" =~ /validators/ ]]; then
@@ -161,7 +161,7 @@ validate_no_cd_commands() {
         # Look for cd commands (not in comments)
         local line_num=0
         while IFS= read -r line; do
-            ((line_num++))
+            line_num=$(( line_num + 1 ))
             
             # Skip comments
             if [[ "$line" =~ ^[[:space:]]*# ]]; then
@@ -179,7 +179,7 @@ validate_no_cd_commands() {
                 report_error "cd command found: $file:$line_num"
                 echo "  Line: $line"
                 echo "  Use path parameter in executeBash or controlBashProcess instead"
-                ((errors++))
+                errors=$(( errors + 1 ))
             fi
         done < "$file"
     done < <(find_shell_scripts)
@@ -201,7 +201,7 @@ validate_path_parameters() {
     
     # Check Python files for subprocess calls with path parameter
     while IFS= read -r file; do
-        ((checked++))
+        checked=$(( checked + 1 ))
         
         # Skip test files
         if [[ "$file" =~ /tests/ ]]; then
@@ -215,7 +215,7 @@ validate_path_parameters() {
         local subprocess_start=0
         
         while IFS= read -r line; do
-            ((line_num++))
+            line_num=$(( line_num + 1 ))
             
             # Check if we're starting a subprocess call
             if echo "$line" | grep -q "subprocess\.\(run\|call\|Popen\)"; then
@@ -267,7 +267,7 @@ validate_tests_on_workstation() {
             continue
         fi
         
-        ((checked++))
+        checked=$(( checked + 1 ))
         
         # Skip property tests and unit tests (these can run on host)
         if [[ "$file" =~ /property/ ]] || [[ "$file" =~ /unit/ ]]; then

@@ -80,10 +80,46 @@ is_docker_command() {
 
 extract_commands_from_script() {
     local script_file="$1"
-    
-    # Extract command patterns from script
-    # Look for package manager install patterns
-    grep -oE '\b(dnf|yum|apt|apt-get|pip|pip3|npm|yarn|gem|cargo|go)\s+(install|get|add)' "$script_file" 2>/dev/null | \
+
+    # Extract package-manager install patterns from lines that are REAL
+    # invocations. Ticket 24317 false-positive classes excluded (each was
+    # verified at d882d93): comments (# ...), guidance output (echo /
+    # print_* strings telling HUMANS what to install), and heredoc bodies
+    # (content this script WRITES for another system — e.g.
+    # nested-test-common.sh generating a disposable-VM provision script).
+    # A bare invocation line still matches.
+    # NOTE: the awk program is single-quoted by bash, so the single-quote
+    # character is written as the octal escape \047 inside awk regexes.
+    awk '
+        BEGIN { in_heredoc = 0; delim = "" }
+        in_heredoc {
+            line = $0
+            sub(/^[ \t]+/, "", line)
+            if (line == delim) { in_heredoc = 0 }
+            next
+        }
+        {
+            line = $0
+            stripped = line
+            sub(/^[ \t]+/, "", stripped)
+            if (stripped ~ /^#/) next
+            if (stripped ~ /^(echo|printf|print_info|print_error|print_warning|print_success|print_debug|print_section|print_header|print_pass|print_fail|print_test)([ \t]|$)/) next
+            if (index(line, "<<") > 0) {
+                if (match(line, /<<-?[ \t]*["\047]?[A-Za-z_][A-Za-z0-9_]*/)) {
+                    h = substr(line, RSTART, RLENGTH)
+                    gsub(/<<-?/, "", h)
+                    gsub(/[ \t]/, "", h)
+                    gsub(/["\047]/, "", h)
+                    in_heredoc = 1; delim = h
+                    rest = substr(line, RSTART + RLENGTH)
+                    if (rest ~ /[^ \t]/) print rest
+                    next
+                }
+            }
+            print line
+        }
+    ' "$script_file" 2>/dev/null | \
+        grep -oE '\b(dnf|yum|apt|apt-get|pip|pip3|npm|yarn|gem|cargo|go)[ \t]+(install|get|add)\b' 2>/dev/null | \
         awk '{print $1}' | sort -u || true
 }
 
@@ -100,7 +136,7 @@ check_script_for_violations() {
             if is_package_manager "$cmd"; then
                 print_error "VIOLATION: Package manager '$cmd' found in $script_file"
                 echo "  No worries — Try: vagrant status, then vagrant up if the VM is halted"
-                ((violations++))
+                violations=$(( violations + 1 ))
             fi
         done <<< "$package_managers"
     fi
@@ -133,11 +169,25 @@ test_property_no_package_managers() {
            [[ "$script" =~ /.vagrant/ ]]; then
             continue
         fi
+        # Skip scripts/ci/scan-dependencies.sh ONLY (ticket 24317): verified
+        # CI-only (invoked solely from .github/workflows/reusable/security-
+        # checks.yml; no Makefile target runs it on a host) and it bootstraps
+        # its own scan tools (pip-audit, trivy) on the ephemeral runner when
+        # missing — the same sanctioned pattern as test.yml's own "apt-get
+        # install shellcheck" / "pip3 install ansible-lint" runner steps. The
+        # no-package-manager property guards MANAGED-HOST scripts; it does not
+        # apply to CI runner tooling. DELIBERATELY NARROW: the other
+        # scripts/ci/*.sh (validate-security-patterns.sh, check-file-refs.sh)
+        # ARE host-run via make targets (Makefile:202,277) and stay fully in
+        # scope — a blanket scripts/ci/ exclusion would hide them.
+        if [[ "$script" == ./scripts/ci/scan-dependencies.sh ]]; then
+            continue
+        fi
         
-        ((scripts_checked++))
+        scripts_checked=$(( scripts_checked + 1 ))
         
         if ! check_script_for_violations "$script"; then
-            ((total_violations++))
+            total_violations=$(( total_violations + 1 ))
         fi
     done < <(find . -name "*.sh" -type f -print0 2>/dev/null)
     
@@ -220,7 +270,7 @@ EOF
         
         # Check for violations
         if ! check_script_for_violations "$script_file"; then
-            ((failures++))
+            failures=$(( failures + 1 ))
         fi
     done
     
@@ -250,19 +300,19 @@ main() {
     
     # Run property tests
     if ! test_property_no_package_managers; then
-        ((test_failures++))
+        test_failures=$(( test_failures + 1 ))
     fi
     
     echo ""
     
     if ! test_bootstrap_uses_system_tools; then
-        ((test_failures++))
+        test_failures=$(( test_failures + 1 ))
     fi
     
     echo ""
     
     if ! test_property_with_random_scripts; then
-        ((test_failures++))
+        test_failures=$(( test_failures + 1 ))
     fi
     
     # Summary

@@ -83,7 +83,7 @@ run_check_on_file() {
 test_for_loop_with_range() {
     print_section "Test 1: For loop with fixed range (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "bounded_for_range.sh" '
 for i in {1..10}; do
@@ -93,12 +93,12 @@ done
     
     if run_check_on_file "bounded_for_range.sh"; then
         print_success "Correctly identified bounded for loop with range"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid bounded for loop"
         echo "  That's okay — Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -106,7 +106,7 @@ done
 test_for_loop_with_seq() {
     print_section "Test 2: For loop with seq command (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "bounded_for_seq.sh" '
 for i in $(seq 1 100); do
@@ -116,12 +116,12 @@ done
     
     if run_check_on_file "bounded_for_seq.sh"; then
         print_success "Correctly identified bounded for loop with seq"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid bounded for loop"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -129,25 +129,25 @@ done
 test_while_loop_with_counter() {
     print_section "Test 3: While loop with counter (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "bounded_while_counter.sh" '
 counter=0
 max_attempts=30
 while [ $counter -lt $max_attempts ]; do
     echo "Attempt $counter"
-    ((counter++))
+    counter=$(( counter + 1 ))
 done
 '
     
     if run_check_on_file "bounded_while_counter.sh"; then
         print_success "Correctly identified bounded while loop with counter"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid bounded while loop"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -155,7 +155,7 @@ done
 test_for_loop_with_array() {
     print_section "Test 4: For loop iterating over array (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "bounded_for_array.sh" '
 items=("apple" "banana" "cherry")
@@ -166,12 +166,12 @@ done
     
     if run_check_on_file "bounded_for_array.sh"; then
         print_success "Correctly identified bounded for loop over array"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid bounded for loop"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -179,24 +179,24 @@ done
 test_while_loop_with_le_condition() {
     print_section "Test 5: While loop with <= condition (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "bounded_while_le.sh" '
 i=1
 while [ $i -le 50 ]; do
     echo "Value: $i"
-    ((i++))
+    i=$(( i + 1 ))
 done
 '
     
     if run_check_on_file "bounded_while_le.sh"; then
         print_success "Correctly identified bounded while loop with -le"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid bounded while loop"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -208,7 +208,7 @@ done
 test_while_true_loop() {
     print_section "Test 6: While true loop (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "unbounded_while_true.sh" '
 while true; do
@@ -220,11 +220,11 @@ done
     if run_check_on_file "unbounded_while_true.sh"; then
         print_error "False negative: missed unbounded while true loop"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected unbounded while true loop"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -232,7 +232,7 @@ done
 test_while_loop_without_counter() {
     print_section "Test 7: While loop without counter (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "unbounded_while_no_counter.sh" '
 while [ ! -f /tmp/done.flag ]; do
@@ -244,11 +244,11 @@ done
     if run_check_on_file "unbounded_while_no_counter.sh"; then
         print_warning "Potentially missed unbounded while loop (may be warning only)"
         # This might be a warning rather than error, so we'll count it as passed
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Correctly detected potentially unbounded while loop"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -256,7 +256,7 @@ done
 test_while_loop_with_condition_no_bound() {
     print_section "Test 8: While loop with condition but no bound (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "unbounded_while_condition.sh" '
 status="pending"
@@ -269,11 +269,11 @@ done
     if run_check_on_file "unbounded_while_condition.sh"; then
         print_warning "Potentially missed unbounded while loop (may be warning only)"
         # This might be a warning rather than error
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Correctly detected potentially unbounded while loop"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -281,7 +281,7 @@ done
 test_until_loop_without_bound() {
     print_section "Test 9: Until loop without bound (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "unbounded_until.sh" '
 until [ -f /tmp/ready ]; do
@@ -293,11 +293,11 @@ done
     if run_check_on_file "unbounded_until.sh"; then
         print_warning "Potentially missed unbounded until loop (may not be checked)"
         # Until loops might not be checked by current implementation
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Correctly detected unbounded until loop"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -309,7 +309,7 @@ done
 test_nested_bounded_loops() {
     print_section "Test 10: Nested bounded loops (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "nested_bounded.sh" '
 for i in {1..10}; do
@@ -321,12 +321,12 @@ done
     
     if run_check_on_file "nested_bounded.sh"; then
         print_success "Correctly identified nested bounded loops"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid nested bounded loops"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -334,7 +334,7 @@ done
 test_loop_with_break() {
     print_section "Test 11: Bounded loop with break (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "bounded_with_break.sh" '
 for i in {1..100}; do
@@ -347,12 +347,12 @@ done
     
     if run_check_on_file "bounded_with_break.sh"; then
         print_success "Correctly identified bounded loop with break"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid bounded loop with break"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -360,7 +360,7 @@ done
 test_while_read_loop() {
     print_section "Test 12: While read loop (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "while_read.sh" '
 while IFS= read -r line; do
@@ -370,12 +370,12 @@ done < input.txt
     
     if run_check_on_file "while_read.sh"; then
         print_success "Correctly identified bounded while read loop"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid while read loop"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -383,7 +383,7 @@ done < input.txt
 test_c_style_for_loop() {
     print_section "Test 13: C-style for loop (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "c_style_for.sh" '
 for ((i=0; i<10; i++)); do
@@ -393,12 +393,12 @@ done
     
     if run_check_on_file "c_style_for.sh"; then
         print_success "Correctly identified bounded C-style for loop"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid C-style for loop"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -406,18 +406,18 @@ done
 test_empty_file() {
     print_section "Test 14: Empty file (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "empty.sh" ''
     
     if run_check_on_file "empty.sh"; then
         print_success "Correctly handled empty file"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged empty file"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -425,7 +425,7 @@ test_empty_file() {
 test_file_with_comments_only() {
     print_section "Test 15: File with comments only (known limitation)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "comments_only.sh" '
 # This is a comment
@@ -438,12 +438,12 @@ test_file_with_comments_only() {
     # So it will flag commented code. This is a known limitation.
     if run_check_on_file "comments_only.sh"; then
         print_warning "Implementation now ignores comments (improved!)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_warning "Known limitation: grep-based detection flags commented code"
         print_info "This is acceptable for a first implementation"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -459,7 +459,7 @@ run_iteration_tests() {
         print_info "Completed $iteration/$MIN_ITERATIONS iterations..."
     fi
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Generate random test case
     local test_type=$((RANDOM % 5))
@@ -474,11 +474,11 @@ for i in {1..$max}; do
 done
 "
             if run_check_on_file "iter_${iteration}_bounded.sh"; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on bounded loop"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
         1)
@@ -488,15 +488,15 @@ done
 count=0
 while [ \$count -lt $limit ]; do
     echo \$count
-    ((count++))
+    count=\$(( count + 1 ))
 done
 "
             if run_check_on_file "iter_${iteration}_while.sh"; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on bounded while"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
         2)
@@ -508,11 +508,11 @@ for item in "${items[@]}"; do
 done
 '
             if run_check_on_file "iter_${iteration}_array.sh"; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on array loop"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
         3)
@@ -525,9 +525,9 @@ done
             if run_check_on_file "iter_${iteration}_unbounded.sh"; then
                 print_error "Iteration $iteration: False negative on while true"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             else
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
         4)
@@ -539,11 +539,11 @@ for ((i=0; i<$max; i++)); do
 done
 "
             if run_check_on_file "iter_${iteration}_cstyle.sh"; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on C-style loop"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
     esac

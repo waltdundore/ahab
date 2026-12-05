@@ -208,11 +208,11 @@ git_publish_all() {
     
     # Publish each branch
     for branch in $branches; do
-        ((total_count++))
+        total_count=$(( total_count + 1 ))
         
         if branch_exists "$branch"; then
             if git_publish_branch "$branch" "$remote"; then
-                ((success_count++))
+                success_count=$(( success_count + 1 ))
             else
                 failed_branches+=("$branch")
             fi

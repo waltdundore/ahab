@@ -80,7 +80,7 @@ run_check_on_directory() {
 test_unique_functions() {
     print_section "Test 1: Unique functions in different files (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "script1.sh" '#!/usr/bin/env bash
 function deploy_apache() {
@@ -100,12 +100,12 @@ function deploy_mysql() {
     
     if run_check_on_directory; then
         print_success "Correctly identified unique code"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged unique code as duplicate"
         echo "  Let's figure this out — Check: systemctl status <unit> on the target host"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -113,7 +113,7 @@ function deploy_mysql() {
 test_similar_but_different() {
     print_section "Test 2: Similar but different functions (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -136,11 +136,11 @@ function deploy_service() {
     
     if run_check_on_directory; then
         print_success "Correctly identified similar but different code"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_warning "Similar code flagged (acceptable - may need refinement)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -148,7 +148,7 @@ function deploy_service() {
 test_single_file() {
     print_section "Test 3: Single file with no duplication (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -171,12 +171,12 @@ function check_status() {
     
     if run_check_on_directory; then
         print_success "Correctly handled single file"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged single file"
         echo "  Check: systemctl status <unit> on the target host"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -184,19 +184,19 @@ function check_status() {
 test_empty_directory() {
     print_section "Test 4: Empty directory (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
     
     if run_check_on_directory; then
         print_success "Correctly handled empty directory"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged empty directory"
         echo "  Check: systemctl status <unit> on the target host"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -204,7 +204,7 @@ test_empty_directory() {
 test_different_languages() {
     print_section "Test 5: Different languages with unique code (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -222,11 +222,11 @@ def deploy():
     
     if run_check_on_directory; then
         print_success "Correctly handled different languages"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_warning "Different languages flagged (acceptable)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -238,7 +238,7 @@ def deploy():
 test_exact_duplicate_functions() {
     print_section "Test 6: Exact duplicate functions (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -259,11 +259,11 @@ function print_error() {
     
     if run_check_on_directory; then
         print_warning "Duplicate not detected (check may need tuning)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Correctly detected exact duplicate"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -271,7 +271,7 @@ function print_error() {
 test_duplicate_with_whitespace() {
     print_section "Test 7: Duplicate with whitespace differences (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -296,11 +296,11 @@ function validate_input() {
     
     if run_check_on_directory; then
         print_warning "Whitespace-different duplicate not detected (acceptable)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Detected duplicate despite whitespace"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -308,7 +308,7 @@ function validate_input() {
 test_duplicate_python_functions() {
     print_section "Test 8: Duplicate Python functions (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -329,11 +329,11 @@ def validate_input(value):
     
     if run_check_on_directory; then
         print_warning "Python duplicate not detected (check may need tuning)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Correctly detected Python duplicate"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -341,7 +341,7 @@ def validate_input(value):
 test_multiple_duplicates() {
     print_section "Test 9: Multiple duplicate functions (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -368,11 +368,11 @@ function success_handler() {
     
     if run_check_on_directory; then
         print_warning "Multiple duplicates not detected (check may need tuning)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Correctly detected multiple duplicates"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -380,7 +380,7 @@ function success_handler() {
 test_duplicate_across_three_files() {
     print_section "Test 10: Duplicate across three files (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -404,11 +404,11 @@ $duplicate_code
     
     if run_check_on_directory; then
         print_warning "Triple duplicate not detected (check may need tuning)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Correctly detected duplicate across three files"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -420,7 +420,7 @@ $duplicate_code
 test_short_functions() {
     print_section "Test 11: Short functions (< 5 lines) (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -439,11 +439,11 @@ function short() {
     
     if run_check_on_directory; then
         print_success "Correctly ignored short functions"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_warning "Short functions flagged (acceptable - may be too sensitive)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -451,7 +451,7 @@ function short() {
 test_common_patterns() {
     print_section "Test 12: Common patterns (error handling) (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -473,11 +473,11 @@ exit 1
     
     if run_check_on_directory; then
         print_warning "Common patterns not detected (acceptable)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Detected common error handling pattern"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -485,7 +485,7 @@ exit 1
 test_color_definitions() {
     print_section "Test 13: Duplicate color definitions (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -504,11 +504,11 @@ NC="\033[0m"
     
     if run_check_on_directory; then
         print_warning "Color definitions not detected (check may need tuning)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Detected duplicate color definitions"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -516,7 +516,7 @@ NC="\033[0m"
 test_mixed_unique_and_duplicate() {
     print_section "Test 14: Mixed unique and duplicate code (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -545,11 +545,11 @@ function common_function() {
     
     if run_check_on_directory; then
         print_warning "Mixed code not detected (check may need tuning)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Detected duplicate in mixed code"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -565,7 +565,7 @@ run_iteration_tests() {
         print_info "Completed $iteration/$MIN_ITERATIONS iterations..."
     fi
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -589,11 +589,11 @@ function func_${iteration}_b() {
 }
 "
             if run_check_on_directory; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on unique code"
                 echo "  Check: systemctl status <unit> on the target host"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
         1)
@@ -611,10 +611,10 @@ $duplicate_func
 "
             if run_check_on_directory; then
                 # Acceptable - may not detect all duplicates
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 # Good - detected duplicate
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
         2)
@@ -632,10 +632,10 @@ $py_duplicate
 "
             if run_check_on_directory; then
                 # Acceptable
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 # Good - detected
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
         3)
@@ -653,11 +653,11 @@ function process_b() {
 }
 "
             if run_check_on_directory; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on different code"
                 echo "  Check: systemctl status <unit> on the target host"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
         4)
@@ -673,10 +673,10 @@ function short() {
 }
 '
             if run_check_on_directory; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 # Acceptable - may flag short duplicates
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
         5)
@@ -691,10 +691,10 @@ exit 1
 '
             if run_check_on_directory; then
                 # Acceptable
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 # Good - detected pattern
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
     esac

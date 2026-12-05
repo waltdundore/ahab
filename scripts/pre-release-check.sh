@@ -132,11 +132,11 @@ run_validators_sequential() {
         
         if [ $result -eq 0 ]; then
             echo "$validator:PASS:" >> "$temp_results"
-            ((passed++))
+            passed=$(( passed + 1 ))
         else
             echo "$validator:FAIL:Validation failed" >> "$temp_results"
             echo "  Try: make help to list available commands"
-            ((failed++))
+            failed=$(( failed + 1 ))
         fi
     done
     

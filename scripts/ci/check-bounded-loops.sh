@@ -25,6 +25,14 @@ init_counters
 # Path to check (default to current directory)
 CHECK_PATH="${1:-.}"
 
+# When an EXPLICIT single file is passed, the caller asked for that file to
+# be checked; the path-based skip heuristics below exist so DIRECTORY scans
+# do not flag intentional violations inside test/CI fixtures. Applying them
+# to an explicit file made every property-test fixture invisible (detector
+# always exited 0 -> false "missed unbounded loop" results, ticket 24312).
+EXPLICIT_FILE=0
+[ -f "$CHECK_PATH" ] && EXPLICIT_FILE=1
+
 print_section "NASA Power of 10 Rule #2: Bounded Loops"
 print_info "Checking for unbounded loops in: $CHECK_PATH"
 echo ""
@@ -38,19 +46,21 @@ while IFS= read -r -d '' script; do
         continue
     fi
     
-    # Skip test files (they may contain intentional violations for testing)
-    if [[ "$script" == */test* ]] || [[ "$script" == *test*.sh ]] || [[ "$script" == */tests/* ]]; then
-        continue
-    fi
-    
-    # Skip CI scripts (they may contain examples of violations)
-    if [[ "$script" == */ci/* ]] || [[ "$script" == */scripts/ci/* ]]; then
-        continue
-    fi
-    
-    # Skip property test files specifically
-    if [[ "$script" == */property/* ]]; then
-        continue
+    if [ "$EXPLICIT_FILE" -eq 0 ]; then
+        # Skip test files (they may contain intentional violations for testing)
+        if [[ "$script" == */test* ]] || [[ "$script" == *test*.sh ]] || [[ "$script" == */tests/* ]]; then
+            continue
+        fi
+        
+        # Skip CI scripts (they may contain examples of violations)
+        if [[ "$script" == */ci/* ]] || [[ "$script" == */scripts/ci/* ]]; then
+            continue
+        fi
+        
+        # Skip property test files specifically
+        if [[ "$script" == */property/* ]]; then
+            continue
+        fi
     fi
     
     # Skip documentation and README files

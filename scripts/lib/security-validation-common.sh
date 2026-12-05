@@ -204,7 +204,7 @@ run_ansible_lint_validation() {
             if ! ansible-lint "$playbook" 2>/dev/null; then
                 echo "  ✗ FAIL: Ansible-lint errors in $playbook"
                 echo "  Try: make help for usage, and check the values shown above"
-                ((playbook_errors++))
+                playbook_errors=$(( playbook_errors + 1 ))
             fi
         fi
     done
@@ -360,7 +360,7 @@ check_script_lengths() {
                 echo "  Try: make help for usage, and check the values shown above"
                 echo "    Scripts over 200 lines should be refactored into smaller functions"
                 echo "    See: .kiro/steering/function-length-refactoring.md"
-                ((long_files++))
+                long_files=$(( long_files + 1 ))
             fi
         fi
     done

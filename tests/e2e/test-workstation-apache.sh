@@ -52,7 +52,7 @@ MISSING=0
 if ! command -v vagrant &> /dev/null; then
     echo -e "${RED}✗ Vagrant not found${NC}"
     echo "  Install: brew install vagrant"
-    ((MISSING++))
+    MISSING=$(( MISSING + 1 ))
 else
     echo -e "${GREEN}✓ Vagrant installed${NC}"
 fi
@@ -61,7 +61,7 @@ if ! command -v VBoxManage &> /dev/null; then
     echo -e "${RED}✗ VirtualBox not found${NC}"
     echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
     echo "  Install: brew install --cask virtualbox"
-    ((MISSING++))
+    MISSING=$(( MISSING + 1 ))
 else
     echo -e "${GREEN}✓ VirtualBox installed${NC}"
 fi

@@ -57,7 +57,7 @@ check_shell_true() {
     if [ $found_violations -eq 0 ]; then
         echo -e "  ${GREEN}✓ No shell=True violations found${NC}"
     else
-        ((VIOLATIONS++))
+        VIOLATIONS=$(( VIOLATIONS + 1 ))
     fi
     echo ""
 }
@@ -84,7 +84,7 @@ check_os_system() {
     if [ $found_violations -eq 0 ]; then
         echo -e "  ${GREEN}✓ No os.system violations found${NC}"
     else
-        ((VIOLATIONS++))
+        VIOLATIONS=$(( VIOLATIONS + 1 ))
     fi
     echo ""
 }
@@ -111,7 +111,7 @@ check_eval_usage() {
     if [ $found_violations -eq 0 ]; then
         echo -e "  ${GREEN}✓ No eval() violations found${NC}"
     else
-        ((VIOLATIONS++))
+        VIOLATIONS=$(( VIOLATIONS + 1 ))
     fi
     echo ""
 }
@@ -149,7 +149,7 @@ check_privileged_containers() {
     if [ $found_violations -eq 0 ]; then
         echo -e "  ${GREEN}✓ No privileged containers found${NC}"
     else
-        ((VIOLATIONS++))
+        VIOLATIONS=$(( VIOLATIONS + 1 ))
     fi
     echo ""
 }
@@ -186,7 +186,7 @@ check_hardcoded_secrets() {
     if [ $found_violations -eq 0 ]; then
         echo -e "  ${GREEN}✓ No hardcoded secrets found${NC}"
     else
-        ((VIOLATIONS++))
+        VIOLATIONS=$(( VIOLATIONS + 1 ))
     fi
     echo ""
 }

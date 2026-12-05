@@ -90,15 +90,15 @@ main() {
     local failed=0
     
     if fix_bootstrap; then
-        ((fixed++))
+        fixed=$(( fixed + 1 ))
     else
-        ((failed++))
+        failed=$(( failed + 1 ))
     fi
     
     if fix_clean_script; then
-        ((fixed++))
+        fixed=$(( fixed + 1 ))
     else
-        ((failed++))
+        failed=$(( failed + 1 ))
     fi
     
     print_section "Summary"

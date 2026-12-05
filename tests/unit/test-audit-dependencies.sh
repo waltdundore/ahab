@@ -122,7 +122,7 @@ run_test() {
     local test_name="$1"
     local test_function="$2"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     print_info "Running: $test_name"
     
@@ -131,10 +131,10 @@ run_test() {
     
     # Run test
     if $test_function; then
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         print_success "$test_name"
     else
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         print_error "$test_name"
         echo "  Let's figure this out — Try: vagrant status, then vagrant up if the VM is halted"
     fi

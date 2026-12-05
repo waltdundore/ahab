@@ -34,7 +34,7 @@ test_function() {
     local test_name="$1"
     local test_func="$2"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     echo ""
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -43,10 +43,10 @@ test_function() {
     echo ""
     
     if $test_func; then
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         print_success "Test passed: $test_name"
     else
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         print_error "Test failed: $test_name"
         echo "  That's okay — Check: docker compose ps and docker compose logs"
     fi

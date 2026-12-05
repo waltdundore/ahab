@@ -82,7 +82,7 @@ run_check_on_directory() {
 test_script_sources_library() {
     print_section "Test 1: Script sources common library (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "good-script.sh" '#!/usr/bin/env bash
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -98,12 +98,12 @@ echo "  No worries — Try: make test, or run this file directly: bash <path>"
     
     if run_check_on_directory; then
         print_success "Correctly identified proper library usage"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged proper library usage"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -111,7 +111,7 @@ echo "  No worries — Try: make test, or run this file directly: bash <path>"
 test_script_no_common_functions() {
     print_section "Test 2: Script without common functions (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -125,12 +125,12 @@ exit 0
     
     if run_check_on_directory; then
         print_success "Correctly handled script without common functions"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged simple script"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -138,7 +138,7 @@ exit 0
 test_library_file_itself() {
     print_section "Test 3: Library file itself (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -162,12 +162,12 @@ print_success() {
     
     if run_check_on_directory; then
         print_success "Correctly skipped library file itself"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged library file"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -175,19 +175,19 @@ print_success() {
 test_empty_directory() {
     print_section "Test 4: Empty directory (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
     
     if run_check_on_directory; then
         print_success "Correctly handled empty directory"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged empty directory"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -195,7 +195,7 @@ test_empty_directory() {
 test_makefile_with_includes() {
     print_section "Test 5: Makefile with includes (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -215,11 +215,11 @@ help:
     
     if run_check_on_directory; then
         print_success "Correctly identified Makefile with includes"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_warning "Makefile with includes flagged (may need tuning)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -231,7 +231,7 @@ help:
 test_local_color_definitions() {
     print_section "Test 6: Local color definitions (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -249,11 +249,11 @@ echo -e "${RED}Error message${NC}"
     # This should warn but not fail (warnings don't cause exit 1)
     if run_check_on_directory; then
         print_warning "Local colors not detected (check may need tuning)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Correctly detected local color definitions"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -261,7 +261,7 @@ echo -e "${RED}Error message${NC}"
 test_local_error_functions() {
     print_section "Test 7: Local error handling functions (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -288,11 +288,11 @@ echo "  Try: make test, or run this file directly: bash <path>"
     
     if run_check_on_directory; then
         print_warning "Local error functions not detected (check may need tuning)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Correctly detected local error handling"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -300,7 +300,7 @@ echo "  Try: make test, or run this file directly: bash <path>"
 test_local_validation_functions() {
     print_section "Test 8: Local validation functions (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -333,11 +333,11 @@ validate_input "$1"
     
     if run_check_on_directory; then
         print_warning "Local validation functions not detected (check may need tuning)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Correctly detected local validation functions"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -345,7 +345,7 @@ validate_input "$1"
 test_multiple_scripts_with_duplicates() {
     print_section "Test 9: Multiple scripts with duplicate functions (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -379,11 +379,11 @@ echo "  Try: make test, or run this file directly: bash <path>"
     
     if run_check_on_directory; then
         print_warning "Multiple duplicates not detected (check may need tuning)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Correctly detected multiple scripts with duplicates"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -391,7 +391,7 @@ echo "  Try: make test, or run this file directly: bash <path>"
 test_makefile_without_includes() {
     print_section "Test 10: Makefile with common targets but no includes (should warn)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -412,11 +412,11 @@ clean:
     
     if run_check_on_directory; then
         print_warning "Makefile without includes not detected (check may need tuning)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Correctly detected Makefile without includes"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -428,7 +428,7 @@ clean:
 test_mixed_usage() {
     print_section "Test 11: Mixed usage (some scripts use library, some don't)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -448,11 +448,11 @@ echo "  Try: make test, or run this file directly: bash <path>"
     
     if run_check_on_directory; then
         print_warning "Mixed usage not fully detected (acceptable)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Detected mixed usage pattern"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -460,7 +460,7 @@ echo "  Try: make test, or run this file directly: bash <path>"
 test_partial_library_usage() {
     print_section "Test 12: Script sources library but also defines local functions"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -479,11 +479,11 @@ print_warning "From local"
     
     if run_check_on_directory; then
         print_success "Correctly handled partial library usage"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_warning "Partial usage flagged (acceptable)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -491,7 +491,7 @@ print_warning "From local"
 test_non_shell_files() {
     print_section "Test 13: Non-shell files (should be ignored)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -509,12 +509,12 @@ This is a README file.
     
     if run_check_on_directory; then
         print_success "Correctly ignored non-shell files"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged non-shell files"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -522,7 +522,7 @@ This is a README file.
 test_commented_out_functions() {
     print_section "Test 14: Commented out function definitions"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -538,11 +538,11 @@ echo "No actual function definitions"
     
     if run_check_on_directory; then
         print_success "Correctly handled commented functions"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_warning "Commented functions flagged (acceptable)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -558,7 +558,7 @@ run_iteration_tests() {
         print_info "Completed $iteration/$MIN_ITERATIONS iterations..."
     fi
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     cleanup_test_environment
     setup_test_environment
@@ -576,11 +576,11 @@ print_success \"Iteration $iteration\"
 print_info \"Using shared library\"
 "
             if run_check_on_directory; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on proper usage"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
         1)
@@ -594,10 +594,10 @@ echo -e "${RED}Error${NC}"
 '
             if run_check_on_directory; then
                 # Acceptable - may not detect all cases
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 # Good - detected local colors
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
         2)
@@ -608,14 +608,14 @@ print_error() {
 }
 
 print_error \"Iteration $iteration failed\"
-echo "  Try: make test, or run this file directly: bash <path>"
+echo \"  Try: make test, or run this file directly: bash <path>\"
 "
             if run_check_on_directory; then
                 # Acceptable
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 # Good - detected
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
         3)
@@ -632,10 +632,10 @@ validate_input \"test\"
 "
             if run_check_on_directory; then
                 # Acceptable
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 # Good - detected
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
         4)
@@ -646,11 +646,11 @@ ls -la
 exit 0
 "
             if run_check_on_directory; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on simple script"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
         5)
@@ -662,10 +662,10 @@ test_${iteration}:
 	@echo \"Test iteration $iteration\"
 "
             if run_check_on_directory; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 # Acceptable - may flag missing include file
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
         6)
@@ -683,10 +683,10 @@ clean:
 "
             if run_check_on_directory; then
                 # Acceptable
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 # Good - detected
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
         7)
@@ -700,14 +700,14 @@ print_error() {
     echo \"ERROR: \$1\" >&2
 }
 print_error \"Bad\"
-echo "  Try: make test, or run this file directly: bash <path>"
+echo \"  Try: make test, or run this file directly: bash <path>\"
 "
             if run_check_on_directory; then
                 # Acceptable
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 # Good - detected
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
     esac

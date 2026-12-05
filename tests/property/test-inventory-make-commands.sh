@@ -40,16 +40,16 @@ assert_true() {
     local condition="$1"
     local message="$2"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     if eval "$condition"; then
         echo -e "${GREEN}✓${NC} $message"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         echo -e "${RED}✗${NC} $message"
         echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -59,17 +59,17 @@ assert_contains() {
     local needle="$2"
     local message="$3"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     if echo "$haystack" | grep -q "$needle"; then
         echo -e "${GREEN}✓${NC} $message"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         echo -e "${RED}✗${NC} $message"
         echo "  Try: vagrant status, then vagrant up if the VM is halted"
         echo -e "  Expected to find: $needle"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -79,17 +79,17 @@ assert_not_contains() {
     local needle="$2"
     local message="$3"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     if ! echo "$haystack" | grep -q "$needle"; then
         echo -e "${GREEN}✓${NC} $message"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         echo -e "${RED}✗${NC} $message"
         echo "  Try: vagrant status, then vagrant up if the VM is halted"
         echo -e "  Should not contain: $needle"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }

@@ -72,9 +72,9 @@ main() {
     
     for file in "${files[@]}"; do
         if fix_test_file "$file"; then
-            ((fixed++))
+            fixed=$(( fixed + 1 ))
         else
-            ((failed++))
+            failed=$(( failed + 1 ))
         fi
     done
     

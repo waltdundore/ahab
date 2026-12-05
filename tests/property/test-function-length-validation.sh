@@ -103,7 +103,7 @@ generate_function_with_lines() {
 test_function_exactly_60_lines() {
     print_section "Test 1: Function with exactly 60 lines (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     local func_content
     func_content=$(generate_function_with_lines "test_function" 60)
@@ -112,12 +112,12 @@ test_function_exactly_60_lines() {
     
     if run_check_on_file "function_60_lines.sh"; then
         print_success "Correctly accepted function with exactly 60 lines"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid 60-line function"
         echo "  No worries — Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -125,7 +125,7 @@ test_function_exactly_60_lines() {
 test_function_under_60_lines() {
     print_section "Test 2: Function with 30 lines (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     local func_content
     func_content=$(generate_function_with_lines "short_function" 30)
@@ -134,12 +134,12 @@ test_function_under_60_lines() {
     
     if run_check_on_file "function_30_lines.sh"; then
         print_success "Correctly accepted function with 30 lines"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid 30-line function"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -147,7 +147,7 @@ test_function_under_60_lines() {
 test_very_short_function() {
     print_section "Test 3: Very short function (5 lines) (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "short_func.sh" '
 short_function() {
@@ -158,12 +158,12 @@ short_function() {
     
     if run_check_on_file "short_func.sh"; then
         print_success "Correctly accepted very short function"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid short function"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -171,7 +171,7 @@ short_function() {
 test_multiple_short_functions() {
     print_section "Test 4: Multiple short functions (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "multiple_short.sh" '
 function_one() {
@@ -195,12 +195,12 @@ function_three() {
     
     if run_check_on_file "multiple_short.sh"; then
         print_success "Correctly accepted multiple short functions"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid short functions"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -208,7 +208,7 @@ function_three() {
 test_function_with_comments() {
     print_section "Test 5: Function with comments (40 lines total) (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "function_with_comments.sh" '
 documented_function() {
@@ -253,12 +253,12 @@ documented_function() {
     
     if run_check_on_file "function_with_comments.sh"; then
         print_success "Correctly accepted function with comments (40 lines)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid function with comments"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -270,7 +270,7 @@ documented_function() {
 test_function_over_60_lines() {
     print_section "Test 6: Function with 70 lines (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     local func_content
     func_content=$(generate_function_with_lines "long_function" 70)
@@ -280,11 +280,11 @@ test_function_over_60_lines() {
     if run_check_on_file "function_70_lines.sh"; then
         print_error "False negative: missed function with 70 lines"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected function exceeding 60 lines"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -292,7 +292,7 @@ test_function_over_60_lines() {
 test_function_way_over_limit() {
     print_section "Test 7: Function with 100 lines (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     local func_content
     func_content=$(generate_function_with_lines "very_long_function" 100)
@@ -302,11 +302,11 @@ test_function_way_over_limit() {
     if run_check_on_file "function_100_lines.sh"; then
         print_error "False negative: missed function with 100 lines"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected function with 100 lines"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -314,7 +314,7 @@ test_function_way_over_limit() {
 test_function_61_lines() {
     print_section "Test 8: Function with 61 lines (slightly over limit) (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     local func_content
     func_content=$(generate_function_with_lines "slightly_over_limit" 61)
@@ -324,11 +324,11 @@ test_function_61_lines() {
     if run_check_on_file "function_61_lines.sh"; then
         print_error "False negative: missed function with 61 lines"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected function with 61 lines"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -336,7 +336,7 @@ test_function_61_lines() {
 test_multiple_functions_one_long() {
     print_section "Test 9: Multiple functions, one exceeds limit (should fail)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     local short_func
     short_func=$(generate_function_with_lines "short_func" 20)
@@ -349,11 +349,11 @@ test_multiple_functions_one_long() {
     if run_check_on_file "mixed_functions.sh"; then
         print_error "False negative: missed long function among short ones"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     else
         print_success "Correctly detected long function among short ones"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -365,7 +365,7 @@ test_multiple_functions_one_long() {
 test_function_with_nested_braces() {
     print_section "Test 10: Function with nested braces (should pass if under 60)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "nested_braces.sh" '
 function_with_if() {
@@ -387,12 +387,12 @@ function_with_if() {
     
     if run_check_on_file "nested_braces.sh"; then
         print_success "Correctly handled function with nested braces"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid function with nested braces"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -400,7 +400,7 @@ function_with_if() {
 test_function_with_case_statement() {
     print_section "Test 11: Function with case statement (should pass if under 60)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "case_statement.sh" '
 function_with_case() {
@@ -428,12 +428,12 @@ function_with_case() {
     
     if run_check_on_file "case_statement.sh"; then
         print_success "Correctly handled function with case statement"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid function with case"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -441,18 +441,18 @@ function_with_case() {
 test_empty_file() {
     print_section "Test 12: Empty file (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "empty.sh" ''
     
     if run_check_on_file "empty.sh"; then
         print_success "Correctly handled empty file"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged empty file"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -460,7 +460,7 @@ test_empty_file() {
 test_file_with_no_functions() {
     print_section "Test 13: File with no functions (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "no_functions.sh" '
 #!/usr/bin/env bash
@@ -471,12 +471,12 @@ exit 0
     
     if run_check_on_file "no_functions.sh"; then
         print_success "Correctly handled file with no functions"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged file with no functions"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -484,7 +484,7 @@ exit 0
 test_function_with_empty_lines() {
     print_section "Test 14: Function with many empty lines (counts all lines)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Create function with 40 code lines + 25 empty lines = 65 total lines
     create_test_file "empty_lines.sh" '
@@ -536,11 +536,11 @@ function_with_empty_lines() {
     # This function has 65 total lines (including empty lines), so it should fail
     if run_check_on_file "empty_lines.sh"; then
         print_warning "Implementation may not count empty lines (acceptable)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_success "Correctly detected function exceeding limit with empty lines"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -548,7 +548,7 @@ function_with_empty_lines() {
 test_function_alternate_syntax() {
     print_section "Test 15: Function with 'function' keyword syntax (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     create_test_file "function_keyword.sh" '
 function my_function {
@@ -560,12 +560,12 @@ function my_function {
     
     if run_check_on_file "function_keyword.sh"; then
         print_success "Correctly handled function keyword syntax"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "False positive: flagged valid function with keyword syntax"
         echo "  Try: make test, or run this file directly: bash <path>"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -581,7 +581,7 @@ run_iteration_tests() {
         print_info "Completed $iteration/$MIN_ITERATIONS iterations..."
     fi
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Generate random test case
     local test_type=$((RANDOM % 5))
@@ -595,11 +595,11 @@ run_iteration_tests() {
             create_test_file "iter_${iteration}_under.sh" "$func_content"
             
             if run_check_on_file "iter_${iteration}_under.sh"; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on $line_count-line function"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
         1)
@@ -609,11 +609,11 @@ run_iteration_tests() {
             create_test_file "iter_${iteration}_exact.sh" "$func_content"
             
             if run_check_on_file "iter_${iteration}_exact.sh"; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on 60-line function"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
         2)
@@ -626,9 +626,9 @@ run_iteration_tests() {
             if run_check_on_file "iter_${iteration}_over.sh"; then
                 print_error "Iteration $iteration: False negative on $line_count-line function"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             else
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
         3)
@@ -639,11 +639,11 @@ run_iteration_tests() {
             create_test_file "iter_${iteration}_short.sh" "$func_content"
             
             if run_check_on_file "iter_${iteration}_short.sh"; then
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             else
                 print_error "Iteration $iteration: False positive on $line_count-line function"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             fi
             ;;
         4)
@@ -657,9 +657,9 @@ run_iteration_tests() {
             if run_check_on_file "iter_${iteration}_mixed.sh"; then
                 print_error "Iteration $iteration: False negative on mixed functions"
                 echo "  Try: make test, or run this file directly: bash <path>"
-                ((TESTS_FAILED++))
+                TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             else
-                ((TESTS_PASSED++))
+                TESTS_PASSED=$(( TESTS_PASSED + 1 ))
             fi
             ;;
     esac
@@ -703,7 +703,7 @@ check_real_project_files() {
             if [ "$line_count" -gt 200 ]; then
                 print_warning "Script is very long ($line_count lines): $script"
                 update_violations_log "$script" "$line_count" "NEEDS_REFACTORING"
-                ((violations_found++))
+                violations_found=$(( violations_found + 1 ))
             fi
             
             # Check individual functions in the script
@@ -714,7 +714,7 @@ check_real_project_files() {
                 # Script failed - has function length violations
                 print_error "Function length violations in: $script"
                 update_violations_log "$script" "$line_count" "FUNCTION_VIOLATIONS"
-                ((violations_found++))
+                violations_found=$(( violations_found + 1 ))
             fi
         fi
     done < <(find "$PROJECT_ROOT" -name "*.sh" -type f -not -path "*/tests/*" -not -path "*/.git/*" -print0 2>/dev/null)

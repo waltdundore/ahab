@@ -73,7 +73,7 @@ print_violation() {
         echo "---"
     } >> "$REPORT_FILE"
     
-    ((VIOLATIONS_FOUND++))
+    VIOLATIONS_FOUND=$(( VIOLATIONS_FOUND + 1 ))
 }
 
 print_summary() {
@@ -149,7 +149,7 @@ scan_file_for_pattern() {
                     "$severity" "$recommendation"
             fi
         fi
-        ((line_num++))
+        line_num=$(( line_num + 1 ))
     done < "$file"
 }
 
@@ -200,7 +200,7 @@ scan_files_for_regex_pattern() {
                             "$severity" "$recommendation"
                     fi
                 fi
-                ((line_num++))
+                line_num=$(( line_num + 1 ))
             done < "$file"
         fi
     done < <(find . -type f -not -path "./.git/*" -not -path "./backups/*" -not -path "./.kiro/*" -print0)
@@ -241,7 +241,7 @@ scan_hardcoded_secrets() {
                                 "Move to environment variable or secure vault"
                         fi
                     fi
-                    ((line_num++))
+                    line_num=$(( line_num + 1 ))
                 done < "$file"
             fi
         done < <(find . -type f -not -path "./.git/*" -not -path "./backups/*" -not -path "./.kiro/*" -print0)
@@ -276,7 +276,7 @@ scan_hardcoded_ips() {
                                 "Replace with configuration variable or use DHCP"
                         fi
                     fi
-                    ((line_num++))
+                    line_num=$(( line_num + 1 ))
                 done < "$file"
             fi
         done < <(find . -type f -not -path "./.git/*" -not -path "./backups/*" -not -path "./.kiro/*" -print0)
@@ -311,7 +311,7 @@ scan_hardcoded_urls() {
                                 "Replace with \${GITHUB_USER} or \${MODULE_REPO_BASE} variable"
                         fi
                     fi
-                    ((line_num++))
+                    line_num=$(( line_num + 1 ))
                 done < "$file"
             fi
         done < <(find . -type f -not -path "./.git/*" -not -path "./backups/*" -not -path "./.kiro/*" -print0)
@@ -352,7 +352,7 @@ scan_hardcoded_config() {
                                 "Move to ahab.conf or use get_config function"
                         fi
                     fi
-                    ((line_num++))
+                    line_num=$(( line_num + 1 ))
                 done < "$file"
             fi
         done < <(find . -type f -not -path "./.git/*" -not -path "./backups/*" -not -path "./.kiro/*" -print0)

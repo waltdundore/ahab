@@ -248,7 +248,7 @@ check_doc_location() {
 test_technical_docs_in_ahab() {
     print_section "Test 1: Technical docs in ahab/docs/ (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     local violations=0
     
@@ -267,12 +267,12 @@ test_technical_docs_in_ahab() {
     
     if [ $violations -eq 0 ]; then
         print_success "All docs in ahab/docs/ are appropriately placed"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Found $violations misplaced docs in ahab/docs/"
         echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -280,7 +280,7 @@ test_technical_docs_in_ahab() {
 test_user_docs_in_root() {
     print_section "Test 2: User docs in root/docs/ (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     local violations=0
     
@@ -292,19 +292,19 @@ test_user_docs_in_root() {
             # These should be user-facing docs
             if is_technical_doc "$relpath" && ! is_user_facing_doc "$relpath"; then
                 print_warning "Technical doc in root/docs/: $relpath"
-                ((violations++))
+                violations=$(( violations + 1 ))
             fi
         done < <(find "$PROJECT_ROOT/docs" -name "*.md" -type f -print0 2>/dev/null || true)
     fi
     
     if [ $violations -eq 0 ]; then
         print_success "All docs in root/docs/ are appropriately placed"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Found $violations misplaced docs in root/docs/"
         echo "  Try: vagrant status, then vagrant up if the VM is halted"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -312,7 +312,7 @@ test_user_docs_in_root() {
 test_gui_docs_in_ahab_gui() {
     print_section "Test 3: GUI docs in ahab-gui/ (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     local violations=0
     
@@ -336,12 +336,12 @@ test_gui_docs_in_ahab_gui() {
     
     if [ $violations -eq 0 ]; then
         print_success "All docs in ahab-gui/ are appropriately placed"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Found $violations misplaced docs in ahab-gui/"
         echo "  Try: vagrant status, then vagrant up if the VM is halted"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -353,7 +353,7 @@ test_gui_docs_in_ahab_gui() {
 test_technical_doc_in_root() {
     print_section "Test 4: Technical docs should not be in root"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     local violations=0
     
@@ -372,18 +372,18 @@ test_technical_doc_in_root() {
         if is_technical_doc "$relpath" && ! is_user_facing_doc "$relpath"; then
             print_error "Technical doc in root: $relpath (should be in ahab/docs/)"
             echo "  Try: vagrant status, then vagrant up if the VM is halted"
-            ((violations++))
+            violations=$(( violations + 1 ))
         fi
     done < <(find "$PROJECT_ROOT" -maxdepth 1 -name "*.md" -type f -print0 2>/dev/null || true)
     
     if [ $violations -eq 0 ]; then
         print_success "No technical docs misplaced in root"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Found $violations technical docs in root (should be in ahab/docs/)"
         echo "  Try: vagrant status, then vagrant up if the VM is halted"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -391,7 +391,7 @@ test_technical_doc_in_root() {
 test_user_doc_in_ahab_docs() {
     print_section "Test 5: User docs should not be in ahab/docs/"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     local violations=0
     
@@ -410,11 +410,11 @@ test_user_doc_in_ahab_docs() {
     
     if [ $violations -eq 0 ]; then
         print_success "No purely user-facing docs in ahab/docs/"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_warning "Found $violations user-facing docs in ahab/docs/ (acceptable if dual-purpose)"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     fi
 }
@@ -426,7 +426,7 @@ test_user_doc_in_ahab_docs() {
 test_readme_files() {
     print_section "Test 6: README files can be in multiple locations"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # README files are special - they can be in root, ahab/, ahab-gui/, etc.
     # This test only verifies they exist and are readable
@@ -435,25 +435,25 @@ test_readme_files() {
     
     while IFS= read -r -d '' file; do
         local relpath="${file#$PROJECT_ROOT/}"
-        ((readme_count++))
+        readme_count=$(( readme_count + 1 ))
         
         if [ ! -r "$file" ]; then
             print_error "README not readable: $relpath"
             echo "  Try: vagrant status, then vagrant up if the VM is halted"
-            ((TESTS_FAILED++))
+            TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             return 1
         fi
     done < <(find "$PROJECT_ROOT" -name "README.md" -type f -print0 2>/dev/null || true)
     
     print_success "Found $readme_count README files, all readable"
-    ((TESTS_PASSED++))
+    TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     return 0
 }
 
 test_changelog_files() {
     print_section "Test 7: CHANGELOG files can be in multiple locations"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # CHANGELOG files are special - they can be in root, ahab/, ahab-gui/
     # This test only verifies they exist and are readable
@@ -462,25 +462,25 @@ test_changelog_files() {
     
     while IFS= read -r -d '' file; do
         local relpath="${file#$PROJECT_ROOT/}"
-        ((changelog_count++))
+        changelog_count=$(( changelog_count + 1 ))
         
         if [ ! -r "$file" ]; then
             print_error "CHANGELOG not readable: $relpath"
             echo "  Try: vagrant status, then vagrant up if the VM is halted"
-            ((TESTS_FAILED++))
+            TESTS_FAILED=$(( TESTS_FAILED + 1 ))
             return 1
         fi
     done < <(find "$PROJECT_ROOT" -name "CHANGELOG.md" -type f -print0 2>/dev/null || true)
     
     print_success "Found $changelog_count CHANGELOG files, all readable"
-    ((TESTS_PASSED++))
+    TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     return 0
 }
 
 test_spec_docs() {
     print_section "Test 8: Spec docs in .kiro/specs/ (should pass)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     
     # Spec docs are in .kiro/specs/ which is a special location
     # They don't need to follow the ahab/docs/ rule
@@ -489,12 +489,12 @@ test_spec_docs() {
     
     if [ -d "$PROJECT_ROOT/.kiro/specs" ]; then
         while IFS= read -r -d '' file; do
-            ((spec_count++))
+            spec_count=$(( spec_count + 1 ))
         done < <(find "$PROJECT_ROOT/.kiro/specs" -name "*.md" -type f -print0 2>/dev/null || true)
     fi
     
     print_success "Found $spec_count spec docs in .kiro/specs/ (correct location)"
-    ((TESTS_PASSED++))
+    TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     return 0
 }
 
@@ -511,10 +511,10 @@ run_full_scan() {
     # Scan all .md files in workspace
     while IFS= read -r -d '' file; do
         local relpath="${file#$PROJECT_ROOT/}"
-        ((total_docs++))
+        total_docs=$(( total_docs + 1 ))
         
         if ! check_doc_location "$relpath"; then
-            ((violations++))
+            violations=$(( violations + 1 ))
         fi
     done < <(find "$PROJECT_ROOT" -name "*.md" -type f -print0 2>/dev/null || true)
     
@@ -555,11 +555,11 @@ main() {
     
     # Run full workspace scan
     print_section "Full Workspace Scan"
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     if run_full_scan; then
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     else
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
     fi
     
     # Print summary

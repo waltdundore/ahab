@@ -27,7 +27,7 @@ check_prerequisites() {
             print_success "Found: $tool"
         else
             print_error "Missing required tool: $tool"
-            ((errors++))
+            errors=$(( errors + 1 ))
         fi
     done
     

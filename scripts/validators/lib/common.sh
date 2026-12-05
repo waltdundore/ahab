@@ -33,7 +33,7 @@ STRICT_MODE="${STRICT_MODE:-false}"
 report_error() {
     local message="$1"
     echo -e "${RED}ERROR:${NC} $message" >&2
-    ((ERROR_COUNT++))
+    ERROR_COUNT=$(( ERROR_COUNT + 1 ))
 }
 
 # Report a warning
@@ -41,11 +41,11 @@ report_error() {
 report_warning() {
     local message="$1"
     echo -e "${YELLOW}WARNING:${NC} $message" >&2
-    ((WARNING_COUNT++))
+    WARNING_COUNT=$(( WARNING_COUNT + 1 ))
     
     # In strict mode, warnings are errors
     if [ "$STRICT_MODE" = "true" ]; then
-        ((ERROR_COUNT++))
+        ERROR_COUNT=$(( ERROR_COUNT + 1 ))
     fi
 }
 

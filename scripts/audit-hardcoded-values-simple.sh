@@ -26,7 +26,7 @@ print_violation() {
     echo "  Fix: Use configuration variables instead"
     echo ""
     
-    ((VIOLATIONS_FOUND++))
+    VIOLATIONS_FOUND=$(( VIOLATIONS_FOUND + 1 ))
 }
 
 scan_for_hardcoded_username() {
@@ -40,7 +40,7 @@ scan_for_hardcoded_username() {
                     print_violation "Hardcoded Username" "$file" "$line_num" \
                         "$(echo "$line" | sed 's/^[[:space:]]*//' | cut -c1-80)"
                 fi
-                ((line_num++))
+                line_num=$(( line_num + 1 ))
             done < "$file"
         fi
     done < <(find . -name "*.sh" -o -name "*.conf" -o -name "*.yml" | head -20 | tr '\n' '\0')
@@ -57,7 +57,7 @@ scan_for_hardcoded_paths() {
                     print_violation "Hardcoded Path" "$file" "$line_num" \
                         "$(echo "$line" | sed 's/^[[:space:]]*//' | cut -c1-80)"
                 fi
-                ((line_num++))
+                line_num=$(( line_num + 1 ))
             done < "$file"
         fi
     done < <(find . -name "*.sh" -o -name "*.conf" -o -name "*.yml" | head -20 | tr '\n' '\0')

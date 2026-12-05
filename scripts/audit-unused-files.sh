@@ -72,12 +72,12 @@ scan_for_unused_files() {
         filename=$(basename "$file")
         
         if is_core_file "$filename"; then
-            ((USED_FILES++))
+            USED_FILES=$(( USED_FILES + 1 ))
         elif is_file_referenced "$file"; then
-            ((USED_FILES++))
+            USED_FILES=$(( USED_FILES + 1 ))
         else
             report_unused_file "$file"
-            ((UNUSED_FILES++))
+            UNUSED_FILES=$(( UNUSED_FILES + 1 ))
         fi
     done
 }

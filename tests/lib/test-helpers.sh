@@ -10,8 +10,13 @@
 # ==============================================================================
 
 # Source shared color definitions (DRY)
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$SCRIPT_DIR/../../lib/colors.sh"
+# NOTE: use a helper-local variable name. This library is SOURCED by test
+# scripts that set their own SCRIPT_DIR before sourcing; assigning SCRIPT_DIR
+# here clobbered the caller's value (ticket 24312 root cause: fixture paths
+# became tests/lib/../fixtures/... and the ci detectors' */lib/* skip dropped
+# them, producing false "missed violation" results).
+_TEST_HELPERS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$_TEST_HELPERS_DIR/../../lib/colors.sh"
 
 #------------------------------------------------------------------------------
 # Output Functions
@@ -45,6 +50,14 @@ print_section() {
     echo "=========================================="
     echo ""
 }
+
+# Alias family used by tests written against the print_pass/print_fail/
+# print_debug/print_test vocabulary (ticket 24312): map onto the existing
+# helpers so the semantics stay single-sourced.
+print_pass()  { print_success "$1"; }
+print_fail()  { print_error "$1"; }
+print_debug() { [ "${TEST_DEBUG:-0}" = "1" ] && print_info "[debug] $1" || true; }
+print_test()  { print_section "$1"; }
 
 #------------------------------------------------------------------------------
 # Command Checking Functions
@@ -92,13 +105,13 @@ check_standard_prerequisites() {
     local missing=0
     
     if ! check_vagrant; then
-        ((missing++))
+        missing=$(( missing + 1 ))
     else
         print_success "Vagrant installed"
     fi
     
     if ! check_virtualbox; then
-        ((missing++))
+        missing=$(( missing + 1 ))
     else
         print_success "VirtualBox installed"
     fi
@@ -120,19 +133,19 @@ check_prerequisites_with_ansible() {
     local missing=0
     
     if ! check_vagrant; then
-        ((missing++))
+        missing=$(( missing + 1 ))
     else
         print_success "Vagrant installed"
     fi
     
     if ! check_virtualbox; then
-        ((missing++))
+        missing=$(( missing + 1 ))
     else
         print_success "VirtualBox installed"
     fi
     
     if ! check_ansible; then
-        ((missing++))
+        missing=$(( missing + 1 ))
     else
         print_success "Ansible installed"
     fi

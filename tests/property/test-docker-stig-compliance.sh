@@ -59,7 +59,7 @@ cleanup_test_environment() {
 test_non_root_user_compliant() {
     print_section "Test: Non-root user (compliant)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     rm -rf "$TEST_DIR"/*
     
     cat > "$TEST_DIR/Dockerfile" << 'EOF'
@@ -72,12 +72,12 @@ EOF
     # Should pass non-root check
     if grep -q "^USER appuser" "$TEST_DIR/Dockerfile"; then
         print_success "Non-root user detected"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Failed to detect non-root user"
         echo "  No worries — Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -85,7 +85,7 @@ EOF
 test_non_root_user_violation() {
     print_section "Test: Root user (violation)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     rm -rf "$TEST_DIR"/*
     
     cat > "$TEST_DIR/Dockerfile" << 'EOF'
@@ -96,12 +96,12 @@ EOF
     # Should fail - no USER directive
     if ! grep -q "^USER " "$TEST_DIR/Dockerfile"; then
         print_success "Root user violation detected"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Failed to detect root user violation"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -113,7 +113,7 @@ EOF
 test_readonly_filesystem_compliant() {
     print_section "Test: Read-only filesystem (compliant)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     rm -rf "$TEST_DIR"/*
     
     cat > "$TEST_DIR/docker-compose.yml" << 'EOF'
@@ -128,12 +128,12 @@ EOF
     
     if grep -q "read_only: true" "$TEST_DIR/docker-compose.yml"; then
         print_success "Read-only filesystem detected"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Failed to detect read-only filesystem"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -145,7 +145,7 @@ EOF
 test_capability_dropping_compliant() {
     print_section "Test: Capability dropping (compliant)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     rm -rf "$TEST_DIR"/*
     
     cat > "$TEST_DIR/docker-compose.yml" << 'EOF'
@@ -160,14 +160,14 @@ services:
 EOF
     
     if grep -q "cap_drop:" "$TEST_DIR/docker-compose.yml" && \
-       grep -q "- ALL" "$TEST_DIR/docker-compose.yml"; then
+       grep -q -- "- ALL" "$TEST_DIR/docker-compose.yml"; then
         print_success "Capability dropping detected"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Failed to detect capability dropping"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -179,7 +179,7 @@ EOF
 test_security_options_compliant() {
     print_section "Test: Security options (compliant)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     rm -rf "$TEST_DIR"/*
     
     cat > "$TEST_DIR/docker-compose.yml" << 'EOF'
@@ -194,12 +194,12 @@ EOF
     
     if grep -q "no-new-privileges:true" "$TEST_DIR/docker-compose.yml"; then
         print_success "Security options detected"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Failed to detect security options"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -211,7 +211,7 @@ EOF
 test_resource_limits_compliant() {
     print_section "Test: Resource limits (compliant)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     rm -rf "$TEST_DIR"/*
     
     cat > "$TEST_DIR/docker-compose.yml" << 'EOF'
@@ -229,12 +229,12 @@ EOF
     if grep -q "memory:" "$TEST_DIR/docker-compose.yml" && \
        grep -q "cpus:" "$TEST_DIR/docker-compose.yml"; then
         print_success "Resource limits detected"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Failed to detect resource limits"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -246,7 +246,7 @@ EOF
 test_network_isolation_compliant() {
     print_section "Test: Network isolation (compliant)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     rm -rf "$TEST_DIR"/*
     
     cat > "$TEST_DIR/docker-compose.yml" << 'EOF'
@@ -263,12 +263,12 @@ EOF
     
     if grep -q "^networks:" "$TEST_DIR/docker-compose.yml"; then
         print_success "Network isolation detected"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Failed to detect network isolation"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -280,7 +280,7 @@ EOF
 test_minimal_base_image_compliant() {
     print_section "Test: Minimal base image (compliant)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     rm -rf "$TEST_DIR"/*
     
     cat > "$TEST_DIR/Dockerfile" << 'EOF'
@@ -292,12 +292,12 @@ EOF
     if grep -q "FROM.*-slim" "$TEST_DIR/Dockerfile" || \
        grep -q "FROM alpine" "$TEST_DIR/Dockerfile"; then
         print_success "Minimal base image detected"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Failed to detect minimal base image"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -305,7 +305,7 @@ EOF
 test_minimal_base_image_violation() {
     print_section "Test: Non-minimal base image (violation)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     rm -rf "$TEST_DIR"/*
     
     cat > "$TEST_DIR/Dockerfile" << 'EOF'
@@ -316,12 +316,12 @@ EOF
     
     if grep -q "FROM ubuntu:latest" "$TEST_DIR/Dockerfile"; then
         print_success "Non-minimal base image violation detected"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Failed to detect non-minimal base image"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -333,7 +333,7 @@ EOF
 test_health_check_compliant() {
     print_section "Test: Health check (compliant)"
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     rm -rf "$TEST_DIR"/*
     
     cat > "$TEST_DIR/Dockerfile" << 'EOF'
@@ -345,12 +345,12 @@ EOF
     
     if grep -q "^HEALTHCHECK " "$TEST_DIR/Dockerfile"; then
         print_success "Health check detected"
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
         return 0
     else
         print_error "Failed to detect health check"
         echo "  Check: docker compose ps and docker compose logs"
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
         return 1
     fi
 }
@@ -368,9 +368,9 @@ USER appuser
 CMD ["sh"]
 EOF
     if grep -q "^USER appuser" "$TEST_DIR/Dockerfile"; then
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     else
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
     fi
 }
 
@@ -386,9 +386,9 @@ services:
       - /tmp
 EOF
     if grep -q "read_only: true" "$TEST_DIR/docker-compose.yml"; then
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     else
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
     fi
 }
 
@@ -403,9 +403,9 @@ services:
       - ALL
 EOF
     if grep -q "cap_drop:" "$TEST_DIR/docker-compose.yml"; then
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     else
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
     fi
 }
 
@@ -417,9 +417,9 @@ USER 1000
 CMD ["sh"]
 EOF
     if grep -q "FROM alpine" "$TEST_DIR/Dockerfile"; then
-        ((TESTS_PASSED++))
+        TESTS_PASSED=$(( TESTS_PASSED + 1 ))
     else
-        ((TESTS_FAILED++))
+        TESTS_FAILED=$(( TESTS_FAILED + 1 ))
     fi
 }
 
@@ -431,7 +431,7 @@ run_iteration_tests() {
         print_info "Completed $iteration/$MIN_ITERATIONS iterations..."
     fi
     
-    ((TESTS_RUN++))
+    TESTS_RUN=$(( TESTS_RUN + 1 ))
     rm -rf "$TEST_DIR"/*
     
     # Generate random STIG-compliant configuration

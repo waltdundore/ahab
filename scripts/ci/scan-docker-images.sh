@@ -227,7 +227,7 @@ main() {
                 print_warning "Critical vulnerabilities found in: $image"
             fi
         else
-            ((scan_failures++))
+            scan_failures=$(( scan_failures + 1 ))
         fi
     done
     

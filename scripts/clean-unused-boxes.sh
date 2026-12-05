@@ -123,15 +123,15 @@ for box in "${TO_REMOVE[@]}"; do
     # Try with --all flag first (handles multi-version boxes)
     if vagrant box remove $box --all --force >/dev/null 2>&1; then
         echo -e "${GREEN}✓${NC}"
-        ((REMOVED++))
+        REMOVED=$(( REMOVED + 1 ))
     # If that fails, try without --all (single version)
     elif vagrant box remove $box --force >/dev/null 2>&1; then
         echo -e "${GREEN}✓${NC}"
-        ((REMOVED++))
+        REMOVED=$(( REMOVED + 1 ))
     else
         echo -e "${RED}✗${NC}"
         echo "  No worries — Try: vagrant status, then vagrant up if the VM is halted"
-        ((FAILED++))
+        FAILED=$(( FAILED + 1 ))
     fi
 done
 

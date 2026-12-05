@@ -156,7 +156,7 @@ validate_setup_prerequisites() {
             check_pass "$cmd is available"
         else
             check_fail "$cmd is not installed"
-            ((missing_count++))
+            missing_count=$(( missing_count + 1 ))
         fi
     done
     

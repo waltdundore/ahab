@@ -176,5 +176,5 @@
           - "Note: Python scripts run in Docker containers (no pip needed)"
           - ""
           - "Ready for module deployment:"
-          - "  make install apache mysql"
+          - "  make install MODULES=<name>   (valid names: modules/*/module.yml)"
           - ""

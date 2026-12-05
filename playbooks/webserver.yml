@@ -14,8 +14,9 @@
 #   NEW: ansible-playbook -i inventory/dev/hosts.yml \
 #         playbooks/deploy-service.yml -e service=apache
 #
-# For development:
-#   Use: make install apache (Docker Compose - faster)
+# Development shortcut: none — bare "make install apache" is NOT the
+# interface (the Makefile's module validation rejects it; modules/ is empty).
+# Deploy the service with deploy-service.yml as shown above.
 #
 # This file fails with migration instructions for backward compatibility.
 # ==============================================================================
@@ -36,8 +37,8 @@
           - "Use instead:"
           - "  ansible-playbook -i inventory/dev/hosts.yml playbooks/deploy-service.yml -e service=apache"
           - ""
-          - "Or for development:"
-          - "  make install apache"
+          - "NOTE: there is no 'make install apache' dev shortcut — bare words"
+          - "are rejected by module validation; use deploy-service.yml."
           - "=========================================="
 
     - name: Fail with migration instructions

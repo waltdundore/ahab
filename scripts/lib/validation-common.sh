@@ -118,7 +118,7 @@ generate_validation_summary() {
             
             case "$status" in
                 "PASS") echo -e "  ${GREEN}✓${NC} $validator" ;;
-                "FAIL") echo -e "  ${RED}✗${NC} $validator" ;;
+                "FAIL") echo -e "  ${RED}✗${NC} $validator"; echo "  Next: see the validator's own output above for the failing check" ;;
                 "WARN") echo -e "  ${YELLOW}⚠${NC} $validator" ;;
                 "SKIP") echo -e "  ${BLUE}○${NC} $validator (skipped)" ;;
                 *) echo -e "  ${RED}?${NC} $validator (unknown status)" ;;

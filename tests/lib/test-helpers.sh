@@ -262,6 +262,7 @@ check_docker_in_vm() {
         print_warning "Docker not running in VM, starting..."
         if ! vagrant ssh -c "sudo systemctl start docker" 2>/dev/null; then
             print_error "Failed to start Docker"
+            echo "  Check: vagrant ssh -c 'sudo systemctl status docker; sudo journalctl -u docker -n 20'"
             return 1
         fi
         sleep 2

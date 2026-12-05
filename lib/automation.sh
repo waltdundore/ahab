@@ -305,7 +305,7 @@ run_with_progress() {
         else
             print_error "$description failed (exit code: $exit_code)"
             echo "  Try: make help for usage, and check the values shown above"
-            echo "FAILED: $description (exit $exit_code)" >> .script-state
+            printf 'FAILED: %s (exit %s)\n' "$description" "$exit_code" >> .script-state
         fi
         return $exit_code
     fi
@@ -547,6 +547,7 @@ setup_error_handling
 # Long-running operation with timeout
 if ! run_with_timeout 300 "make install"; then
     print_error "Installation timed out or failed"
+    echo "  Try: make install MODULES=core, or check: docker compose logs"
     exit 1
 fi
 EOF

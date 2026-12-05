@@ -627,7 +627,7 @@ zt_finalize_checking() {
             echo "- Failed: $ZT_FAILED_CHECKS"
             echo "  Try: make help for usage, and check the values shown above"
             echo "- Warnings: $ZT_WARNINGS"
-            echo "- Critical Failures: $ZT_CRITICAL_FAILURES"
+            echo "- Critical failures: $ZT_CRITICAL_FAILURES"
             echo ""
             echo "## State History"
             if [ -f "$ZT_STATE_FILE" ]; then

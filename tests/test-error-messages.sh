@@ -81,7 +81,7 @@ test_print_error_detailed() {
 }
 
 test_print_error_with_command() {
-    echo "Testing print_error_with_command..."
+    echo "Testing the enhanced error function: with command"
     echo "  Check: docker compose ps and docker compose logs"
     
     local output
@@ -100,7 +100,7 @@ test_print_error_with_command() {
 }
 
 test_print_error_with_options() {
-    echo "Testing print_error_with_options..."
+    echo "Testing the enhanced error function: with options"
     echo "  Check: docker compose ps and docker compose logs"
     
     local output
@@ -141,7 +141,7 @@ test_print_error_missing_prereq() {
 }
 
 test_print_error_invalid_input() {
-    echo "Testing print_error_invalid_input..."
+    echo "Testing the enhanced error function: invalid input"
     echo "  Check: docker compose ps and docker compose logs"
     
     local output

@@ -93,6 +93,7 @@ check_prerequisites() {
         echo -e "${YELLOW}⚠ Docker not running in VM, starting...${NC}"
         if ! vagrant ssh -c "sudo systemctl start docker" 2>/dev/null; then
             echo -e "${RED}✗ Failed to start Docker${NC}"
+            echo "  Check: vagrant ssh -c 'sudo systemctl status docker; sudo journalctl -u docker -n 20'"
             return 1
         fi
         sleep 2
@@ -369,6 +370,7 @@ build_and_run_container() {
     # Run container in VM
     if ! vagrant ssh -c "docker run -d --name ${CONTAINER_NAME} -p ${TEST_PORT}:80 ${CONTAINER_NAME}:latest" >/dev/null 2>&1; then
         echo -e "${RED}✗ Failed to start container${NC}"
+        echo "  Check: vagrant ssh -c 'docker logs ${CONTAINER_NAME}; docker ps -a'"
         return 1
     fi
     echo -e "${GREEN}✓ Container started${NC}"

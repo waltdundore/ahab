@@ -100,6 +100,7 @@ check_privileged_containers() {
         # Look for actual docker run commands with --privileged, not comments or examples
         if grep -n "docker run.*--privileged" "$file" | grep -v "^\s*#" | grep -v "echo" | grep -v "print" | grep -v "example" | grep -v "BAD:" | grep -v "WRONG:" 2>/dev/null; then
             echo "  ✗ Found --privileged flag in: $file"
+            echo "  Try: replace --privileged with the specific --cap-add values the container needs"
             privileged_violations=$((privileged_violations + 1))
         fi
     done; then

@@ -474,19 +474,7 @@ EOF
 | Phase | Status | Duration | Notes |
 |-------|--------|----------|-------|
 EOF
-}
 
-generate_lessons_learned() {
-    log_section "Generating Lessons Learned Documentation"
-    
-    # Generate header
-    generate_doc_header
-    
-    # Add results for each OS
-    for os in "${OS_LIST[@]}"; do
-        generate_os_results "$os"
-    done
-        
         for phase in config install verify docker permissions hello_world; do
             local status="${TEST_RESULTS[${os}_${phase}]:-SKIP}"
             local duration="${TEST_TIMES[${os}_${phase}]:-0}"
@@ -502,12 +490,23 @@ generate_lessons_learned() {
 | $phase | $status | ${duration}s | $message |
 EOF
         done
-        
+
         cat >> "$LESSONS_FILE" << EOF
 
 EOF
-    done
+}
+
+generate_lessons_learned() {
+    log_section "Generating Lessons Learned Documentation"
     
+    # Generate header
+    generate_doc_header
+    
+    # Add results for each OS
+    for os in "${OS_LIST[@]}"; do
+        generate_os_results "$os"
+    done
+
     # Add lessons learned section
     cat >> "$LESSONS_FILE" << 'EOF'
 

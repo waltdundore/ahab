@@ -10,7 +10,7 @@
 # Include safety system (optional - for advanced safety checks)
 -include docs/development/Makefile.safety
 
-.PHONY: help install clean status ssh test test-security test-security-standards test-integration-simple test-refs test-nasa audit bootstrap check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
+.PHONY: help install clean status ssh test test-security test-security-standards test-integration-simple test-os-journey test-apache-docker test-os-versions verify-install test-refs test-nasa audit bootstrap check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
 
 # `make help` derives its list from the target lines themselves: every target
 # carrying a `## ` comment, in every makefile make read ($(MAKEFILE_LIST) —
@@ -213,6 +213,44 @@ test-integration-simple: ## Run the simple integration tests (no VM required)
 	else \
 		echo "⚠ No simple integration tests found"; \
 	fi
+
+test-os-journey: ## Run the OS install-journey integration test (VM-based; needs a running VM)
+	$(call SHOW_SECTION,Running OS Install Journey Test)
+	@echo "→ Running: bash tests/integration/test-os-install-journey.sh"
+	@echo "   Purpose: Verify the complete install journey across Fedora/Debian/Ubuntu"
+	@if ! vagrant status 2>/dev/null | grep -q "running"; then \
+		echo "❌ VM not running - run: make install first"; exit 1; \
+	fi
+	@bash tests/integration/test-os-install-journey.sh || exit 1
+	@echo "✅ OS install journey test passed"
+
+test-apache-docker: ## Run the apache+docker integration test (VM-based; needs a running VM)
+	$(call SHOW_SECTION,Running Apache+Docker Integration Test)
+	@echo "→ Running: bash tests/integration/test-apache-docker.sh"
+	@echo "   Purpose: Verify apache serves a containerized app in the VM"
+	@if ! vagrant status 2>/dev/null | grep -q "running"; then \
+		echo "❌ VM not running - run: make install first"; exit 1; \
+	fi
+	@bash tests/integration/test-apache-docker.sh || exit 1
+	@echo "✅ Apache+docker integration test passed"
+
+test-os-versions: ## Run the OS-versions integration test (VM-based; needs a running VM)
+	$(call SHOW_SECTION,Running OS Versions Integration Test)
+	@echo "→ Running: bash tests/integration/test-os-versions.sh"
+	@echo "   Purpose: Verify OS version detection across the supported families"
+	@if ! vagrant status 2>/dev/null | grep -q "running"; then \
+		echo "❌ VM not running - run: make install first"; exit 1; \
+	fi
+	@bash tests/integration/test-os-versions.sh || exit 1
+	@echo "✅ OS versions integration test passed"
+
+verify-install: ## Verify a built install: VM running + core components answer (fails loudly)
+	$(call SHOW_SECTION,Verifying Installation)
+	@if ! vagrant status 2>/dev/null | grep -q "running"; then \
+		echo "❌ VM not running - run: make install first"; exit 1; \
+	fi
+	@vagrant ssh -c 'docker info >/dev/null 2>&1 && echo "✅ docker answers in VM" || { echo "❌ docker not answering in VM"; exit 1; }'
+	@echo "✅ verify-install: core checks passed"
 
 test-refs: ## Fail if the Makefile or playbooks point at missing files or targets
 	$(call SHOW_SECTION,Reference Integrity Check)

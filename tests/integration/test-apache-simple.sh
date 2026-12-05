@@ -49,6 +49,7 @@ echo -e "${BLUE}Checking prerequisites...${NC}"
 
 if ! command -v python3 &> /dev/null; then
     echo -e "${RED}✗ Python 3 not found${NC}"
+    echo "  Let's figure this out — Check: docker compose ps and docker compose logs"
     exit 1
 fi
 
@@ -306,6 +307,7 @@ done
 # Verify we found a port
 if port_in_use $PORT; then
     echo -e "${RED}✗ No available ports found${NC}"
+    echo "  Check: docker compose ps and docker compose logs"
     exit 1
 fi
 
@@ -329,6 +331,7 @@ sleep 2
 # Check if server is running
 if ! ps -p $SERVER_PID > /dev/null; then
     echo -e "${RED}✗ Failed to start server${NC}"
+    echo "  Check: docker compose ps and docker compose logs"
     exit 1
 fi
 
@@ -350,6 +353,7 @@ if command -v curl &> /dev/null; then
         echo -e "${GREEN}✓ HTTP 200 OK${NC}"
     else
         echo -e "${RED}✗ HTTP $HTTP_CODE${NC}"
+        echo "  Check: docker compose ps and docker compose logs"
         kill $SERVER_PID 2>/dev/null || true
         exit 1
     fi

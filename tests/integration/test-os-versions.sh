@@ -135,6 +135,7 @@ echo "Test Summary"
 echo "=========================================="
 echo "Passed: $PASSED"
 echo "Failed: $FAILED"
+echo "  No worries — Try: vagrant status, then vagrant up if the VM is halted"
 echo ""
 
 if [[ $FAILED -eq 0 ]]; then

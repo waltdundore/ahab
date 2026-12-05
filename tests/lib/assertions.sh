@@ -18,6 +18,7 @@ assert_command() {
     
     if ! command -v "$cmd" >/dev/null 2>&1; then
         print_error "$error_msg"
+        echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     return 0
@@ -30,6 +31,7 @@ assert_file_exists() {
     
     if [ ! -f "$file" ]; then
         print_error "$error_msg"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     return 0
@@ -42,6 +44,7 @@ assert_dir_exists() {
     
     if [ ! -d "$dir" ]; then
         print_error "$error_msg"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     return 0
@@ -55,6 +58,7 @@ assert_equals() {
     
     if [ "$expected" != "$actual" ]; then
         print_error "$error_msg"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     return 0
@@ -67,6 +71,7 @@ assert_not_empty() {
     
     if [ -z "$value" ]; then
         print_error "$error_msg"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     return 0

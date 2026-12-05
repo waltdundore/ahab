@@ -276,9 +276,27 @@ echo ""
 
 echo -e "${BLUE}Finding available port...${NC}"
 
+# Check whether a TCP port has a listener. Prefer ss on Linux: it reports
+# listeners owned by any user, including root-owned docker-proxy, which
+# non-root lsof cannot see. Fall back to lsof (works unprivileged on macOS)
+# and sudo -n lsof where available.
+port_in_use() {
+    local p="$1"
+    if command -v ss >/dev/null 2>&1 && ss -H -tln "sport = :$p" 2>/dev/null | grep -q .; then
+        return 0
+    fi
+    if lsof -Pi :$p -sTCP:LISTEN -t >/dev/null 2>&1; then
+        return 0
+    fi
+    if command -v sudo >/dev/null 2>&1 && sudo -n lsof -Pi :$p -sTCP:LISTEN -t >/dev/null 2>&1; then
+        return 0
+    fi
+    return 1
+}
+
 # Find an available port
 for p in 8080 8081 8082 8083 8084 8085 8086 8087 8088 8089; do
-    if ! lsof -Pi :$p -sTCP:LISTEN -t >/dev/null 2>&1; then
+    if ! port_in_use $p; then
         PORT=$p
         echo -e "${GREEN}✓ Using port $PORT${NC}"
         break
@@ -286,7 +304,7 @@ for p in 8080 8081 8082 8083 8084 8085 8086 8087 8088 8089; do
 done
 
 # Verify we found a port
-if lsof -Pi :$PORT -sTCP:LISTEN -t >/dev/null 2>&1; then
+if port_in_use $PORT; then
     echo -e "${RED}✗ No available ports found${NC}"
     exit 1
 fi

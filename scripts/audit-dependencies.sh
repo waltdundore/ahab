@@ -119,7 +119,7 @@ scan_for_direct_commands() {
     while IFS= read -r file; do
         if grep -q "vagrant up\|docker run\|ansible-playbook" "$file" 2>/dev/null; then
             echo -e "${YELLOW}  Direct command in: $file${NC}"
-            ((violations++))
+            ((violations++)) || true
         fi
     done < <(find . -name "*.md" -type f | grep -v ".git")
     
@@ -158,7 +158,7 @@ scan_docker_dependencies() {
     local docker_files=0
     
     while IFS= read -r file; do
-        ((docker_files++))
+        ((docker_files++)) || true
         
         # Check for minimal base images
         if grep -q "FROM.*:latest" "$file"; then

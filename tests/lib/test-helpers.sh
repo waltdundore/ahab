@@ -139,6 +139,7 @@ check_prerequisites_with_ansible() {
     if [ $missing -gt 0 ]; then
         echo ""
         print_error "Please install missing prerequisites"
+        echo "  No worries — Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     
@@ -242,6 +243,7 @@ vagrant_with_timeout() {
         else
             echo ""
             print_error "Vagrant command failed (exit code: $exit_code)"
+            echo "  Try: vagrant status, then vagrant up if the VM is halted"
             echo ""
         fi
         
@@ -302,6 +304,7 @@ wait_for_http() {
         
         if [ $attempt -eq $max_attempts ]; then
             print_error "HTTP service not accessible after $max_attempts attempts"
+            echo "  Try: vagrant status, then vagrant up if the VM is halted"
             return 1
         fi
         
@@ -450,6 +453,7 @@ deploy_with_ansible() {
     if ! ansible-playbook -i "$inventory" "$playbook"; then
         echo ""
         print_error "Ansible deployment failed"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
     

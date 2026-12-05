@@ -270,6 +270,7 @@ test_technical_docs_in_ahab() {
         return 0
     else
         print_error "Found $violations misplaced docs in ahab/docs/"
+        echo "  That's okay — Try: vagrant status, then vagrant up if the VM is halted"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -301,6 +302,7 @@ test_user_docs_in_root() {
         return 0
     else
         print_error "Found $violations misplaced docs in root/docs/"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -337,6 +339,7 @@ test_gui_docs_in_ahab_gui() {
         return 0
     else
         print_error "Found $violations misplaced docs in ahab-gui/"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -367,6 +370,7 @@ test_technical_doc_in_root() {
         # Check if it's a technical doc
         if is_technical_doc "$relpath" && ! is_user_facing_doc "$relpath"; then
             print_error "Technical doc in root: $relpath (should be in ahab/docs/)"
+            echo "  Try: vagrant status, then vagrant up if the VM is halted"
             ((violations++))
         fi
     done < <(find "$PROJECT_ROOT" -maxdepth 1 -name "*.md" -type f -print0 2>/dev/null || true)
@@ -377,6 +381,7 @@ test_technical_doc_in_root() {
         return 0
     else
         print_error "Found $violations technical docs in root (should be in ahab/docs/)"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -433,6 +438,7 @@ test_readme_files() {
         
         if [ ! -r "$file" ]; then
             print_error "README not readable: $relpath"
+            echo "  Try: vagrant status, then vagrant up if the VM is halted"
             ((TESTS_FAILED++))
             return 1
         fi
@@ -459,6 +465,7 @@ test_changelog_files() {
         
         if [ ! -r "$file" ]; then
             print_error "CHANGELOG not readable: $relpath"
+            echo "  Try: vagrant status, then vagrant up if the VM is halted"
             ((TESTS_FAILED++))
             return 1
         fi
@@ -517,6 +524,7 @@ run_full_scan() {
         return 0
     else
         print_error "Found $violations documentation files in wrong locations"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         return 1
     fi
 }

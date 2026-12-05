@@ -167,6 +167,7 @@ test_module_registry_is_single_source() {
         return 0
     else
         print_error "Found $violations hardcoded module lists"
+        echo "  No worries — Try: vagrant status, then vagrant up if the VM is halted"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -204,6 +205,7 @@ test_config_is_single_source_for_os() {
         return 0
     else
         print_error "Found $violations hardcoded OS version assignments"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -230,6 +232,7 @@ test_scripts_source_config() {
             ((TESTS_PASSED++))
         else
             print_error "$(basename "$script") uses config variables without sourcing ahab.conf"
+            echo "  Try: vagrant status, then vagrant up if the VM is halted"
             ((TESTS_FAILED++))
             all_passed=false
         fi
@@ -274,6 +277,7 @@ test_no_hardcoded_module_lists() {
         return 0
     else
         print_error "Found $violations potential hardcoded module lists"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -306,6 +310,7 @@ test_no_hardcoded_os_versions() {
         return 0
     else
         print_error "Found $violations potential hardcoded OS versions"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -341,6 +346,7 @@ test_registry_completeness() {
         return 0
     else
         print_error "Some referenced modules missing from registry"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -358,6 +364,7 @@ test_config_completeness() {
     for var in "${required_vars[@]}"; do
         if ! grep -q "^$var=" "$CONFIG_FILE" 2>/dev/null; then
             print_error "Missing $var in ahab.conf"
+            echo "  Try: vagrant status, then vagrant up if the VM is halted"
             all_present=false
         fi
     done
@@ -463,11 +470,13 @@ main() {
     # Verify test prerequisites
     if [ ! -f "$MODULE_REGISTRY" ]; then
         print_error "MODULE_REGISTRY.yml not found at: $MODULE_REGISTRY"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         exit 1
     fi
     
     if [ ! -f "$CONFIG_FILE" ]; then
         print_error "ahab.conf not found at: $CONFIG_FILE"
+        echo "  Try: vagrant status, then vagrant up if the VM is halted"
         exit 1
     fi
     

@@ -115,6 +115,7 @@ test_function_exactly_60_lines() {
         return 0
     else
         print_error "False positive: flagged valid 60-line function"
+        echo "  No worries — Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -136,6 +137,7 @@ test_function_under_60_lines() {
         return 0
     else
         print_error "False positive: flagged valid 30-line function"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -159,6 +161,7 @@ short_function() {
         return 0
     else
         print_error "False positive: flagged valid short function"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -195,6 +198,7 @@ function_three() {
         return 0
     else
         print_error "False positive: flagged valid short functions"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -252,6 +256,7 @@ documented_function() {
         return 0
     else
         print_error "False positive: flagged valid function with comments"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -273,6 +278,7 @@ test_function_over_60_lines() {
     
     if run_check_on_file "function_70_lines.sh"; then
         print_error "False negative: missed function with 70 lines"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     else
@@ -294,6 +300,7 @@ test_function_way_over_limit() {
     
     if run_check_on_file "function_100_lines.sh"; then
         print_error "False negative: missed function with 100 lines"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     else
@@ -315,6 +322,7 @@ test_function_61_lines() {
     
     if run_check_on_file "function_61_lines.sh"; then
         print_error "False negative: missed function with 61 lines"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     else
@@ -339,6 +347,7 @@ test_multiple_functions_one_long() {
     
     if run_check_on_file "mixed_functions.sh"; then
         print_error "False negative: missed long function among short ones"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     else
@@ -381,6 +390,7 @@ function_with_if() {
         return 0
     else
         print_error "False positive: flagged valid function with nested braces"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -421,6 +431,7 @@ function_with_case() {
         return 0
     else
         print_error "False positive: flagged valid function with case"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -439,6 +450,7 @@ test_empty_file() {
         return 0
     else
         print_error "False positive: flagged empty file"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -462,6 +474,7 @@ exit 0
         return 0
     else
         print_error "False positive: flagged file with no functions"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -550,6 +563,7 @@ function my_function {
         return 0
     else
         print_error "False positive: flagged valid function with keyword syntax"
+        echo "  Try: make test, or run this file directly: bash <path>"
         ((TESTS_FAILED++))
         return 1
     fi
@@ -583,6 +597,7 @@ run_iteration_tests() {
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on $line_count-line function"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -596,6 +611,7 @@ run_iteration_tests() {
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on 60-line function"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -608,6 +624,7 @@ run_iteration_tests() {
             
             if run_check_on_file "iter_${iteration}_over.sh"; then
                 print_error "Iteration $iteration: False negative on $line_count-line function"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             else
                 ((TESTS_PASSED++))
@@ -624,6 +641,7 @@ run_iteration_tests() {
                 ((TESTS_PASSED++))
             else
                 print_error "Iteration $iteration: False positive on $line_count-line function"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             fi
             ;;
@@ -637,6 +655,7 @@ run_iteration_tests() {
             
             if run_check_on_file "iter_${iteration}_mixed.sh"; then
                 print_error "Iteration $iteration: False negative on mixed functions"
+                echo "  Try: make test, or run this file directly: bash <path>"
                 ((TESTS_FAILED++))
             else
                 ((TESTS_PASSED++))
@@ -778,6 +797,7 @@ main() {
     # Verify check script exists
     if [ ! -f "$CHECK_SCRIPT" ]; then
         print_error "Check script not found at: $CHECK_SCRIPT"
+        echo "  Try: make test, or run this file directly: bash <path>"
         exit 1
     fi
     

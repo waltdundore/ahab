@@ -48,8 +48,9 @@ cat .test-status
 ```bash
 make test-nasa           # NASA standards only
 make test-integration-simple  # integration tests only (no VM required)
-# property tests: no make target yet (registered in helpdesk 24326) — run directly:
-#   bash tests/property/test-<name>.sh
+# property tests: make test-property (9/12 pass; 3 honest reds pending product/
+#   policy decisions — see the NOTE in the test-property target)
+#   or run directly: bash tests/property/test-<name>.sh
 ./tests/property/test-parnas-principle.sh   # Parnas principle test only
 make test                # full suite
 ```

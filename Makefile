@@ -10,7 +10,7 @@
 # Include safety system (optional - for advanced safety checks)
 -include docs/development/Makefile.safety
 
-.PHONY: all help install clean status ssh test test-security test-security-standards test-integration-simple test-os-journey test-apache-docker test-os-versions verify-install shellcheck-baseline test-refs test-nasa test-unit test-property audit check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
+.PHONY: all help install clean status ssh test test-security test-security-standards test-integration-simple test-os-journey test-apache-docker test-os-versions test-e2e verify-install shellcheck-baseline test-refs test-nasa test-unit test-property audit check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
 
 # `make help` derives its list from the target lines themselves: every target
 # carrying a `## ` comment, in every makefile make read ($(MAKEFILE_LIST) —
@@ -179,7 +179,8 @@ test: ## Run the local suite: nasa, security standards, integration, refs, unit,
 	@echo "  6. Accountability audit (ticket 24329: a gate nobody runs normalizes ignoring red)"
 	@echo ""
 	@echo "NOTE: the property suite (tests/property/) is NOT gated here — 3 suites are"
-	@echo "      honest reds pending product/policy decisions (see 'make test-property')."
+	@echo "      honest reds pending product/policy decisions (re-verified 2026-12-06 on"
+	@echo "      origin/dev @ 56d2436: 9/12 pass, 3 red; see 'make test-property')."
 	@echo "      Run it on demand: make test-property"
 	@echo ""
 	@if $(MAKE) test-nasa && $(MAKE) test-security-standards && $(MAKE) test-integration-simple && $(MAKE) test-refs && $(MAKE) test-unit && $(MAKE) audit; then \
@@ -253,8 +254,10 @@ test-property: ## Run the property test suite (tests/property/) — ticket 24312
 	$(call SHOW_SECTION,Running Property Test Suite)
 	@echo "→ Running: tests/property/test-*.sh"
 	@echo "   Purpose: Property tests for ci-cd-enforcement + dependency-minimization"
-	@echo "   NOTE: 3 suites are honest reds pending a product/policy decision (not regressions):"
-	@echo "     - test-documentation-location : policy contradicts DOCUMENTATION_MAP (docs/ is the technical-doc home; docs/archive/ is intentional per AGENTS.md)"
+	@echo "   NOTE: 3 suites are honest reds pending a product/policy decision (not regressions)."
+	@echo "         Re-verified 2026-12-06 on origin/dev @ 56d2436 (fresh worktree): 9/12 pass,"
+	@echo "         these 3 still exit 1 — the 24330 diagnosis '12/12 pass' claim did not reproduce:"
+	@echo "     - test-documentation-location : 38 misplaced docs in root/docs/ (policy vs DOCUMENTATION_MAP)"
 	@echo "     - test-inventory-make-commands : BLUEPRINT D-41 — inventory-* targets never implemented"
 	@echo "     - test-parnas-principle        : BLUEPRINT D-29 — ahab.conf absent (M1 prerequisite)"
 	@fail=0; \
@@ -298,6 +301,24 @@ test-os-versions: ## Run the OS-versions integration test (VM-based; needs a run
 	fi
 	@bash tests/integration/test-os-versions.sh || exit 1
 	@echo "✅ OS versions integration test passed"
+
+test-e2e: ## Run the e2e test suite (VM-based; needs a running VM) — ticket 24330
+	$(call SHOW_SECTION,Running E2E Test Suite)
+	@echo "→ Running: tests/e2e/test-*.sh"
+	@echo "   Purpose: End-to-end workstation + apache e2e tests inside the VM"
+	@if ! vagrant status 2>/dev/null | grep -q "running"; then \
+		echo "❌ VM not running - run: make install first"; exit 1; \
+	fi
+	@fail=0; \
+	for t in tests/e2e/test-*.sh; do \
+		echo "  → $$t"; \
+		bash "$$t" || fail=1; \
+	done; \
+	if [ $$fail -eq 0 ]; then \
+		echo "✅ E2E suite passed"; \
+	else \
+		echo "❌ E2E suite: one or more failures"; exit 1; \
+	fi
 
 shellcheck-baseline: ## Regenerate .shellcheck-baseline (ratchet style debt down; syntax errors are never baselined)
 	@find . -name '*.sh' -type f -not -path './.git/*' -not -path './modules/*' -print0 | xargs -0 -n 1 shellcheck --severity=warning --format=gcc 2>/dev/null | grep -E '\.sh:[0-9]+:[0-9]+:' | awk -F: '{f=$$1; if (match($$0, /SC[0-9]+/)) print f":SC" substr($$0, RSTART+2, RLENGTH-2)}' | sort -u > .shellcheck-baseline

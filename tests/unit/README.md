@@ -25,7 +25,7 @@ Tests that the dependency minimization audit returns 100% compliance on a clean 
 bash tests/unit/test-audit-compliance.sh
 
 # Run all unit tests
-bash tests/unit/test-<name>.sh   # no make target yet (registered in helpdesk 24326)
+bash tests/unit/test-<name>.sh   # or whole suite: make test-unit
 ```
 
 **Test Structure:**
@@ -51,7 +51,7 @@ bash tests/unit/test-<name>.sh   # no make target yet (registered in helpdesk 24
    - Test functions
    - Cleanup function
    - Main execution function
-5. Run with `bash tests/unit/test-<name>.sh` (no make target yet — 24326)
+5. Run with `bash tests/unit/test-<name>.sh`, or the whole suite with `make test-unit`
 
 ## Test Helpers
 

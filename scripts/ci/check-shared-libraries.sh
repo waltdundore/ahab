@@ -115,6 +115,15 @@ while IFS= read -r -d '' makefile; do
             included_file=$(echo "$include_line" | awk '{print $2}')
             makefile_dir=$(dirname "$makefile")
             
+            # Skip dynamic includes (make variables like
+            # $(dir $(lastword $(MAKEFILE_LIST)))Makefile.config) — the
+            # path is not a literal file; awk can't resolve make syntax.
+            # (ticket 24309: this was a false positive on
+            # docs/development/Makefile.common's legal dynamic include.)
+            case "$included_file" in
+                *'$('*) continue ;;
+            esac
+            
             if [ ! -f "$makefile_dir/$included_file" ] && [ ! -f "$PROJECT_ROOT/$included_file" ]; then
                 print_error "Included Makefile not found: $included_file"
                 echo "  Check: re-run this check locally via make test"

@@ -1,10 +1,19 @@
 # CI/CD Check Scripts
 
-This directory contains automated check scripts used by GitHub Actions workflows to enforce quality, safety, security, and compliance standards.
+This directory contains automated check scripts that enforce quality, safety, security, and compliance standards.
 
 ## Overview
 
-These scripts are called by reusable GitHub Actions workflows located in `.github/workflows/reusable/`. They implement the CI/CD enforcement design specified in `.kiro/specs/ci-cd-enforcement/`.
+These scripts run via `make test` / the property-test suite /
+`scripts/validate-security-standards.sh`, and are available as standalone
+gates. The reusable GitHub Actions workflow wrappers that once called them
+(`.github/workflows/reusable/*.yml`) were **retired (ticket 24309)**: they had
+zero callers (dead CI config — "CI enforcement is fiction"), the design spec
+they referenced (`.kiro/specs/ci-cd-enforcement/`) does not exist, and
+`security-checks.yml` bundled network/tool-bootstrap steps (TruffleHog,
+`scan-dependencies.sh` installing trivy/pip-audit) that could not be verified
+from the audit host. The gate scripts themselves are retained; re-wiring them
+as a verified CI layer is a separate, tested task (see the Integration note).
 
 ## Safety Checks (NASA Power of 10)
 
@@ -148,12 +157,13 @@ All scripts source `scripts/lib/common.sh` which provides:
 
 ## Integration with GitHub Actions
 
-These scripts are called by reusable workflows:
-- `.github/workflows/reusable/safety-checks.yml`
-- `.github/workflows/reusable/security-checks.yml`
-- `.github/workflows/reusable/dry-checks.yml`
-- `.github/workflows/reusable/cleanup-checks.yml`
-- `.github/workflows/reusable/gitignore-checks.yml`
+The reusable workflow wrappers were retired (ticket 24309 — dead config, zero
+callers; missing `.kiro/specs/ci-cd-enforcement/` spec; `security-checks.yml`
+bundled unverifiable network/tool-bootstrap steps). These scripts are still
+reachable via `make test` and the property-test suite, and as standalone gates.
+If a dedicated CI enforcement layer is wanted, re-introduce it as a verified
+`checks.yml` (or `make test-ci-gates` target) with each gate confirmed green on
+the CI runner first — do not resurrect the retired `workflow_call` files as-is.
 
 ## Local Testing
 

@@ -222,6 +222,24 @@ only after verifying d701 resolves that name). The other two: `http://gx10-741d:
 
 ## C. WORKFLOW (day-to-day loops; tickets are the bus)
 
+### STANDING WORKFLOW DOCTRINE (operator ruling 2026-12-06 — permanent, no per-cycle approval)
+
+Every work item follows this loop, in this order, without asking the operator each time:
+
+1. **Auditor verifies FIRST** — the finding/defect is independently reproduced and confirmed
+   before any fix work starts (the writer never grades its own work, R2/R5).
+2. **Raft consensus if a decision is needed** — options go to the quorum (healthy endpoints +
+   loaner when reachable); majority commits; tie or insufficient quorum -> NEEDS_OPERATOR.
+3. **GitOps executes** — applies the fix per the ticket's exact commands.
+4. **Auditor runs AGAIN** — verifies the change landed as expected, **with a test unit in
+   place**: the fix is not done until a test/probe proves it (observable behavior, not source
+   strings), and that test stays in the tree as the regression guard.
+
+The audit-before/audit-after pair IS the approval gate. No human approval is required per cycle;
+the operator is consulted only for NEEDS_OPERATOR escalations, destructive operations (e.g. disk
+formats — though the 24335 USB reformat is pre-approved by the operator's original instruction),
+and decisions the quorum cannot make.
+
 **PM loop (admins-macbook-pro):** poll helpdesk (Zammad MCP: `get_ticket_articles`,
 `add_internal_note`, `update_ticket`; or REST with the claude PAT) + Kuma deltas -> update plan
 docs on dev and commit -> assign tickets (explicit assignee + NEXT_CMD) -> loaner curl for bulk

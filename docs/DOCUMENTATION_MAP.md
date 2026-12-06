@@ -36,7 +36,7 @@ layer-authority table above this one. `docs/archive/` is the retired set: proven
 | Probe history, live-state records | [state/](state/) · [../evidence/](../evidence/) | append-only, explicitly non-authoritative |
 | Release history · license | [../CHANGELOG.md](../CHANGELOG.md) · [../LICENSE](../LICENSE) (Apache-2.0) | |
 | Future ideas | [FUTURE_FEATURES.md](FUTURE_FEATURES.md) | intent, not commitment |
-| Work queue | helpdesk tickets + `../ahab-config/queue/todo.txt` | law: [../dundore-homelab/AGENTS.md](../../dundore-homelab/AGENTS.md); never a markdown file in this repo |
+| Work queue | helpdesk tickets + `../ahab-config/queue/todo.txt` | law: `dundore-homelab/AGENTS.md` (**private estate repo** — access required); never a markdown file in this repo |
 
 ## Repo layout (directory → what it owns)
 

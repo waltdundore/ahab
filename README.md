@@ -4,8 +4,8 @@
 
 Ahab is the **tier-1 control repo** of a 3-tier homelab program: it holds the program authority
 ([BLUEPRINT.md](BLUEPRINT.md)), the module system's intent, gate scripts, and Makefile/CI templates.
-Site repos (tier 2: [`../dundore-homelab`](../dundore-homelab/README.md) for fleet inventory and roles,
-[`../dundore-dnscontrol`](../dundore-dnscontrol/README.md) for DNS zones) carry site specifics;
+Site repos (tier 2, **private estate repos** — access required: `dundore-homelab` for fleet
+inventory and roles, `dundore-dnscontrol` for DNS zones) carry site specifics;
 application repos (tier 3) carry only code. The placement test is
 [BLUEPRINT.md § Portability Contract](BLUEPRINT.md). Tier 1 holds machinery as **intent, not a working
 tree** — **D-29** records that `../dundore-homelab` runs the live machinery today.

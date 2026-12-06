@@ -69,8 +69,8 @@ record and the whole world can't reach you. So we made it the *least* dramatic
 thing you do:
 
 - The live zone is a code file (`dnsconfig.js`) in its own repo,
-  [`dundore-dnscontrol`](https://github.com/waltdundore/dundore-dnscontrol),
-  reviewed like any pull request.
+  [`dundore-dnscontrol`](https://github.com/waltdundore/dundore-dnscontrol)
+  (**private estate repo** — access required), reviewed like any pull request.
 - `make preview` shows the **exact** diff that will change at the registrar —
   before anything moves. You *see* it.
 - One script applies it, and we confirm at the authoritative name server
@@ -93,7 +93,8 @@ a device, its names follow — which is part of M3.
 The operator's very first contact — standing the monitoring lattice up from a
 blank box — is held to the same bar: [the BOOTSTRAP
 runbook](https://github.com/waltdundore/dundore-homelab/blob/prod/docs/BOOTSTRAP.md)
-is written for a tired human and is meant to feel calm, honest, and nearly
+(**private estate repo** — access required) is written for a tired human and is
+meant to feel calm, honest, and nearly
 effortless. Every command ends in a green light or an honest "not yet." Making
 that path as premium as the platform itself is a standing goal, not a done one.
 

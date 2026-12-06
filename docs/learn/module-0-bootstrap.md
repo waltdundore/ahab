@@ -148,14 +148,14 @@ your mistake.**
 - The clean-slate gate **passed and was audited** on a VirtualBox host on
   2026-09-09 — 18 tasks converged idempotent, self-monitor GREEN, and it caught
   eight real bugs that were fixed *in code, not on the box*. Read that evidence
-  (it's short): [bootstrap-vagrant-2026-09-09.md](https://github.com/waltdundore/dundore-homelab/blob/prod/docs/evidence/bootstrap-vagrant-2026-09-09.md).
+  (it's short; **private estate repo** — access required): [bootstrap-vagrant-2026-09-09.md](https://github.com/waltdundore/dundore-homelab/blob/prod/docs/evidence/bootstrap-vagrant-2026-09-09.md).
 - On the **current libvirt host, the gate has not gone green yet.** The reason is
   tracked openly as **D-25** (the lab-network NAT the test box needs to reach the
   internet wasn't owned by any code) and **B-017** (so the M0 gate can't run on
   this host). `make lab-host` is the code written to close D-25. Until that's
   proven, treat a first `make lab-up` as *expected to need that prep*, not as a
-  failure of yours. Run the BOOTSTRAP runbook alongside it:
-  [docs/BOOTSTRAP.md](https://github.com/waltdundore/dundore-homelab/blob/prod/docs/BOOTSTRAP.md).
+  failure of yours. Run the BOOTSTRAP runbook alongside it (**private estate
+  repo** — access required): [docs/BOOTSTRAP.md](https://github.com/waltdundore/dundore-homelab/blob/prod/docs/BOOTSTRAP.md).
 
 ### When the gate doesn't go green (every failure has a next action)
 

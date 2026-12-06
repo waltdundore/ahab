@@ -57,7 +57,7 @@ Fast tests that validate individual components:
 
 **Run with:**
 ```bash
-bash tests/unit/test-<name>.sh   # no make target yet (registered in helpdesk 24326)
+bash tests/unit/test-<name>.sh   # or whole suite: make test-unit
 ```
 
 ### Integration Tests (`tests/integration/`)
@@ -98,7 +98,7 @@ Complete workflow validation from start to finish:
 
 **Run with:**
 ```bash
-bash tests/e2e/test-workstation.sh   # requires a running VM; no make target yet (24326)
+bash tests/e2e/test-workstation.sh   # requires a running VM; whole suite: make test-e2e
 ```
 
 **Available tests:**
@@ -153,9 +153,9 @@ All tests use shared utilities to avoid code duplication:
 make test
 
 # Run specific test category
-bash tests/unit/test-<name>.sh        # no make target yet (24326)
+make test-unit                        # unit suite (tests/unit/)
 make test-integration-simple
-bash tests/e2e/test-workstation.sh    # requires a running VM (24326)
+make test-e2e                         # e2e suite (requires a running VM)
 
 # Run OS version verification (Debian, Fedora, Ubuntu)
 make test-os-versions

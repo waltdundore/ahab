@@ -59,7 +59,7 @@ echo "Using Fedora $FEDORA_VERSION"  # ❌ WRONG (if ahab.conf not sourced)
 ./tests/property/test-parnas-principle.sh
 
 # Or run all property tests
-bash tests/property/test-*.sh   # no make target yet (registered in helpdesk 24326)
+bash tests/property/test-*.sh   # or whole suite: make test-property
 
 # Or run full test suite
 make test

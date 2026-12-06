@@ -1038,7 +1038,7 @@ docker inspect <container_id> | grep -A 10 "Mounts"
 cd ahab
 
 # Run all property tests
-bash tests/property/test-*.sh   # no make target yet (registered in helpdesk 24326)
+bash tests/property/test-*.sh   # or whole suite: make test-property
 
 # Validate NASA standards
 ./scripts/validators/validate-nasa-standards.sh
@@ -1091,7 +1091,7 @@ bash tests/property/test-*.sh   # no make target yet (registered in helpdesk 243
 - ✅ Property-based testing (100+ iterations per property)
 - ✅ CI/CD security checks (automated on every commit)
 - ✅ Manual security review (required before merge)
-- ✅ Continuous verification (bash tests/property/test-*.sh — no make target yet, 24326)
+- ✅ Continuous verification (bash tests/property/test-*.sh — or make test-property)
 
 **This is not security theater. This is security engineering.**
 

@@ -116,6 +116,15 @@ registry:
       platforms: [fedora, debian, ubuntu]
       tags: [cloud, storage, collaboration]
       maintainer: "Ahab Project"
+    docker:
+      path: "modules/docker"
+      description: "Docker - Container runtime; compose deployment base for modules"
+      deployment: [docker]
+      dependencies: []
+      status: planned
+      platforms: [fedora, debian, ubuntu]
+      tags: [container, runtime, compose]
+      maintainer: "Ahab Project"
 
 # Module status values:
 #   - stable: Production-ready, fully tested (requires modules/<name>/module.yml on disk)

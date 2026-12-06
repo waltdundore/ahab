@@ -513,6 +513,68 @@ test-security-sanitized: ## Run secret-detection tests against sanitized example
 		exit 1; \
 	fi
 
+# ==============================================================================
+# Inventory Commands (BLUEPRINT D-41 / inventory-management-gui Property 18)
+# ==============================================================================
+# Inventory operations run through make with ansible directly — never wrapped
+# in `vagrant ssh` (the control node runs ansible against the inventory).
+
+.PHONY: inventory-list inventory-test inventory-validate
+
+inventory-list: ## List inventory environments and their hosts-file status
+	@echo "Inventory environments:"
+	@for env in dev prod workstation; do \
+		if [ -f "inventory/$$env/hosts.yml" ]; then \
+			echo "  $$env: hosts.yml present"; \
+		elif [ -f "inventory/$$env/hosts.yml.example" ]; then \
+			echo "  $$env: example only — cp inventory/$$env/hosts.yml.example inventory/$$env/hosts.yml"; \
+		else \
+			echo "  $$env: no inventory committed"; \
+		fi; \
+	done
+
+inventory-test: ## Test connectivity to inventory hosts: make inventory-test ENV=dev [HOST=name]
+	@if [ -z "$(ENV)" ]; then \
+		echo "❌ ENV parameter required — usage: make inventory-test ENV=<dev|prod|workstation> [HOST=<hostname>]"; \
+		exit 1; \
+	fi
+	@if [ ! -f "inventory/$(ENV)/hosts.yml" ]; then \
+		echo "❌ Inventory file not found: inventory/$(ENV)/hosts.yml"; \
+		echo "   Fix: cp inventory/$(ENV)/hosts.yml.example inventory/$(ENV)/hosts.yml"; \
+		exit 1; \
+	fi
+	@echo "→ Running: ansible all -i inventory/$(ENV)/hosts.yml -m ping $(if $(HOST),--limit $(HOST),)"
+	@ansible all -i "inventory/$(ENV)/hosts.yml" -m ping $(if $(HOST),--limit $(HOST),)
+
+inventory-validate: ## Validate an inventory environment: make inventory-validate ENV=dev
+	@if [ -z "$(ENV)" ]; then \
+		echo "❌ ENV parameter required — usage: make inventory-validate ENV=<dev|prod|workstation>"; \
+		exit 1; \
+	fi
+	@if [ ! -f "inventory/$(ENV)/hosts.yml" ]; then \
+		echo "❌ Inventory file not found: inventory/$(ENV)/hosts.yml"; \
+		echo "   Fix: cp inventory/$(ENV)/hosts.yml.example inventory/$(ENV)/hosts.yml"; \
+		exit 1; \
+	fi
+	@echo "→ Running: ansible-inventory -i inventory/$(ENV)/hosts.yml --list"
+	@ansible-inventory -i "inventory/$(ENV)/hosts.yml" --list
+
+# ==============================================================================
+# Pre-Release Validators (ticket 24311-d)
+# ==============================================================================
+# NOT wired into `make test`: both validators fail on a clean tree
+# (validate-documentation: 314 errors; validate-code-compliance: 26 errors —
+# measured 2026 on branch fix/property-tests-consensus). Wire in only after
+# the underlying doc/code debt is paid down; do not suppress or force-wire.
+
+.PHONY: test-validators
+
+test-validators: ## Run the pre-release validators (documentation + code compliance)
+	@echo "→ Running: bash scripts/validators/validate-documentation.sh"
+	@bash scripts/validators/validate-documentation.sh
+	@echo "→ Running: bash scripts/validators/validate-code-compliance.sh"
+	@bash scripts/validators/validate-code-compliance.sh
+
 # D-39 / BLUEPRINT law 11: loud-failing catch-all (replaces the two silent
 # `%: @:` no-ops that once let ANY unknown target "succeed" — a cheat vector:
 # a model ran `make <anything>` and reported fabricated success). One

@@ -3,7 +3,8 @@
 # Setup Common Library
 # ==============================================================================
 # Shared functions for setup scripts (NASA Rule #4 compliant)
-# Used by setup-secrets-repository.sh, setup-ansible-vault.sh, etc.
+# Used by setup-ansible-vault.sh, setup-nested-test.sh,
+# setup-production-credentials.sh, production-setup-common.sh.
 # ==============================================================================
 
 # ==============================================================================

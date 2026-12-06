@@ -1,0 +1,21 @@
+# Raspberry Pi connectivity TEST inventory — EXAMPLE TEMPLATE
+# ==============================================================================
+# Minimal Pi host for `ansible -m ping` connectivity tests.
+#
+# TEMPLATE (committed to git) with PLACEHOLDER values — not real hosts. To use:
+#   cp rpi-test.yml.example rpi-test.yml
+#   # edit rpi-test.yml with your real Pi (rpi-test.yml is gitignored)
+#
+# Placeholder conventions (match hosts.yml.example): rpi5-01 / .local / XXX IP /
+# generic user — replace all with your actual values.
+# ==============================================================================
+
+all:
+  hosts:
+    rpi5-01:                        # Replace with actual Pi hostname
+      ansible_host: rpi5-01.local   # Replace with actual mDNS name
+      ansible_user: admin           # Replace with actual sudo user
+      ansible_connection: ssh
+      ansible_python_interpreter: /usr/bin/python3
+      ansible_become: true
+      ansible_become_method: sudo

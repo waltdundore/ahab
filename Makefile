@@ -10,7 +10,7 @@
 # Include safety system (optional - for advanced safety checks)
 -include docs/development/Makefile.safety
 
-.PHONY: all help install clean status ssh test test-security test-security-standards test-integration-simple test-os-journey test-apache-docker test-os-versions verify-install shellcheck-baseline test-refs test-nasa test-unit test-property audit bootstrap check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
+.PHONY: all help install clean status ssh test test-security test-security-standards test-integration-simple test-os-journey test-apache-docker test-os-versions verify-install shellcheck-baseline test-refs test-nasa test-unit test-property audit check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
 
 # `make help` derives its list from the target lines themselves: every target
 # carrying a `## ` comment, in every makefile make read ($(MAKEFILE_LIST) —
@@ -37,12 +37,11 @@ MODULES := $(filter-out install generate-compose deploy,$(MAKECMDGOALS))
 # Setup Commands
 # ==============================================================================
 
-bootstrap: ## Set up the four-repository structure with symlinks
-	$(call SHOW_SECTION,Ahab Bootstrap - Repository Setup)
-	@echo "→ Running: ./bootstrap.sh"
-	@echo "   Purpose: Set up four-repository structure with proper symlinks"
-	@./bootstrap.sh
-	@echo "✅ Bootstrap Complete"
+# bootstrap target RETIRED (ticket 24315): bootstrap.sh built a retired
+# four-repo layout (inventory/ + config/ are real tracked dirs now) and its
+# `ln -s ../ahab-inventory inventory` corrupted a real tracked dir by creating
+# a stray symlink inside it. The script is removed (git history + ticket 24315
+# preserve it). Setup is `make install` / the Learn Ladder (docs/learn/).
 
 check-prerequisites: ## Check that the tools this Makefile shells out to are installed
 	$(call SHOW_SECTION,Checking Ahab Prerequisites)

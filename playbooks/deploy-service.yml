@@ -10,8 +10,8 @@
       ansible.builtin.assert:
         that:
           - service is defined
-          - service in ['apache', 'mysql', 'php']
-        fail_msg: "Service must be one of: apache, mysql, php"
+          - service in ['apache', 'mysql', 'php', 'chrony']
+        fail_msg: "Service must be one of: apache, mysql, php, chrony"
         success_msg: "Deploying {{ service }} service"
 
     - name: Display configuration source

@@ -1,0 +1,15 @@
+---
+# MySQL role defaults (ticket 24313) — gives operators a single override point,
+# consistent with the apache/php roles. Override via inventory/group_vars or -e.
+#
+# mysql_port: the TCP port the server listens on. tasks/main.yml reads this
+#   (was inline `| default(3306)`); defining it here makes it overridable while
+#   preserving the same effective value.
+mysql_port: 3306
+#
+# NOTE: mysql_packages is intentionally NOT defined here. Package names differ
+#   by OS family (RedHat: mysql-server; Debian: mysql-server + mysql-client)
+#   and tasks/main.yml resolves them with OS-conditional `| default(...)`
+#   fallbacks. Defining mysql_packages as [] here would SHADOW those fallbacks
+#   and install nothing. To override, set mysql_packages to a full list via
+#   inventory/group_vars or -e (it then applies to both families).

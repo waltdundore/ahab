@@ -12,7 +12,7 @@ layer-authority table above this one. `docs/archive/` is the retired set: proven
 |---|---|---|
 | Mission, process laws, milestones, blockers (B-###), drift register (D-##) | [BLUEPRINT.md](../BLUEPRINT.md) | layer-1 authority; not written there with evidence → not true |
 | This repo's design | [SPEC.md](../SPEC.md) | layer 1 |
-| Binding contribution rules | [DEVELOPMENT_RULES.md](../DEVELOPMENT_RULES.md) | root copy canonical; `docs/developer/` holds hash-pinned pointer stubs |
+| Binding contribution rules | [DEVELOPMENT_RULES.md](../DEVELOPMENT_RULES.md) | root copy canonical; `docs/developer/` holds pointer stubs — the link is the contract (sha-pin convention retired 2026-12-11; the pins had rotted) |
 | Branch model, promotion direction | [BRANCHING_STRATEGY.md](../BRANCHING_STRATEGY.md) | root copy canonical |
 | Agent entry contract | [AGENTS.md](../AGENTS.md) | machine door; humans use [README.md](../README.md) |
 | Human front doors | [README.md](../README.md) · [START_HERE.md](../START_HERE.md) | routers only — facts live in the owners in this table |

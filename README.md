@@ -36,7 +36,7 @@ dry-run). Never run bare `make` "to see what happens"; name the target.
 ```bash
 make help                  # the target list — the only source of truth for targets
 make check-prerequisites   # read-only: the tools this Makefile shells out to
-make test                  # local test legs — a subset of CI; a green run dirties .test-status
+make test                  # local test legs — a subset of CI; writes local .test-status (gitignored)
 ```
 
 - **Mutates the machine:** `install-prerequisites`, `bootstrap` (clones the four-repo estate),

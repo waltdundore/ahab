@@ -25,8 +25,8 @@ yet") — that failure means *the gate does not exist yet*, not *your change bro
 
 ## Test status tracking
 
-Every test run records status in `.test-status` (a **tracked** file — a green run dirties the
-tree, and the default `make checkpoint` will commit it):
+Every test run records status in `.test-status` (an **untracked, gitignored** local file — a
+green run does not dirty the tree):
 
 - **PASS**: version becomes promotable
 - **FAIL**: previous passing version remains promotable

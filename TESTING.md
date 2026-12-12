@@ -52,7 +52,8 @@ make test-integration-simple  # integration tests only (no VM required)
 #   policy decisions — see the NOTE in the test-property target)
 #   or run directly: bash tests/property/test-<name>.sh
 ./tests/property/test-parnas-principle.sh   # Parnas principle test only
-make test                # full suite
+make test-shellcheck     # shellcheck ratchet only — fails on NEW findings vs .shellcheck-baseline
+make test                # full suite (incl. the shellcheck ratchet)
 ```
 
 Test phases: **NASA Power of 10** (code quality, security, standards) → **Property tests**

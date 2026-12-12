@@ -32,7 +32,7 @@ layer-authority table above this one. `docs/archive/` is the retired set: proven
 | Guided learning ladder | [learn/README.md](learn/README.md) | Module 0 first |
 | Shared shell libraries | [SHARED_LIBRARIES_GUIDE.md](SHARED_LIBRARIES_GUIDE.md) | |
 | Audit tooling and plan | [../AUDIT_PLAN.md](../AUDIT_PLAN.md) · [../audit/README.md](../audit/README.md) | |
-| Dated audits (frozen records) | [audits/](audits/) | newest: [DOCUMENTATION_AUDIT_2026-12-01.md](audits/DOCUMENTATION_AUDIT_2026-12-01.md) |
+| Dated audits (frozen records) | [audits/](audits/) | newest: [2026-12-03-rule-contradictions.md](audits/2026-12-03-rule-contradictions.md) · [DOCUMENTATION_AUDIT_2026-12-01.md](audits/DOCUMENTATION_AUDIT_2026-12-01.md) |
 | Probe history, live-state records | [state/](state/) · [../evidence/](../evidence/) | append-only, explicitly non-authoritative |
 | Release history · license | [../CHANGELOG.md](../CHANGELOG.md) · [../LICENSE](../LICENSE) (Apache-2.0) | |
 | Future ideas | [FUTURE_FEATURES.md](FUTURE_FEATURES.md) | intent, not commitment |

@@ -37,6 +37,8 @@ dev → prod
 
 **NEVER go backwards. NEVER promote prod to dev.**
 
+Every promotion is recorded in the append-only ledger [docs/PROMOTIONS.md](docs/PROMOTIONS.md) — written only by the promote script, never by hand.
+
 ### What "prod" Means Right Now
 
 **Current**: "prod" = stable alpha for homelab testing  

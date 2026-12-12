@@ -74,7 +74,7 @@ unfinished milestone pipeline's red: [TESTING.md](TESTING.md).
 | module system | [MODULE_REGISTRY.yml](MODULE_REGISTRY.yml) is the intent; the prose docs are retired to [docs/archive/module-system/](docs/archive/module-system/) until an implementation exists |
 | doc & code standards, doc structure law, UI/UX, teaching design | [docs/STANDARDS.md](docs/STANDARDS.md) · [docs/standards/doc-structure.md](docs/standards/doc-structure.md) · [docs/UI-UX.md](docs/UI-UX.md) · [docs/PEDAGOGY.md](docs/PEDAGOGY.md) |
 | network switches | [docs/NETWORK_SWITCHES.md](docs/NETWORK_SWITCHES.md) |
-| security model, vulnerability reports | [docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md) · [.github/SECURITY.md](.github/SECURITY.md) |
+| security model · CIA triad · vulnerability reports | [docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md) · [docs/SECURITY_CIA_TRIAD.md](docs/SECURITY_CIA_TRIAD.md) · [.github/SECURITY.md](.github/SECURITY.md) |
 | to contribute | [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) · [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) |
 | audits, past probes, live state | [docs/audits/](docs/audits/) · [docs/state/](docs/state/) (append-only, not authoritative) · [evidence/](evidence/) |
 | release history · license (Apache-2.0) | [CHANGELOG.md](CHANGELOG.md) · [LICENSE](LICENSE) |

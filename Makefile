@@ -1,7 +1,7 @@
 # ==============================================================================
 # Ahab Control - Makefile
 # ==============================================================================
-# Single source of truth: ahab.conf
+# Config source of truth: inventory/group_vars/ + role defaults (docs/DOCUMENTATION_MAP.md)
 # Core command: make install [modules...]
 # ==============================================================================
 

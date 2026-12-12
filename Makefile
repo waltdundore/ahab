@@ -321,9 +321,8 @@ test-e2e: ## Run the e2e test suite (VM-based; needs a running VM) — ticket 24
 		echo "❌ E2E suite: one or more failures"; exit 1; \
 	fi
 
-shellcheck-baseline: ## Regenerate .shellcheck-baseline (ratchet style debt down; syntax errors are never baselined)
-	@find . -name '*.sh' -type f -not -path './.git/*' -not -path './modules/*' -print0 | xargs -0 -n 1 shellcheck --severity=warning --format=gcc 2>/dev/null | grep -E '\.sh:[0-9]+:[0-9]+:' | awk -F: '{f=$$1; if (match($$0, /SC[0-9]+/)) print f":SC" substr($$0, RSTART+2, RLENGTH-2)}' | sort -u > .shellcheck-baseline
-	@echo "✅ .shellcheck-baseline regenerated: $$(wc -l < .shellcheck-baseline | tr -d ' ') file:code pairs (syntax errors excluded — they always fail)"
+shellcheck-baseline: ## Regenerate .shellcheck-baseline (ratchet style debt down; parse errors are never baselined)
+	@bash scripts/ci/check-shellcheck-ratchet.sh --regen
 
 test-shellcheck: ## Ratchet check: shellcheck findings may not grow vs .shellcheck-baseline
 	@bash scripts/ci/check-shellcheck-ratchet.sh

@@ -35,14 +35,24 @@ dated records belong in `docs/audits/` — candidate move queued in batch A1.
 - Zammad helpdesk states: new / open / pending reminder / pending close / closed; priorities 1 low / 2 normal / 3 high.
 - Review scope note: whether the 63 upstream commits already fix the stale pins was not checked pre-merge; re-run the shasum check after any merge before executing A1.
 
-## Execution queue for this repo (awaiting operator go-ahead; nothing executed yet)
+## Execution queue for this repo (A1 executed + audited 2026-12-11; see Execution record below)
 
-- [x] **A1 mechanical** (branch `fix/audit-a1-2026-12-11`, executed 2026-12-11): sha pins dropped (pointer-only law); ANSIBLE_CONTROL stub collapsed (no link inbounds); `.test-status` untracked (was already gitignored); R1 re-layered the 2026-12-03 rule-contradictions record into `docs/audits/` + DOCUMENTATION_MAP row; orphan link-ins added (PROMOTIONS ← BRANCHING_STRATEGY; CIA-Triad row ← README); ahab.conf citations — the 6 DOCUMENTATION_MAP orders were already fixed by the 2026-12-01 rewrite, remaining stale Makefile comment fixed. Skipped: `:620` link inside frozen audit record (also a verbatim AGENTS.md quote). Verify: `make test-refs` + link grep.
+- [x] **A1 mechanical** (branch `fix/audit-a1-2026-12-11`, executed 2026-12-11): sha pins dropped (pointer-only law); ANSIBLE_CONTROL stub collapsed (no link inbounds); `.test-status` untracked (was already gitignored); R1 re-layered the 2026-12-03 rule-contradictions record into `docs/audits/` + DOCUMENTATION_MAP row; orphan link-ins added (PROMOTIONS ← BRANCHING_STRATEGY; CIA-Triad row ← README); ahab.conf citations — the 6 DOCUMENTATION_MAP orders were already fixed by the 2026-12-01 rewrite, remaining stale Makefile comment fixed. Skipped: `:620` link inside frozen audit record (also a verbatim AGENTS.md quote). Verify: `make test-refs` + link grep. Done on branch `fix/audit-a1-2026-12-11` — **not merged to prod**.
 - [ ] **A2 layer folding** (from A1 tip): DEVELOPMENT_RULES / BRANCHING_STRATEGY / STANDARDS / UI-UX `<details>` folds; merge any unique homelab ui-ux directives into docs/UI-UX.md (precondition for retiring homelab's fork of the canon).
-- [ ] Decide shellcheck: make the workflow step blocking or adopt a single-source baseline.
+- [x] Decide shellcheck: **resolved by CI restructure, no action** — `reusable/safety-checks.yml` no longer exists; `test.yml` runs blocking `make test` and the `shellcheck-baseline` ratchet target exists (Makefile:323-325) (2026-12-11 re-verification).
 
 ## Honesty notes
 
 Verified: shasum -a 256 recomputed on both canonical rule files (pins confirmed stale).
 Not re-verified post-merge: pin state after the 63 integrated commits. Audit made zero repo
-changes; the only write in this repo since is this AUDIT.md.
+changes; the first write since was this AUDIT.md, followed by the A1 batch execution
+(branch `fix/audit-a1-2026-12-11`, commits `cfcf038..f7d8574`) — see Execution record below.
+
+## Execution record — A1 batch, 2026-12-11
+
+- **Writer**: machinist, task_2 (host gx10-741d) — 6 commits `cfcf038..f7d8574` on
+  `fix/audit-a1-2026-12-11` (not merged to prod, not pushed at write time).
+- **Auditor**: oracle, task_3 (host admins-macbook-pro) — verdict **PASS**, empty delta.
+- **Evidence**: `/tmp/audit/reports/ahab-a1-writer.md` + `/tmp/audit/reports/ahab-a1-audit.md`.
+- **Verification**: `make test-refs` green — run independently by writer and auditor.
+- **PM sign-off**: Walt's agent lead, 2026-12-11.

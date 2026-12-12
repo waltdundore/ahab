@@ -4,7 +4,6 @@
 ./scripts/ci/validate-security-patterns.sh:SC2034
 ./scripts/lib/common.sh:SC2034
 ./scripts/lib/git-publish-common.sh:SC2155
-./scripts/lib/nested-test-common.sh:SC1081
 ./scripts/lib/nested-test-common.sh:SC2046
 ./scripts/lib/nested-test-common.sh:SC2215
 ./scripts/lib/nested-test-common.sh:SC2288
@@ -27,9 +26,4 @@
 ./tests/property/test-docker-stig-compliance.sh:SC2115
 ./tests/property/test-documentation-location.sh:SC2034
 ./tests/property/test-root-container-detection.sh:SC2115
-./tests/property/test-shared-library-usage.sh:SC1011
-./tests/property/test-shared-library-usage.sh:SC1036
-./tests/property/test-shared-library-usage.sh:SC1056
-./tests/property/test-shared-library-usage.sh:SC1072
-./tests/property/test-shared-library-usage.sh:SC1073
 ./tests/test-error-messages.sh:SC2076

@@ -5,6 +5,13 @@
 **Status**: Active  
 **Purpose**: Step-by-step guide for deploying Ahab on production workstations
 
+> **Reality check (2026-12-17).** No `make setup-production` or `make test-production`
+> target exists (verified: both exit 2 via the catch-all rule — same drift class as
+> helpdesk #24330). What exists today: `./scripts/setup-production-credentials.sh`,
+> the Ansible playbooks, and a milestone ladder where `milestone-6` ("deploy to a real
+> server") is explicitly **"not built yet"** (`make help`). Read this guide as the
+> intended workflow; the commands inline have been corrected to what actually runs.
+
 ---
 
 ## Overview
@@ -28,12 +35,12 @@ For experienced users who want to get started quickly:
 cd ahab
 
 # 2. Run setup script
-make setup-production
+./scripts/setup-production-credentials.sh
 
 # 3. Follow prompts to configure credentials
 
 # 4. Verify configuration
-make test-production
+# (no make test-production target exists — run the Step 4 checks manually)
 
 # 5. Deploy workstation
 make install
@@ -84,7 +91,7 @@ The setup script will guide you through credential configuration:
 
 ```bash
 cd ahab
-make setup-production
+./scripts/setup-production-credentials.sh
 ```
 
 **What the script does**:
@@ -233,32 +240,20 @@ Enter sudo password for admin user: ********
 
 ### Step 4: Verify Configuration
 
-After setup completes, verify everything works:
+After setup completes, verify everything works. There is no `make test-production`
+target (verified 2026-12-17), so run the checks it was meant to run:
 
 ```bash
-make test-production
+test -f ansible.cfg && echo "ansible.cfg exists"
+ansible-config dump --only-changed >/dev/null && echo "ansible.cfg parses"
+test -d inventory/production && echo "inventory/production exists"
+ansible -m ping -i inventory/production all                      # connectivity
+ansible -m command -a 'true' -i inventory/production all --become # escalation
+test -f .vault_pass && ansible-vault view inventory/group_vars/all.yml \
+  --vault-password-file .vault_pass >/dev/null && echo "vault readable"
 ```
 
-**Expected output**:
-```
-========================================
-Testing Production Configuration
-========================================
-
-✓ ansible.cfg exists
-✓ ansible.cfg is valid
-✓ inventory/production exists
-✓ Ansible can connect to localhost
-✓ Ansible can escalate privileges
-✓ Sudo configuration valid
-✓ Vault configuration (if applicable)
-
-========================================
-All production credential tests passed
-========================================
-```
-
-**If tests fail**, see [Troubleshooting](#troubleshooting) section.
+**If a check fails**, see [Troubleshooting](#troubleshooting) section.
 
 ---
 
@@ -431,8 +426,9 @@ ansible-vault rekey inventory/group_vars/all.yml \
 mv .vault_pass.new .vault_pass
 chmod 600 .vault_pass
 
-# 4. Test configuration
-make test-production
+# 4. Test configuration (no make target; verify the vault directly)
+ansible-vault view inventory/group_vars/all.yml --vault-password-file .vault_pass \
+  >/dev/null && echo "new vault password works"
 ```
 
 ### Sudo Configuration
@@ -527,8 +523,8 @@ ansible-vault edit inventory/group_vars/all.yml \
 # 3. Update ansible_become_pass with new password
 # (Edit the file, save, and exit)
 
-# 4. Test new password
-make test-production
+# 4. Test new password (no make target; probe escalation with it)
+ansible -m command -a "true" -i inventory/production all --become
 ```
 
 ### Rotate Vault Password
@@ -546,8 +542,9 @@ ansible-vault rekey inventory/group_vars/all.yml \
 mv .vault_pass.new .vault_pass
 chmod 600 .vault_pass
 
-# 4. Test configuration
-make test-production
+# 4. Test configuration (no make target; verify the vault directly)
+ansible-vault view inventory/group_vars/all.yml --vault-password-file .vault_pass \
+  >/dev/null && echo "new vault password works"
 
 # 5. Update vault password in secure storage
 # (Update password manager, secret management system, etc.)
@@ -868,7 +865,7 @@ jobs:
 
 | Feature | Development (Vagrant) | Production (Real Workstation) |
 |---------|----------------------|-------------------------------|
-| **Setup** | `make install` | `make setup-production` + `make install` |
+| **Setup** | `make install` | `./scripts/setup-production-credentials.sh` + `make install` |
 | **User** | vagrant (built-in) | Custom admin user |
 | **Sudo** | Passwordless (built-in) | Configured (passwordless/prompt/vault) |
 | **Connection** | ansible_local (inside VM) | local or SSH |
@@ -896,9 +893,9 @@ jobs:
 **Production deployment in 5 steps**:
 
 1. **Verify prerequisites**: Linux workstation, admin user with sudo, Ahab cloned
-2. **Run setup**: `make setup-production`
+2. **Run setup**: `./scripts/setup-production-credentials.sh`
 3. **Choose credentials**: Passwordless (dev), Password prompt (manual), or Vault (production)
-4. **Verify**: `make test-production`
+4. **Verify**: run the Step 4 checks manually (no verify target is built)
 5. **Deploy**: `make install`
 
 **Security priorities**:

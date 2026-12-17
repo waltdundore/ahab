@@ -581,12 +581,12 @@ git log --show-signature
 - Graceful degradation
 - Fail fast, don't hang
 
-**Implementation**:
+**Implementation pattern** (illustrative — no long-running audit target ships today):
 ```makefile
-# Makefile with timeout protection
-audit-docs:
-	@perl -e 'alarm 30; exec @ARGV' ./scripts/audit-documentation.sh || \
-		(if [ $? -eq 142 ]; then \
+# A long-running target, wrapped with timeout protection
+example-audit:
+	@perl -e 'alarm 30; exec @ARGV' ./scripts/example-audit.sh || \
+		(if [ $$? -eq 142 ]; then \
 			echo "ERROR: Script hung after 30s"; \
 			cat .audit-state; \
 		fi)
@@ -598,7 +598,10 @@ audit-docs:
 - ❌ Resource exhaustion
 - ❌ Cascading failures
 
-**Evidence**: See `ahab/Makefile` (audit-docs target)
+**Evidence**: the timeout pattern above is the house standard for long-running
+operations. The previously cited `audit-docs` target does **not** exist in
+`ahab/Makefile` (verified 2026-12-17; same phantom-target drift as helpdesk #24330).
+Gates that do exist: `make test-refs`, `make test`.
 
 ---
 

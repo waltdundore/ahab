@@ -3,6 +3,14 @@
 For AI agents and models operating this repo (and its sibling site repos).
 Humans: you can skim this; it's mostly here so machines behave themselves.
 
+**Cold start.** ahab is the **tier-1 control repo** of a 3-tier homelab program: program
+authority, the module system's intent, gate scripts, and Makefile/CI templates (README
+holds the one-paragraph story; BLUEPRINT.md holds program state). Verify a change with
+`make test` — the local subset of CI; `make help` derives the full target list.
+Warning: bare `make` is **not** a no-op — the default goal is `checkpoint`
+(`docs/development/Makefile.safety`), which `git add -A`s, commits, and tags the whole
+tree. Always name a target.
+
 **The one idea that makes this work:** *human docs and machine context are kept
 apart on purpose.* Prose holds the **map, the why, the feeling, the judgment**.
 Everything that **changes minute to minute** — fleet state, service health,
@@ -55,7 +63,9 @@ A channel that errors is **telling you something** (a prerequisite isn't up),
 not asking you to work around it. Report it; don't paper over it.
 
 The binding rules for every contribution are in [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) —
-the root copy is canonical; the files under `docs/developer/` are hash-pinned pointer stubs, not rules (verify: each stub's sha256 line matches the canonical file).
+the root copy is canonical; the files under `docs/developer/` are pointer-only stubs, not
+rules. The stubs deliberately carry no content pins — the old sha256 lines were dropped on
+purpose (AUDIT A1, commit cfcf038); do not look for or re-add them.
 
 ## Authority order (follow top to bottom)
 
@@ -66,8 +76,9 @@ the root copy is canonical; the files under `docs/developer/` are hash-pinned po
    blockers, the D/B registers. The only "what's true / what's next."
 4. **Vocabulary** → [docs/GLOSSARY.md](docs/GLOSSARY.md).
 
-**History is not authority.** `CONTEXT.md`, `todo.md`, `docs/archive/2026-09/FROZEN.md`, and any
-file with a date in its name are append-only history — useful, never true.
+**History is not authority.** `docs/archive/2026-09/FROZEN.md` and any file with a date in
+its name are append-only history — useful, never true. (The historical examples this line
+named, `CONTEXT.md` and `todo.md`, no longer exist in the tree; the law outlives them.)
 `docs/PLATFORM.md` is the *product*, not a status.
 
 ## Standing rules for agents
@@ -106,9 +117,9 @@ file with a date in its name are append-only history — useful, never true.
 ## Work intake and human handoff
 
 Assigned work arrives as **helpdesk tickets** (helpdesk.dundore.net; in a
-`../dundore-homelab` checkout, `make helpdesk-tickets` reads the queue) and, at
-estate level, in `../ahab-config/queue/todo.txt`. No markdown file in this repo
-is a work queue. Work only the human can do leaves the same way: file a ticket
+`../dundore-homelab` checkout, `make helpdesk-tickets` reads the queue). The helpdesk
+is the queue — no markdown file is a work queue. (The former estate pointer
+`../ahab-config/queue/todo.txt` named a repo that does not exist; removed 2026-12-17.) Work only the human can do leaves the same way: file a ticket
 (`make helpdesk-new`, live writes need `HELPDESK_YES=1`) carrying detailed
 instructions — what, why, exact commands or URLs, and how to verify. Law:
 `../dundore-homelab/AGENTS.md` § work intake — this is a pointer, not a summary.

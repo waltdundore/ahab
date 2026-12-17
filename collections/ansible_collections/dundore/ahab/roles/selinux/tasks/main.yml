@@ -1,0 +1,65 @@
+---
+# SELinux hardening (helpdesk #24077 / S-02). Every task is guarded so the
+# file is a no-op on hosts where SELinux is absent or disabled.
+- name: SELinux | Install policy tooling (RedHat)
+  ansible.builtin.package:
+    name:
+      - policycoreutils
+      - policycoreutils-python-utils
+      - audit
+    state: present
+  when:
+    - ansible_facts['selinux'] is defined
+    - ansible_facts['selinux'] is mapping
+    - (ansible_facts['selinux']['status'] | default('disabled')) == 'enabled'
+    - ansible_os_family == 'RedHat'
+
+- name: SELinux | Set booleans from selinux_booleans
+  ansible.posix.seboolean:
+    name: "{{ item.name }}"
+    state: "{{ item.state }}"
+    persistent: true
+  loop: "{{ selinux_booleans }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - ansible_facts['selinux'] is defined
+    - ansible_facts['selinux'] is mapping
+    - (ansible_facts['selinux']['status'] | default('disabled')) == 'enabled'
+
+# SELinux | Install policy modules from selinux_modules (helpdesk #24078 /
+# S-03 mechanism, supersedes the DEFERRED #24076 note). ansible.posix.semodule
+# does not exist (ansible.posix 2.2.2 ships only seboolean + selinux), so the
+# mechanism is ansible.builtin.command with an idempotency guard: `semodule -l`
+# is read once (changed_when: false) and a module installs only when its name
+# is absent from the loaded list — re-runs are no-ops (2nd run = 0 changed).
+# Artifact convention (todo.md S-03): the one-shot
+# `ausearch -c 'snapd' --raw | audit2allow -M my-snapd` pipeline is an operator
+# procedure (it consumes audit logs) and must NOT run inside a recurring
+# playbook; its output .pp is committed to roles/common/files/selinux/<name>.pp
+# and listed in selinux_modules as {name, path}. Until that artifact is
+# committed the list is empty and these tasks are no-ops by design.
+- name: SELinux | List loaded policy modules (RedHat)
+  ansible.builtin.command: semodule -l
+  register: selinux_loaded_modules
+  changed_when: false
+  when:
+    - ansible_facts['selinux'] is defined
+    - ansible_facts['selinux'] is mapping
+    - (ansible_facts['selinux']['status'] | default('disabled')) == 'enabled'
+    - ansible_os_family == 'RedHat'
+
+- name: SELinux | Install policy modules from selinux_modules when absent
+  ansible.builtin.command:
+    argv: ["semodule", "-X", "300", "-i", "{{ item.path }}"]
+  loop: "{{ selinux_modules }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - ansible_facts['selinux'] is defined
+    - ansible_facts['selinux'] is mapping
+    - (ansible_facts['selinux']['status'] | default('disabled')) == 'enabled'
+    - ansible_os_family == 'RedHat'
+    # `semodule -l` lines are "<name> <version>"; the trailing space makes the
+    # membership test exact (no prefix collisions between module names).
+    - item.name ~ ' ' not in (selinux_loaded_modules.stdout | default(''))

@@ -1,0 +1,14 @@
+---
+namespace: dundore
+name: ahab
+version: 0.1.0
+readme: README.md
+authors:
+  - dundore
+description: Dundore estate shared automation (fleet-standard roles).
+license:
+  - Apache-2.0
+repository: https://github.com/waltdundore/ahab
+tags:
+  - dundore
+dependencies: {}

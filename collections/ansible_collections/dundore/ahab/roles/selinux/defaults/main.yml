@@ -1,0 +1,5 @@
+---
+# Defaults are empty: the collection ships no estate state (portability
+# contract — sites set these in their group_vars/host_vars).
+selinux_booleans: []
+selinux_modules: []

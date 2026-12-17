@@ -1,0 +1,9 @@
+---
+- name: Install Docker Engine & Compose plugin (RedHat/Fedora)
+  ansible.builtin.dnf:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-compose-plugin
+    state: present

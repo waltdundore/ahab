@@ -181,6 +181,13 @@ dundore-dnscontrol; allowlisted playbook tool; NetBox `nb_inventory` dynamic
 inventory; Kuma webhooks as the actual-state trigger). The controller, not a
 human, runs convergence.
 
+**Unreconciled alternative (open as of 2026-12-17):** helpdesk #24416/#24070 name
+"ahab `config_pull`" — not this orchestrator — as the post-AWX replacement (and measure
+AWX still running on the hub). The two designs are unreconciled and **neither exists in
+code** (§7 P7 = NOT STARTED; no `config_pull` implementation in this repo). The operator
+chooses the canon; until then both are unimplemented designs and neither may be cited as
+"the" deploy path.
+
 **Deploy sequence (every target: sager, d701, rpi):**
 1. **Webhook** — GitHub push to the promotion branch (and Kuma actual-state
    alerts) fire the orchestrator's webhook endpoint; the orchestrator runs

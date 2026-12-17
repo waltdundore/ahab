@@ -29,7 +29,7 @@ Network switch credentials are stored using Ansible Vault encryption, ensuring:
 
 ```bash
 # Create secure vault password file
-echo "your-strong-vault-password" > ~/.ansible_vault_pass
+echo "REPLACE_ME_VAULT_PASSWORD" > ~/.ansible_vault_pass
 chmod 600 ~/.ansible_vault_pass
 
 # Or use the setup script
@@ -41,7 +41,7 @@ cd ahab
 
 ```bash
 # Method 1: Encrypt individual passwords
-ansible-vault encrypt_string 'switch_admin_password' \
+ansible-vault encrypt_string 'REPLACE_ME_PASSWORD' \
     --name 'switch_admin_password' \
     --vault-password-file ~/.ansible_vault_pass
 
@@ -76,7 +76,7 @@ all:
 
 ```bash
 # Encrypt the password
-ansible-vault encrypt_string 'MySecurePassword123!' \
+ansible-vault encrypt_string 'REPLACE_ME_ARUBA_ADMIN_PASSWORD' \
     --name 'aruba_admin_password' \
     --vault-password-file ~/.ansible_vault_pass
 ```
@@ -132,21 +132,21 @@ ansible-vault create inventory/group_vars/network_switches/vault.yml \
 # Encrypted with Ansible Vault
 
 # Aruba switches
-aruba_admin_password: "MySecurePassword123!"
-aruba_enable_password: "MyEnablePassword456!"
+aruba_admin_password: "REPLACE_ME_ARUBA_ADMIN_PASSWORD"
+aruba_enable_password: "REPLACE_ME_ARUBA_ENABLE_PASSWORD"
 
 # Ruckus switches  
-ruckus_admin_password: "RuckusPassword789!"
-ruckus_enable_password: "RuckusEnable012!"
+ruckus_admin_password: "REPLACE_ME_RUCKUS_ADMIN_PASSWORD"
+ruckus_enable_password: "REPLACE_ME_RUCKUS_ENABLE_PASSWORD"
 
 # Per-switch credentials (if needed)
 switch_credentials:
   core-01:
     username: "admin"
-    password: "CoreSwitch123!"
+    password: "REPLACE_ME_CORE_01_PASSWORD"
   access-01:
     username: "netadmin"
-    password: "AccessSwitch456!"
+    password: "REPLACE_ME_ACCESS_01_PASSWORD"
 ```
 
 **Use in inventory**:
@@ -232,14 +232,14 @@ ahab/
 
 ```bash
 # ✅ GOOD: Secure vault password file
-echo "complex-random-password-123!" > ~/.ansible_vault_pass
+echo "REPLACE_ME_VAULT_PASSWORD" > ~/.ansible_vault_pass
 chmod 600 ~/.ansible_vault_pass
 
 # ✅ GOOD: Use password manager
 # Store vault password in 1Password, Bitwarden, etc.
 
 # ❌ BAD: Weak password
-echo "password" > ~/.ansible_vault_pass
+echo "REPLACE_ME_VAULT_PASSWORD" > ~/.ansible_vault_pass
 
 # ❌ BAD: World-readable file
 chmod 644 ~/.ansible_vault_pass
@@ -249,7 +249,7 @@ chmod 644 ~/.ansible_vault_pass
 
 ```bash
 # 1. Generate new password
-NEW_PASSWORD="NewSecurePassword789!"
+NEW_PASSWORD="REPLACE_ME_NEW_PASSWORD"
 
 # 2. Update vault
 ansible-vault edit inventory/group_vars/network_switches/vault.yml \
@@ -289,8 +289,8 @@ ansible-vault create inventory/group_vars/network_switches/vault.yml \
 **Vault content**:
 ```yaml
 # Switch credentials
-switch_admin_password: "SecurePassword123!"
-switch_enable_password: "EnablePassword456!"
+switch_admin_password: "REPLACE_ME_SWITCH_ADMIN_PASSWORD"
+switch_enable_password: "REPLACE_ME_SWITCH_ENABLE_PASSWORD"
 ```
 
 **Inventory**:
@@ -464,7 +464,7 @@ ansible-vault view inventory/group_vars/network_switches/vault.yml \
     --vault-password-file ~/.ansible_vault_pass
 
 # If wrong, update password file
-echo "correct-password" > ~/.ansible_vault_pass
+echo "REPLACE_ME_VAULT_PASSWORD" > ~/.ansible_vault_pass
 chmod 600 ~/.ansible_vault_pass
 ```
 
@@ -547,10 +547,10 @@ ansible-vault create inventory/group_vars/network_switches/vault.yml \
     --vault-password-file ~/.ansible_vault_pass
 
 # 3. Move passwords to vault
-# Edit vault.yml and add: switch_admin_password: "your_password"
+# Edit vault.yml and add: switch_admin_password: "REPLACE_ME_SWITCH_ADMIN_PASSWORD"
 
 # 4. Update inventory to use variables
-# Change: ansible_ssh_pass: "plaintext_password"
+# Change: ansible_ssh_pass: "REPLACE_ME_ANSIBLE_SSH_PASS"
 # To:     ansible_ssh_pass: "{{ switch_admin_password }}"
 
 # 5. Test

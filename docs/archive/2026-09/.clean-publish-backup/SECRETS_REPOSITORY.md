@@ -246,30 +246,30 @@ ansible-vault create ansible/group_vars/network_switches/vault_new_env.yml \
 
 # Aruba switches
 aruba_admin_username: "admin"
-aruba_admin_password: "SecureArubaPassword123!"
-aruba_enable_password: "SecureArubaEnable456!"
+aruba_admin_password: "REPLACE_ME_ARUBA_ADMIN_PASSWORD"
+aruba_enable_password: "REPLACE_ME_ARUBA_ENABLE_PASSWORD"
 
 # Ruckus switches
 ruckus_admin_username: "admin"
-ruckus_admin_password: "SecureRuckusPassword789!"
-ruckus_enable_password: "SecureRuckusEnable012!"
+ruckus_admin_password: "REPLACE_ME_RUCKUS_ADMIN_PASSWORD"
+ruckus_enable_password: "REPLACE_ME_RUCKUS_ENABLE_PASSWORD"
 
 # Per-switch credentials (if needed)
 switch_credentials:
   core-switch-01:
     username: "netadmin"
-    password: "CoreSwitch123!"
-    enable_password: "CoreEnable456!"
+    password: "REPLACE_ME_CORE_SWITCH_01_PASSWORD"
+    enable_password: "REPLACE_ME_CORE_SWITCH_01_ENABLE_PASSWORD"
   access-switch-01:
     username: "netadmin"
-    password: "AccessSwitch789!"
-    enable_password: "AccessEnable012!"
+    password: "REPLACE_ME_ACCESS_SWITCH_01_PASSWORD"
+    enable_password: "REPLACE_ME_ACCESS_SWITCH_01_ENABLE_PASSWORD"
 
 # SNMP credentials
-snmp_community_ro: "ReadOnlyCommunity123"
-snmp_community_rw: "ReadWriteCommunity456"
+snmp_community_ro: "REPLACE_ME_SNMP_COMMUNITY_RO"
+snmp_community_rw: "REPLACE_ME_SNMP_COMMUNITY_RW"
 snmp_v3_username: "snmpv3user"
-snmp_v3_password: "SNMPv3Password789!"
+snmp_v3_password: "REPLACE_ME_SNMP_V3_PASSWORD"
 ```
 
 ### Database Credentials
@@ -288,26 +288,26 @@ ansible-vault create ansible/group_vars/databases/vault_new_env.yml \
 
 # PostgreSQL
 postgres_admin_user: "postgres"
-postgres_admin_password: "PostgresAdmin123!"
+postgres_admin_password: "REPLACE_ME_POSTGRES_ADMIN_PASSWORD"
 postgres_app_user: "ahab_app"
-postgres_app_password: "AhabAppPassword456!"
+postgres_app_password: "REPLACE_ME_POSTGRES_APP_PASSWORD"
 
 # MySQL/MariaDB
-mysql_root_password: "MySQLRoot789!"
+mysql_root_password: "REPLACE_ME_MYSQL_ROOT_PASSWORD"
 mysql_app_user: "ahab_app"
-mysql_app_password: "MySQLAppPassword012!"
+mysql_app_password: "REPLACE_ME_MYSQL_APP_PASSWORD"
 
 # MongoDB
 mongodb_admin_user: "admin"
-mongodb_admin_password: "MongoAdmin345!"
+mongodb_admin_password: "REPLACE_ME_MONGODB_ADMIN_PASSWORD"
 mongodb_app_user: "ahab_app"
-mongodb_app_password: "MongoAppPassword678!"
+mongodb_app_password: "REPLACE_ME_MONGODB_APP_PASSWORD"
 
 # Connection strings (encrypted)
 database_urls:
-  postgres: "postgresql://ahab_app:AhabAppPassword456!@localhost:5432/ahab"
-  mysql: "mysql://ahab_app:MySQLAppPassword012!@localhost:3306/ahab"
-  mongodb: "mongodb://ahab_app:MongoAppPassword678!@localhost:27017/ahab"
+  postgres: "postgresql://ahab_app:REPLACE_ME_POSTGRES_APP_PASSWORD@localhost:5432/ahab"
+  mysql: "mysql://ahab_app:REPLACE_ME_MYSQL_APP_PASSWORD@localhost:3306/ahab"
+  mongodb: "mongodb://ahab_app:REPLACE_ME_MONGODB_APP_PASSWORD@localhost:27017/ahab"
 ```
 
 ### API Keys and Tokens
@@ -325,22 +325,22 @@ ansible-vault create api-keys/vault_new_env.yml \
 # Environment: new_env
 
 # Cloud providers
-aws_access_key_id: "AKIAIOSFODNN7EXAMPLE"
-aws_secret_access_key: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+aws_access_key_id: "REPLACE_ME_AWS_ACCESS_KEY_ID"
+aws_secret_access_key: "REPLACE_ME_AWS_SECRET_ACCESS_KEY"
 azure_client_id: "12345678-1234-1234-1234-123456789012"
-azure_client_secret: "AzureClientSecret123!"
+azure_client_secret: "REPLACE_ME_AZURE_CLIENT_SECRET"
 
 # Monitoring services
-datadog_api_key: "1234567890abcdef1234567890abcdef"
-newrelic_license_key: "1234567890abcdef1234567890abcdef12345678"
+datadog_api_key: "REPLACE_ME_DATADOG_API_KEY"
+newrelic_license_key: "REPLACE_ME_NEWRELIC_LICENSE_KEY"
 
 # Communication services
-slack_webhook_url: "https://example.com/fake-webhook-for-documentation-only"
-email_smtp_password: "EmailSMTPPassword123!"
+slack_webhook_url: "REPLACE_ME_SLACK_WEBHOOK_URL"
+email_smtp_password: "REPLACE_ME_EMAIL_SMTP_PASSWORD"
 
 # External APIs
-github_token: "ghp_1234567890abcdef1234567890abcdef123456"
-docker_registry_token: "DockerRegistryToken123!"
+github_token: "REPLACE_ME_GITHUB_TOKEN"
+docker_registry_token: "REPLACE_ME_DOCKER_REGISTRY_TOKEN"
 ```
 
 ---
@@ -358,26 +358,26 @@ For documentation and setup purposes, sanitized examples are provided:
 
 # Aruba switches
 aruba_admin_username: "admin"
-aruba_admin_password: "REPLACE_WITH_SECURE_PASSWORD"
-aruba_enable_password: "REPLACE_WITH_SECURE_ENABLE_PASSWORD"
+aruba_admin_password: "REPLACE_ME_ARUBA_ADMIN_PASSWORD"
+aruba_enable_password: "REPLACE_ME_ARUBA_ENABLE_PASSWORD"
 
 # Ruckus switches
 ruckus_admin_username: "admin"
-ruckus_admin_password: "REPLACE_WITH_SECURE_PASSWORD"
-ruckus_enable_password: "REPLACE_WITH_SECURE_ENABLE_PASSWORD"
+ruckus_admin_password: "REPLACE_ME_RUCKUS_ADMIN_PASSWORD"
+ruckus_enable_password: "REPLACE_ME_RUCKUS_ENABLE_PASSWORD"
 
 # Per-switch credentials template
 switch_credentials:
   switch-hostname-01:
     username: "REPLACE_WITH_USERNAME"
-    password: "REPLACE_WITH_PASSWORD"
-    enable_password: "REPLACE_WITH_ENABLE_PASSWORD"
+    password: "REPLACE_ME_SWITCH_HOSTNAME_01_PASSWORD"
+    enable_password: "REPLACE_ME_SWITCH_HOSTNAME_01_ENABLE_PASSWORD"
 
 # SNMP credentials template
-snmp_community_ro: "REPLACE_WITH_RO_COMMUNITY"
-snmp_community_rw: "REPLACE_WITH_RW_COMMUNITY"
+snmp_community_ro: "REPLACE_ME_SNMP_COMMUNITY_RO"
+snmp_community_rw: "REPLACE_ME_SNMP_COMMUNITY_RW"
 snmp_v3_username: "REPLACE_WITH_SNMP_USERNAME"
-snmp_v3_password: "REPLACE_WITH_SNMP_PASSWORD"
+snmp_v3_password: "REPLACE_ME_SNMP_V3_PASSWORD"
 ```
 
 ### Database Example (Public)
@@ -389,14 +389,14 @@ snmp_v3_password: "REPLACE_WITH_SNMP_PASSWORD"
 
 # PostgreSQL
 postgres_admin_user: "postgres"
-postgres_admin_password: "REPLACE_WITH_POSTGRES_ADMIN_PASSWORD"
+postgres_admin_password: "REPLACE_ME_POSTGRES_ADMIN_PASSWORD"
 postgres_app_user: "your_app_user"
-postgres_app_password: "REPLACE_WITH_APP_PASSWORD"
+postgres_app_password: "REPLACE_ME_POSTGRES_APP_PASSWORD"
 
 # MySQL/MariaDB
-mysql_root_password: "REPLACE_WITH_MYSQL_ROOT_PASSWORD"
+mysql_root_password: "REPLACE_ME_MYSQL_ROOT_PASSWORD"
 mysql_app_user: "your_app_user"
-mysql_app_password: "REPLACE_WITH_MYSQL_APP_PASSWORD"
+mysql_app_password: "REPLACE_ME_MYSQL_APP_PASSWORD"
 
 # Connection strings template
 database_urls:
@@ -612,13 +612,13 @@ if [ ! -f "examples/network-switches-vault.yml" ]; then
 
 # Aruba switches
 aruba_admin_username: "admin"
-aruba_admin_password: "REPLACE_WITH_SECURE_PASSWORD"
-aruba_enable_password: "REPLACE_WITH_SECURE_ENABLE_PASSWORD"
+aruba_admin_password: "REPLACE_ME_ARUBA_ADMIN_PASSWORD"
+aruba_enable_password: "REPLACE_ME_ARUBA_ENABLE_PASSWORD"
 
 # Ruckus switches
 ruckus_admin_username: "admin"
-ruckus_admin_password: "REPLACE_WITH_SECURE_PASSWORD"
-ruckus_enable_password: "REPLACE_WITH_SECURE_ENABLE_PASSWORD"
+ruckus_admin_password: "REPLACE_ME_RUCKUS_ADMIN_PASSWORD"
+ruckus_enable_password: "REPLACE_ME_RUCKUS_ENABLE_PASSWORD"
 EOF
 fi
 

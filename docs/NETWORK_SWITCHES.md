@@ -167,7 +167,7 @@ vars:
 
 ```bash
 # Encrypt password
-ansible-vault encrypt_string 'your_password' --name 'ansible_ssh_pass'
+ansible-vault encrypt_string 'REPLACE_ME_ANSIBLE_SSH_PASS' --name 'ansible_ssh_pass'
 
 # Add to inventory
 ansible_ssh_pass: !vault |
@@ -421,7 +421,7 @@ cp inventory/prod/network-switches.yml.example inventory/prod/network-switches.y
 vim inventory/prod/network-switches.yml  # Add production switch IPs
 
 # Use Ansible Vault for production passwords
-ansible-vault encrypt_string 'prod_password' --name 'ansible_ssh_pass'
+ansible-vault encrypt_string 'REPLACE_ME_ANSIBLE_SSH_PASS' --name 'ansible_ssh_pass'
 
 # Test production connectivity (carefully)
 make network-switches-test ENV=prod

@@ -60,13 +60,13 @@ ahab/tests/property/test-secret-detection.sh
 **What Gets Blocked**:
 ```python
 # ❌ BLOCKED: Hardcoded secret
-API_KEY = "sk_live_FAKE_KEY_FOR_DOCS"
+API_KEY = "REPLACE_ME_API_KEY"
 
 # ❌ BLOCKED: AWS credentials
-AWS_ACCESS_KEY_ID = "AKIAIOSFODNN7EXAMPLE"
+AWS_ACCESS_KEY_ID = "REPLACE_ME_AWS_ACCESS_KEY_ID"
 
 # ❌ BLOCKED: Database password
-DB_PASSWORD = "MySecretPassword123"
+DB_PASSWORD = "REPLACE_ME_DB_PASSWORD"
 ```
 
 **What's Allowed**:
@@ -75,7 +75,7 @@ DB_PASSWORD = "MySecretPassword123"
 API_KEY = os.environ.get("API_KEY")
 
 # ✅ ALLOWED: Template placeholders
-API_KEY = "YOUR_API_KEY_HERE"  # In .template files
+API_KEY = "REPLACE_ME_API_KEY"  # In .template files
 
 # ✅ ALLOWED: Example documentation
 # Example: export API_KEY="your_key_here"

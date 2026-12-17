@@ -72,7 +72,7 @@ fiction — they were never imported, not absent). Dispositions:
 | Repo | What it actually contains | Verdict | Disposition |
 |---|---|---|---|
 | `ahab` | this repo — machinery (tier 1) | canonical | evolve per this SPEC |
-| `ahab-modules` | only `apache/module.yml` (docker-compose style) + `INITIALIZE.md` cruft | superseded | absorb `apache` def, then GitHub-archive |
+| `ahab-modules` | originally: only `apache/module.yml` (docker-compose style) + `INITIALIZE.md` cruft | superseded — **reversed by the §3.1 operator ruling 2026-09-17: ONE shelf repo, this one** | keep as the cartridge shelf; live as the `modules/` submodule — do not archive |
 | `ahab-module-common` | one `common` role + config.yml (pre-L0-consolidation baseline) | superseded by bootstrap (§2) | fold role into `modules/bootstrap/`, archive |
 | `ahab-module-docker` | copy of module-common (2-file diff) — **no docker role** | fiction by name | archive |
 | `ahab-module-{apache,php,mysql,postgresql,nginx,redis,wordpress,nextcloud}` | DO NOT EXIST (8 of 9 registry targets) | fiction | delete from `MODULE_REGISTRY.yml` |
@@ -264,7 +264,7 @@ geekend.org domain until the lab graduates, GUI (`ahab-gui`) integration.
 The operator supplied ahab's open analyzer alerts on 2026-09-29. GitHub's code-scanning API returns
 `403 Code scanning is not enabled for this repository`, so the alerts come from a third-party analyzer
 and suppressions must be filed in that UI, not from the CLI. Full verdict table:
-`docs/audits/2026-09-29-static-analysis-triage.md`.
+`docs/audits/ahab-static-analysis-triage-2026-09-29.md`.
 
 | Alert | Sites | Disposition |
 |---|---|---|
@@ -275,8 +275,9 @@ and suppressions must be filed in that UI, not from the CLI. Full verdict table:
 | redirects not disabled | `scripts/ci/scan-dependencies.sh:90` | **Real.** Trivy key download was `wget \| sudo apt-key add -` — deprecated mechanism, unbounded redirects. Moved to `signed-by=/usr/share/keyrings/trivy.gpg` + `--max-redirect=1` |
 | "granting access to others" | 10 sites, all `mode: "0644"`/`"0755"` | **False positive.** Correct POSIX defaults for files and directories. No change |
 
-**Separate and more important than any of the above:** ahab's CI does execute (`test.yml` on
-`ubuntu-latest`, 1-2 min) but the last 4 runs are `failure`, last green 2026-09-28T14:58Z. The failure tail
-in the log is post-job cleanup plus `No files were found with the provided path: .test-status` — that is
-not the root cause, and the root cause is still unestablished. A gate that runs and stays red is a gate
-nobody reads; it is tracked ahead of the alert cleanup, not after it.
+**Separate and more important than any of the above:** CI is the gate that makes every
+disposition above enforceable — it executes on each push to `prod`/`dev` (`test.yml` on
+`ubuntu-latest`, 1-2 min). Run status is live state and is deliberately not restated here
+(derive, don't copy): read it with `gh run list` or at
+<https://github.com/waltdundore/ahab/actions>. The dated status copy that lived in this
+section went stale within weeks and was removed on 2026-12-17.

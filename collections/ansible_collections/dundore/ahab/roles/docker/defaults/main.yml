@@ -1,0 +1,8 @@
+---
+docker_users:
+  - "{{ ansible_user }}"
+# Accounts (beyond the default docker_users) that must reach the Docker
+# socket; sites set e.g. [ansible_user].
+docker_group_members: []
+docker_service_state: started
+docker_service_enabled: true

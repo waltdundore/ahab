@@ -188,7 +188,7 @@ If user misconfigures:
 
 ```bash
 cd ahab
-make setup-production
+./scripts/setup-production-credentials.sh
 ```
 
 Follow the prompts to configure:
@@ -340,7 +340,7 @@ ls -la ansible.cfg inventory/production
 
 **Solution**:
 1. Check file permissions: `ls -la config/production-config.yml`
-2. Verify YAML syntax: `make validate-production-config`
+2. Verify YAML syntax by hand or with your usual tool (no validate target is built)
 3. Check GUI logs for specific error
 4. Try CLI: `vim config/production-config.yml`
 

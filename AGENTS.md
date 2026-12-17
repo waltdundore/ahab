@@ -102,6 +102,12 @@ named, `CONTEXT.md` and `todo.md`, no longer exist in the tree; the law outlives
 - **Secrets:** values live in the vault (OpenBao / `/nas/secrets`), only
   *references* in git. Never write a secret value into a file, a prompt, a
   commit, or a log — not even as an example.
+  Known open exposure (2026-12): credential-shaped values remain in this repo's
+  **public git history** (working tree redacted to `REPLACE_ME_*` tokens on
+  docs/steering-2026-12-17); rotation and history rewrite are operator-owned —
+  helpdesk #24305. The guard is blind here: `scripts/ci/scan-secrets.sh` skips
+  `*.md` and scans only the working tree, never history — a clean scan is weak
+  evidence (helpdesk #24429).
 - **Credential discipline (D-54 addendum 2026-09-14).** Authenticate ONLY as a
   service account explicitly delegated for agent use (`awx-runner` was the
   pre-retirement name; since the 2026-12-02 AWX retirement the delegated

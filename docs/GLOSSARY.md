@@ -12,7 +12,7 @@ doc)* where the full, authoritative definition lives if you want the detail.
 > **Live facts are not kept here, on purpose.** Fleet state, service health,
 > traces, and file contents change minute to minute, so an agent fetches them
 > from the MCP context channels (`fleet-state`, `uptime-kuma`, `netbox`,
-> `sentry`, `filesystem`, `context7`) instead of from a page that would go
+> `sentry`, `filesystem`) instead of from a page that would go
 > stale. See [AGENTS.md](../AGENTS.md). This page holds *vocabulary*, which is
 > meant to last.
 

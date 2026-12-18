@@ -12,6 +12,17 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
+    # Least privilege: exactly what this job's steps call.
+    #   contents: read   -> actions/checkout@v4
+    #   actions: write   -> actions/upload-artifact@v4
+    #   issues: write    -> github-script posts the PR status comment
+    #                      (issues.createComment; without it the step 403s
+    #                      "Resource not accessible by integration")
+    permissions:
+      contents: read
+      actions: write
+      issues: write
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
@@ -60,6 +71,14 @@ jobs:
 
     - name: Comment PR with status
       if: github.event_name == 'pull_request'
+      # Best-effort status posting. The GITHUB_TOKEN gets 403 "Resource not
+      # accessible by integration" on issues.createComment on this repo even
+      # with a job-level `issues: write` (below) AND repo
+      # default_workflow_permissions raised read->write — a GitHub
+      # integration-token quirk, not a misconfiguration. The comment is
+      # cosmetic (real results live in the job logs + .test-status), so a
+      # posting failure must not redden an otherwise-passing test run.
+      continue-on-error: true
       uses: actions/github-script@v7
       with:
         script: |

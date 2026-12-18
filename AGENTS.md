@@ -49,7 +49,6 @@ If no — fix it or let it be archived. Never silently restore an archived file.
 | **netbox** | IPAM + inventory/assets — the overall SSoT | scaffolded; **fails loudly until M3** |
 | **sentry** | "why did it throw?" — errors, traces | org exists; DSNs on until services run |
 | **filesystem** | the actual committed files (ground truth of *desired* state) | live |
-| **context7** | current library/framework docs — never trust memory for API syntax | live |
 
 A channel that errors is **telling you something** (a prerequisite isn't up),
 not asking you to work around it. Report it; don't paper over it.

@@ -10,7 +10,21 @@
 # Include safety system (optional - for advanced safety checks)
 -include docs/development/Makefile.safety
 
-.PHONY: all help install clean status ssh test test-security test-security-standards test-integration-simple test-os-journey test-apache-docker test-os-versions test-e2e verify-install shellcheck-baseline test-shellcheck test-refs test-nasa test-unit test-property audit check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
+# Estate shared make vocabulary (ticket 24052): ahab owns mk/common.mk and is
+# its first consumer. Hooks map the shared names onto ahab's own verbs; the
+# PROVIDES_* flags keep ahab's existing targets as the recipes for those names.
+IS_AHAB := 1
+PROVIDES_STATUS := 1
+HOOK_DOCTOR    ?= ./scripts/check-prerequisites.sh
+HOOK_GATE      ?= make test
+HOOK_LAB_UP    ?= make install
+HOOK_LAB_CHECK ?= make status
+HOOK_LAB_DOWN  ?= make clean
+HOOK_DEPLOY    ?= echo "ahab has no fleet services; the fleet write path is dundore-homelab: make converge HOST=<host> TAGS=<tag> APPLY=1"
+HOOK_CHECK     ?= $(HOOK_DEPLOY)
+-include mk/common.mk
+
+.PHONY: all help help-all doctor gate lab-up lab-check lab-down deploy check mk-vendor mk-drift-check install clean status ssh test test-security test-security-standards test-integration-simple test-os-journey test-apache-docker test-os-versions test-e2e verify-install shellcheck-baseline test-shellcheck test-refs test-nasa test-unit test-property audit check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
 
 # `make help` derives its list from the target lines themselves: every target
 # carrying a `## ` comment, in every makefile make read ($(MAKEFILE_LIST) —
@@ -19,12 +33,19 @@
 # left behind by the list, which is the defect class the old hand-echo list
 # produced (D-45). Descriptions live beside the target, start with a verb, and
 # must not contain a literal '## ' (the awk separator is greedy past the last).
-help: ## Print this list, generated from the comments on the target lines
-	@echo 'Ahab Control - the make surface, read from the Makefiles:'
-	@echo ''
-	@awk 'BEGIN {FS = ":.*## "} FNR == 1 && NR != 1 {printf "\n  from %s:\n", FILENAME} /^[a-zA-Z0-9_.-]+:.*## / {printf "  %-26s%s\n", $$1, $$2}' $(MAKEFILE_LIST)
-	@echo ''
-	@echo 'Unknown targets exit 2 (catch-all rule, D-39): a typo cannot fake success.'
+# Two menus (ticket 24052): `help` is the plain-English menu below; `help-all`
+# (from mk/common.mk) lists every target carrying a ## comment, generated from
+# the target lines themselves, so it can never fall behind the Makefile.
+help: ## what can I do here? plain-English menu (help-all for every target)
+	@echo 'Ahab Control - the make surface, in plain English.'
+	@echo 'Start here:   make doctor    (is this box ready? names every gap)'
+	@echo 'Build VM:     make install   (the workstation VM, or named modules)'
+	@echo 'See state:    make status    (what is up right now)'
+	@echo 'Before push:  make gate      (local mirror of CI; make test runs it)'
+	@echo 'Lab:          make lab-up / lab-check / lab-down  (build / prove / tear down)'
+	@echo 'Fleet:        make deploy SERVICE=<name> / make check SERVICE=<name>'
+	@echo 'Everything:   make help-all  (every target, one plain-English line)'
+	@echo 'Unknown targets exit 2 - a typo cannot fake success.'
 
 # Alias for `help` (plain `make` does NOT reach this: the -include above puts
 # the safety file's first target first, so .DEFAULT_GOAL is `checkpoint`).

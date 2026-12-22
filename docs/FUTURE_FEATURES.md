@@ -3,6 +3,10 @@
 Backlog of ideas not yet specified. Each entry: what, where it came from, and the
 integration path it should follow. Nothing here is scheduled.
 
+> **SSoT:** backlog only — nothing in this file is scheduled, desired, or true
+> of live state. Live facts are read from the channels named in AGENTS.md
+> (Delta law, law 12: NetBox = desired, Uptime-Kuma = current), never copied here.
+
 ## Speedtest: build `fast` into ahab
 
 - **What**: A quick internet speedtest for the lab/workstation, exposed as a

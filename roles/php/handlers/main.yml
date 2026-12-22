@@ -17,8 +17,6 @@
     state: restarted
   when: php_fpm_enabled | default(false)
 
-- name: Reload php-fpm
-  service:
-    name: php-fpm
-    state: reloaded
-  when: php_fpm_enabled | default(false)
+# 'Reload php-fpm' removed 2026-12-22 (24344 item 2): dead handler with zero
+# notify references anywhere in the repo (audited case-insensitively). Every
+# php-fpm-affecting task already notifies 'Restart php-fpm'.

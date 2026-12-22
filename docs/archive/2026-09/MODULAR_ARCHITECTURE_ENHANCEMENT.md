@@ -48,7 +48,7 @@ DB_HOST: ahab_mysql
 DB_PORT: 3306
 DB_NAME: webapp
 DB_USER: webapp
-DB_PASSWORD: webapp123
+DB_PASSWORD: REPLACE_WITH_DB_PASSWORD
 
 # If Redis is present:
 REDIS_HOST: ahab_redis
@@ -235,7 +235,7 @@ def generate_service_discovery_env(self, module_name: str, base_env: Dict) -> Di
             'DB_PORT': '3306',
             'DB_NAME': '${MYSQL_DATABASE:-webapp}',
             'DB_USER': '${MYSQL_USER:-webapp}',
-            'DB_PASSWORD': '${MYSQL_PASSWORD:-webapp123}'
+            'DB_PASSWORD': '${MYSQL_PASSWORD:-REPLACE_WITH_PASSWORD}'
         })
     
     return env_vars

@@ -10,4 +10,4 @@ Answer-first 6 lines:
 5. module-0-bootstrap.md: added note that no module is built yet (modules/ uninitialized submodule; registry all status: planned).
 6. DONE WHEN check 2 passes locally; check 1 pending PR.
 
-PR URL: (pending)
+PR URL: https://github.com/waltdundore/ahab/pull/20

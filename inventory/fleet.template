@@ -2,9 +2,11 @@
 # Ahab Fleet / Site Inventory Template (dynamic inventory)
 # ==============================================================================
 # This file is a TEMPLATE for a new SITE: a group of machines whose records
-# live in NetBox. Copy it to inventory/<site>.netbox.yml (a real name is
-# git-ignored — only *.template / *.example are committed) and substitute the
-# variables below before running any playbook against that site.
+# live in NetBox. Copy it to inventory/<site>.netbox.yml — the name must end in
+# netbox.yml so Ansible's auto plugin selects this inventory plugin — then
+# substitute the variables below before running any playbook against that site.
+# Keep the copy out of git: this directory tracks only *.template / *.example
+# files, and a real per-site file is not covered by the current ignore rules.
 #
 # Modelled on dundore-homelab's inventory/netbox.yml: the site's hosts are read
 # from NetBox at run time, never hand-copied into a static list of addresses.

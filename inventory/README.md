@@ -22,8 +22,9 @@ This repository contains your computer and server inventory - the list of machin
   (a local workstation, or one remote box over SSH). It is a static inventory
   skeleton with `{{ADMIN_USER}}` / `{{CONNECTION_TYPE}}` placeholders.
 
-Either way the copy stays out of git — only `*.template` and `*.example` files
-are committed in this directory.
+Either way, keep the copy out of git: this directory tracks only `*.template`
+and `*.example` files, and a real per-site file is not covered by the current
+ignore rules.
 
 ## Structure
 

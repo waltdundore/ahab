@@ -13,6 +13,18 @@ This repository contains your computer and server inventory - the list of machin
 - **workstation/** - Personal workstation inventory
 - **vagrant.py** - Dynamic inventory for Vagrant VMs
 
+## Templates — which one a new site copies
+
+- **`fleet.template`** — copy this for a new **site**: a group of machines whose
+  records live in NetBox. It is a dynamic-inventory plugin config, so the site's
+  hosts are pulled from NetBox at run time instead of hand-typed addresses.
+- **`production.template`** — copy this for a **single machine** Ahab deploys to
+  (a local workstation, or one remote box over SSH). It is a static inventory
+  skeleton with `{{ADMIN_USER}}` / `{{CONNECTION_TYPE}}` placeholders.
+
+Either way the copy stays out of git — only `*.template` and `*.example` files
+are committed in this directory.
+
 ## Structure
 
 ```

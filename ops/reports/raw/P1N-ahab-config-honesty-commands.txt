@@ -1,0 +1,35 @@
+# raw evidence — P1N-ahab-config-honesty
+# captured 2026-12-30 in /tmp/P1N-verify and /tmp/wt-P1N-ahab-config-honesty
+
+$ # missing-file case (presence check must error)
+$ ls config.yml
+ls: config.yml: No such file or directory
+$ wc -l config.yml
+wc: config.yml: open: No such file or directory
+
+$ # present-file case (line-count check must report lines)
+$ printf 'a\nb\nc\n' > config.yml
+$ ls config.yml
+config.yml
+$ wc -l config.yml
+       3 config.yml
+
+$ # file absent from branch tree
+$ git ls-tree -r --name-only HEAD config/ | grep Makefile.client
+(no match; PASS_absent)
+$ ls config/Makefile.client
+ls: config/Makefile.client: No such file or directory
+
+$ # corrected README path resolves from config/
+$ ls inventory/production.template
+inventory/production.template
+
+$ # identity gate before push
+$ gh api user -q .login
+dundore-llm
+
+$ # push + PR
+$ git push https://github.com/waltdundore/ahab.git fq-rechk6-ahab-config-honesty
+ * [new branch]      fq-rechk6-ahab-config-honesty -> fq-rechk6-ahab-config-honesty
+$ gh pr create --repo waltdundore/ahab --base prod --head fq-rechk6-ahab-config-honesty ...
+https://github.com/waltdundore/ahab/pull/18

@@ -13,7 +13,7 @@ This directory contains configuration templates and settings for Ahab deployment
 - **ansible.cfg.production** - Template for Ansible configuration
 - **production-config.yml.template** - Template for production settings
 - **sudoers.d.ahab.template** - Template for passwordless sudo configuration
-- **inventory/production.template** - Template for production inventory
+- **../inventory/production.template** - Template for production inventory
 
 ### Generated Files (NOT Committed to Git)
 
@@ -214,6 +214,16 @@ cat ansible.cfg
 
 # View generated inventory
 cat inventory/production
+```
+
+## Checking your configuration
+
+Run these from the directory that holds your `config.yml`. The first confirms
+the file is present; the second reports its size in lines.
+
+```bash
+ls config.yml
+wc -l config.yml
 ```
 
 ## Validation

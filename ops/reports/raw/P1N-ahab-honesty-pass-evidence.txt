@@ -1,0 +1,1 @@
+turn1: recon done; SHOW_SECTION undefined (36 calls, expands empty per D-18); no generate-compose/deploy targets exist

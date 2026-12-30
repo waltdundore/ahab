@@ -76,7 +76,7 @@ Examples:
   $0 apache              # Install Apache on workstation
   $0 mysql production    # Install MySQL on production
 
-Available targets: workstation, production, development
+Available targets: workstation, dev, prod
 EOF
 }
 

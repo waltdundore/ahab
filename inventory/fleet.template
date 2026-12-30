@@ -1,0 +1,49 @@
+---
+# Ahab Fleet / Site Inventory Template (dynamic inventory)
+# ==============================================================================
+# This file is a TEMPLATE for a new SITE: a group of machines whose records
+# live in NetBox. Copy it to inventory/<site>.netbox.yml (a real name is
+# git-ignored — only *.template / *.example are committed) and substitute the
+# variables below before running any playbook against that site.
+#
+# Modelled on dundore-homelab's inventory/netbox.yml: the site's hosts are read
+# from NetBox at run time, never hand-copied into a static list of addresses.
+#
+# Variables to be substituted:
+# - {{NETBOX_URL}} - NetBox base URL with NO /api suffix (nb_inventory appends
+#                    its own /api/, so adding it here yields /api/api/ and 404s)
+# - {{TOKEN_PATH}} - path to the file holding a read-only API token
+#                    (the path only — never a token value in this file or git)
+# - {{SITE_TAG}}   - NetBox tag/slug that selects this site's devices
+# ==============================================================================
+plugin: netbox.netbox.nb_inventory
+
+api_endpoint: "{{NETBOX_URL}}"  # e.g. https://netbox.example.net
+validate_certs: true
+
+# Authentication via a secret file mounted by the controller/runner.
+token_path: "{{TOKEN_PATH}}"  # e.g. /nas/secrets/netbox/api_token
+
+# Scope the pull to this site's devices, e.g.:
+# query_filters:
+#   - tag: "{{SITE_TAG}}"
+# With no filter the plugin returns every device NetBox knows about.
+query_filters: []
+
+# Groups derived from Netbox device roles/tags
+groups:
+  arm_fleet: "'arm' in device.role.name or 'rpi' in device.name.lower()"
+  x86_fleet: "'x86' in device.role.name or not ('arm' in device.role.name)"
+
+# Variables to pull from Netbox for each host
+compose:
+  ansible_host: "device.primary_ip.address.ip_address.split('/')[0]"
+  ansible_python_interpreter: "/usr/bin/python3"
+  architecture: "device.platform.architecture | default('unknown')"
+
+# Strict mode: fail if inventory cannot be fetched
+strict: true
+
+# Check before using:
+#   ansible-inventory -i inventory/<site>.netbox.yml --list
+#   ansible all -i inventory/<site>.netbox.yml -m ping

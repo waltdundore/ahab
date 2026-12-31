@@ -46,19 +46,21 @@ else
 fi
 
 echo "Boxes in use (from ahab.conf):"
-echo "  ✓ bento/fedora-${FEDORA_VERSION}"
-echo "  ✓ bento/debian-${DEBIAN_VERSION}"
-echo "  ✓ bento/ubuntu-${UBUNTU_VERSION}"
+echo "  ✓ cloud-image/fedora-${FEDORA_VERSION}"
+echo "  ✓ cloud-image/debian-${DEBIAN_VERSION}"
+echo "  ✓ cloud-image/ubuntu-${UBUNTU_VERSION}"
 echo ""
 
 # Get list of all boxes
 BOXES=$(vagrant box list | awk '{print $1 " " $2 " " $3}')
 
 # Boxes to keep (from ahab.conf)
+# Namespace matches Vagrantfile get_box_name(): cloud-image/* (libvirt-capable;
+# bento publishes no libvirt boxes and would be removed by this script).
 KEEP_BOXES=(
-    "bento/fedora-${FEDORA_VERSION}"
-    "bento/debian-${DEBIAN_VERSION}"
-    "bento/ubuntu-${UBUNTU_VERSION}"
+    "cloud-image/fedora-${FEDORA_VERSION}"
+    "cloud-image/debian-${DEBIAN_VERSION}"
+    "cloud-image/ubuntu-${UBUNTU_VERSION}"
 )
 
 # Boxes to remove

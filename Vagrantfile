@@ -34,22 +34,27 @@ end
 CONFIG = read_config
 
 # Determine which OS to use
+# Box namespace: cloud-image/*, not bento/*.
+# bento publishes no libvirt-provider boxes, so `vagrant up --provider=libvirt`
+# (used on d701 and any libvirt host) fails with "box doesn't support the
+# provider". cloud-image/* publishes libvirt boxes for the same versions
+# (verified on d701: cloud-image/fedora-43, cloud-image/debian-13).
 def get_box_name(config)
   os = config['DEFAULT_OS'] || 'fedora'
-  
+
   case os.downcase
   when 'fedora'
     version = config['FEDORA_VERSION'] || '43'
-    "bento/fedora-#{version}"
+    "cloud-image/fedora-#{version}"
   when 'debian'
     version = config['DEBIAN_VERSION'] || '13'
-    "bento/debian-#{version}"
+    "cloud-image/debian-#{version}"
   when 'ubuntu'
     version = config['UBUNTU_VERSION'] || '24.04'
-    "bento/ubuntu-#{version}"
+    "cloud-image/ubuntu-#{version}"
   else
     puts "WARNING: Unknown OS '#{os}', defaulting to Fedora 43"
-    "bento/fedora-43"
+    "cloud-image/fedora-43"
   end
 end
 

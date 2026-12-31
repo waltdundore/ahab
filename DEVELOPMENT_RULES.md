@@ -373,7 +373,7 @@ Small commits with clear messages.
 ### What Failed
 - Multiple configuration files (use ONE home: `inventory/group_vars/` + role defaults)
 - Assuming operations succeeded (always verify)
-- Vagrant box compatibility (use bento/* boxes)
+- Vagrant box compatibility (use cloud-image/* boxes: libvirt-capable; bento publishes no libvirt boxes)
 - Hardcoded versions (define once in group_vars / role defaults)
 - Hardcoded package lists (define once in group_vars / role defaults)
 - Duplicating data across files (violates DRY/Single Source of Truth)

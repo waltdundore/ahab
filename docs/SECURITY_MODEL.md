@@ -360,7 +360,7 @@ cat ahab/roles/apache/tasks/main.yml
 ✅ **Understand what each command does**
 ✅ **Destroy VMs when not needed**: `make clean`
 ✅ **Keep Vagrant and VirtualBox updated**
-✅ **Use official Vagrant boxes** (bento/fedora, bento/debian)
+✅ **Use official Vagrant boxes** (cloud-image/fedora, cloud-image/debian — libvirt-capable)
 ✅ **Report security issues** to the maintainers
 
 ### Don'ts

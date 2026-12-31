@@ -6,7 +6,7 @@
 # Callers pass both parameters through include_tasks vars:
 #   mailcow_config_list_content - the registered response's .content string
 #   mailcow_config_list_name    - the fact name to set with the list
-- name: Normalize {{ mailcow_config_list_name }} to a list of dicts
+- name: Normalize to a list of dicts for {{ mailcow_config_list_name }}
   ansible.builtin.set_fact:
     "{{ mailcow_config_list_name }}": >-
       {{ [] if not mailcow_config_list_parsed

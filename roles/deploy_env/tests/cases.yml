@@ -48,36 +48,36 @@
   rescue:
     - name: Record the rescued failure
       ansible.builtin.set_fact:
-        derive_failed: true
-        derive_msg: "{{ ansible_failed_result.msg | default('') }}"
+        deploy_env_test_failed: true
+        deploy_env_test_msg: "{{ ansible_failed_result.msg | default('') }}"
   always:
     - name: Default the rescue marker
       ansible.builtin.set_fact:
-        derive_failed: "{{ derive_failed | default(false) }}"
-        derive_msg: "{{ derive_msg | default('') }}"
+        deploy_env_test_failed: "{{ deploy_env_test_failed | default(false) }}"
+        deploy_env_test_msg: "{{ deploy_env_test_msg | default('') }}"
 
 - name: Assert outcome for expect=FAIL
   ansible.builtin.assert:
     that:
-      - derive_failed
-      - "'feature branches are Vagrant/local only' in derive_msg"
-    fail_msg: "ref '{{ ref }}' must fail closed; got: {{ derive_msg | default('(no failure)') }}"
+      - deploy_env_test_failed
+      - "'feature branches are Vagrant/local only' in deploy_env_test_msg"
+    fail_msg: "ref '{{ ref }}' must fail closed; got: {{ deploy_env_test_msg | default('(no failure)') }}"
     success_msg: "ref '{{ ref }}' fails closed with the feature-branch message"
   when: expect == 'FAIL'
 
 - name: Assert deploy_env for expect=prod|dev
+  when: expect != 'FAIL'
   block:
     - name: Resolve deploy_env
       ansible.builtin.set_fact:
-        resolved_env: "{{ deploy_env | default('') }}"
+        deploy_env_test_resolved: "{{ deploy_env | default('') }}"
 
     - name: Assert resolved environment
       ansible.builtin.assert:
         that:
-          - resolved_env == expect
-        fail_msg: "ref '{{ ref }}' should resolve deploy_env={{ expect }}, got '{{ resolved_env }}'"
+          - deploy_env_test_resolved == expect
+        fail_msg: "ref '{{ ref }}' should resolve deploy_env={{ expect }}, got '{{ deploy_env_test_resolved }}'"
         success_msg: "ref '{{ ref }}' resolves deploy_env={{ expect }}"
-  when: expect != 'FAIL'
 
 - name: Remove fixture root
   ansible.builtin.file:

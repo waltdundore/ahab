@@ -8,11 +8,14 @@
 #
 # The lookup fails closed: an unknown deploy_env raises a templating error
 # rather than silently picking a default.
-site: "{{ {
-  'prod': {'suffix': '',     'gate': 'approval'},
-  'dev':  {'suffix': '-dev', 'gate': 'none'},
-}[deploy_env] }}"
+#
+# Named deploy_env_site to satisfy ansible-lint var-naming (role prefix).
+deploy_env_site: >-
+  {{ {
+    'prod': {'suffix': '', 'gate': 'approval'},
+    'dev': {'suffix': '-dev', 'gate': 'none'},
+  }[deploy_env] }}
 
-# svc_fqdn: canonical service FQDN for the resolved environment.
+# deploy_env_svc_fqdn: canonical service FQDN for the resolved environment.
 # service_name is supplied by the caller (module/service role context).
-svc_fqdn: "{{ service_name }}{{ site.suffix }}.dundore.net"
+deploy_env_svc_fqdn: "{{ service_name }}{{ deploy_env_site.suffix }}.dundore.net"

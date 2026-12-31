@@ -10,9 +10,7 @@
 # accepted as the legacy alias of 'prod' (trunk rename rides BR-PLAN), and
 # anything that is not prod/dev fails closed — feature branches are
 # Vagrant/local only and must never deploy.
-#
-# Override: set deploy_env in inventory or with -e to pin an environment
-# explicitly (e.g. a test harness). When set, derivation is skipped.
+# There is no override: the branch name is the single environment selector.
 
 - name: Derive deploy_env (git checkout is the single source)
   run_once: true
@@ -40,4 +38,4 @@
 
     - name: Set deploy_env
       ansible.builtin.set_fact:
-        deploy_env: "{{ deploy_env_git_branch.stdout | trim | regex_replace('^production$', 'prod') }}"
+        deploy_env: "{{ deploy_env_git_branch.stdout | trim | regex_replace('^production$', 'prod') }}"  # noqa: var-naming[no-role-prefix] — role's own fact

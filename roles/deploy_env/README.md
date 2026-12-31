@@ -27,15 +27,16 @@ pre_tasks:
 Then read the dict (vars/main.yml):
 
 ```yaml
-svc_fqdn: "{{ service_name }}{{ site.suffix }}.dundore.net"
+deploy_env_svc_fqdn: "{{ service_name }}{{ deploy_env_site.suffix }}.dundore.net"
 ```
 
 - AWX: the project's `scm_branch` checkout IS the env — pass nothing.
 - CI: `GITHUB_REF_NAME` is the same branch — same resolver, no per-branch copy.
 - Local make runs: the working checkout feeds the same fact.
 
-Override (documented escape hatch, e.g. test harness):
-`-e deploy_env_git_dir=/path/to/checkout` or `-e deploy_env=prod`.
+Escape hatch (path only): `-e deploy_env_git_dir=/path/to/checkout`.
+There is no `deploy_env` override — the branch name is the single
+environment selector and derivation is not skippable.
 
 ## Test
 

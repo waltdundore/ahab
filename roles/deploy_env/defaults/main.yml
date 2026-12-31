@@ -7,6 +7,6 @@
 deploy_env_git_dir: "{{ playbook_dir + '/..' }}"
 
 # deploy_env: the resolved environment ('prod' | 'dev'). Empty by default;
-# derive.yml sets it from the checkout. An operator may pin it with
-# -e deploy_env=prod to bypass derivation (documented override).
-deploy_env: ""
+# derive.yml sets it from the checkout. There is no override: the branch
+# name is the single environment selector and derivation is not skippable.
+deploy_env: ""  # noqa: var-naming[no-role-prefix] — role's own fact

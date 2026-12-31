@@ -1,6 +1,14 @@
 # Pre-Release Checklist Validator Tests
 
-This directory contains tests for the pre-release checklist validators.
+This directory is the home for future tests of the pre-release checklist
+validators (`scripts/validators/`). It is currently EMPTY: the four property/
+unit scripts that once lived here (test-code-compliance-properties.sh,
+test-orchestrator-properties.sh and the two root-level config-switching /
+role-variables scripts) were removed in 2026-12 as never-run dead files —
+nothing in Makefile, .github/ or scripts/ ever invoked them, and the root-level
+two also depended on a `ahab-config/` directory that does not exist in this
+repo. Do not re-add tests here without a documented Makefile/workflow entry
+that actually executes them.
 
 ## Structure
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pre-Release Checklist - Common Utilities
+# Pre-Release Checklist - Validator Common Utilities
 # Shared functions for all validators
 
 # Source colors library

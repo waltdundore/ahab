@@ -62,7 +62,9 @@
 
     - name: "MCP HTTP | derived client endpoint (by deploy_env)"
       ansible.builtin.set_fact:
-        mcp_http_endpoint: "http://{{ mcp_http_endpoint_hosts[mcp_http_deploy_env] }}:{{ mcp_http_port }}"
+        # Intentional plain HTTP: endpoint is a tailnet-only address (WireGuard
+        # carries the transport); MCP SSE servers serve no TLS.
+        mcp_http_endpoint: "http://{{ mcp_http_endpoint_hosts[mcp_http_deploy_env] }}:{{ mcp_http_port }}"  # NOSONAR
 
     - name: "MCP HTTP | service user (unprivileged, nologin)"
       ansible.builtin.user:
@@ -125,7 +127,9 @@
 
     - name: "MCP HTTP | health answers on the tailnet bind"
       ansible.builtin.uri:
-        url: "http://{{ mcp_http_bind }}:{{ mcp_http_port }}/health"
+        # Intentional plain HTTP: health check to the tailnet bind only
+        # (100.64.0.0/10 gate above); no credentials cross this hop.
+        url: "http://{{ mcp_http_bind }}:{{ mcp_http_port }}/health"  # NOSONAR
         timeout: 10
       register: mcp_http_health
       retries: 6

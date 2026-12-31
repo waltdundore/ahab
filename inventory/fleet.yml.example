@@ -1,0 +1,36 @@
+# Fleet-Wide Values Example
+# ==============================================================================
+# This is an EXAMPLE file with placeholder values
+# Copy to fleet.yml and replace with your actual values
+# ==============================================================================
+#
+# Quick Start:
+#   cp fleet.yml.example fleet.yml
+#   vim fleet.yml  # Update with your actual tailnet addresses
+#
+# Security Note:
+#   - fleet.yml.example (this file) is committed to git
+#   - fleet.yml (actual values) is NOT committed (kept operator-local by policy)
+#   - Never commit real IP addresses or credentials (D-47: role code carries
+#     names, never addresses — addresses live only here)
+#
+# Consumers:
+#   - playbooks/deploy_mcp_http.yml reads mcp.http.* below. The file is
+#     OPTIONAL there: an absent file or empty value makes enable fail loud
+#     (roles/mcp_http asserts), so placeholders never silently ship traffic.
+# ==============================================================================
+
+mcp:
+  http:
+    # Tailnet IPv4 the tool host binds (Tailscale CGNAT range 100.64.0.0/10
+    # only — never 0.0.0.0 or a LAN address; the role gate rejects anything
+    # else). Replace with the measured tailnet address of the tool host.
+    bind: 100.64.0.XXX
+
+    # deploy_env -> endpoint host clients use (http://<host>:<mcp_http_port>).
+    # One key per env the gateway serves; use a measured address per env.
+    # An env missing from this map (or empty) fails enable rather than
+    # inventing an address.
+    endpoint_hosts:
+      dev: 100.64.0.XXX    # Replace with actual tailnet address
+      prod: 100.64.0.YYY   # Replace with actual tailnet address

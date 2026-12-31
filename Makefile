@@ -10,7 +10,7 @@
 # Include safety system (optional - for advanced safety checks)
 -include docs/development/Makefile.safety
 
-.PHONY: all help install clean status ssh test test-security test-security-standards test-integration-simple test-os-journey test-apache-docker test-os-versions test-e2e verify-install shellcheck-baseline test-shellcheck test-refs test-nasa test-unit test-property audit check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
+.PHONY: all help install clean status ssh test test-security test-security-standards test-integration-simple test-os-journey test-apache-docker test-os-versions test-e2e verify-install shellcheck-baseline lint test-shellcheck test-refs test-nasa test-unit test-property audit check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
 
 # `make help` derives its list from the target lines themselves: every target
 # carrying a `## ` comment, in every makefile make read ($(MAKEFILE_LIST) —
@@ -326,6 +326,8 @@ shellcheck-baseline: ## Regenerate .shellcheck-baseline (ratchet style debt down
 
 test-shellcheck: ## Ratchet check: shellcheck findings may not grow vs .shellcheck-baseline
 	@bash scripts/ci/check-shellcheck-ratchet.sh
+
+lint: test-shellcheck ## Lint gate: shellcheck ratchet over all shell scripts
 
 verify-install: ## Verify a built install: VM running + core components answer (fails loudly)
 	$(call SHOW_SECTION,Verifying Installation)

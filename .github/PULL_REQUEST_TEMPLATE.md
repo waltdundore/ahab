@@ -7,6 +7,13 @@
 <!-- Link to the issue this PR addresses -->
 Fixes #(issue number)
 
+## Target branch
+
+Target **dev** (normal flow: feature → dev → prod via PR; trunk is prod/dev).
+Retarget to prod only for an approved emergency hotfix, and say why here:
+
+- [ ] LIVE STEP NEEDED: none | <what> — any manual step on a live host (AWX approval, console click, restart) that this change requires after merge
+
 ## Type of Change
 <!-- Mark the relevant option with an "x" -->
 - [ ] 🐛 Bug fix (non-breaking change that fixes an issue)

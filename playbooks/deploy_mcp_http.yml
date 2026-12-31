@@ -1,0 +1,26 @@
+---
+# Serve the estate's MCP servers over HTTP+SSE on the LAN-side tool host
+# (DEV-ROLE DR1: dev/dundore-sager is the only LAN-resident model host; it
+# holds the docker sockets, journald and hub reach the tailnet-only boxes lack).
+# Default OFF (roles/mcp_http sets mcp_http_enabled: false) — safe on hosts:
+# all; a host only serves once it opts in, e.g.
+#   ansible-playbook -i inventory/dev/hosts.yml playbooks/deploy_mcp_http.yml \
+#     --limit dundore-sager -e mcp_http_enabled=true \
+#     -e '{"mcp_http_servers": {"beszel": ["python3","/opt/mcp/beszel/server.py"]}}'
+# Per-env addresses (bind, endpoint hosts) come from the operator's local
+# inventory/fleet.yml mcp.http block — real inventory is gitignored by policy,
+# so the file is OPTIONAL here: an absent file or an empty per-env value makes
+# enable fail loud (role asserts), and we never invent addresses (D-47).
+# Extra vars (-e) outrank the play vars below, so any of them can be overridden:
+#   -e mcp_http_bind=100.90.230.113 -e '{"mcp_http_endpoint_hosts": {"dev": "100.90.230.113"}}'
+- name: Serve estate MCP servers over HTTP+SSE (tailscale-bind only)
+  hosts: all
+  become: true
+  vars:
+    mcp_http_fleet_file: "{{ playbook_dir }}/../inventory/fleet.yml"
+    mcp_http_fleet_raw: "{{ lookup('file', mcp_http_fleet_file, default='') }}"
+    mcp_http_fleet: "{{ (mcp_http_fleet_raw | from_yaml) if mcp_http_fleet_raw | trim | length > 0 else {} }}"
+    mcp_http_bind: "{{ mcp_http_fleet.mcp.http.bind | default('', true) }}"
+    mcp_http_endpoint_hosts: "{{ mcp_http_fleet.mcp.http.endpoint_hosts | default({}, true) }}"
+  roles:
+    - mcp_http

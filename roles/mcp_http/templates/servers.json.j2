@@ -1,0 +1,5 @@
+{{ {'deploy_env': mcp_http_deploy_env,
+    'endpoint': mcp_http_endpoint,
+    'bind': mcp_http_bind,
+    'port': mcp_http_port | int,
+    'servers': mcp_http_servers} | to_nice_json }}

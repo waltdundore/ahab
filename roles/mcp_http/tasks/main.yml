@@ -1,0 +1,133 @@
+---
+# mcp_http — DEV-ROLE DR1. Everything is gated on mcp_http_enabled (default
+# false): a host that has not opted in sees exactly one skipped summary task.
+- name: "MCP HTTP | disabled on this host"
+  ansible.builtin.debug:
+    msg: "mcp_http_enabled is false — no service installed, nothing bound."
+  when: not mcp_http_enabled | bool
+
+- name: "MCP HTTP | enabled path"
+  when: mcp_http_enabled | bool
+  block:
+    - name: "MCP HTTP | derive deploy_env from inventory groups when unset"
+      # GitOps ruling: the branch selects the env; in inventory terms that is
+      # group membership — [production] is the prod branch's fleet, [dev]/
+      # [development] the dev branch's fleet. An explicit mcp_http_deploy_env
+      # wins (never clobbered); an unset env matching neither group fails below
+      # rather than guessing.
+      ansible.builtin.set_fact:
+        mcp_http_deploy_env: >-
+          {{ 'prod' if 'production' in group_names
+             else 'dev' if ('dev' in group_names or 'development' in group_names)
+             else '' }}
+      when: mcp_http_deploy_env | length == 0
+
+    - name: "MCP HTTP | deploy_env resolved"
+      ansible.builtin.assert:
+        that: mcp_http_deploy_env | length > 0
+        fail_msg: >-
+          Cannot derive deploy_env from group_names ({{ group_names | join(',') }})
+          and mcp_http_deploy_env was empty — GitOps: the branch selects the env;
+          declare the host in the matching group or pass -e mcp_http_deploy_env=dev|prod.
+
+    - name: "MCP HTTP | endpoint host is declared for this env (never invent addresses)"
+      # D-47: addresses live in inventory/fleet.yml (mcp.http.endpoint_hosts),
+      # never in role code. An unmeasured env is "" and enabling it must fail loud.
+      ansible.builtin.assert:
+        that:
+          - mcp_http_endpoint_hosts | length > 0
+          - mcp_http_deploy_env in mcp_http_endpoint_hosts
+          - mcp_http_endpoint_hosts[mcp_http_deploy_env] | length > 0
+        fail_msg: >-
+          No endpoint host declared for deploy_env '{{ mcp_http_deploy_env }}' —
+          set inventory/fleet.yml mcp.http.endpoint_hosts first (an empty value
+          means UNMEASURED; we never invent addresses).
+
+    - name: "MCP HTTP | tailscale-bind gate (never 0.0.0.0, tailnet CGNAT only)"
+      # Estate pattern (roles/llama_alert_intake): these HTTP faces answer on
+      # the Tailscale IPv4 only. 100.64.0.0/10 is the Tailscale CGNAT range.
+      ansible.builtin.assert:
+        that:
+          - mcp_http_bind | length > 0
+          - mcp_http_bind != '0.0.0.0'
+          - mcp_http_bind is match('^100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.([0-9]{1,3}\\.[0-9]{1,3})$')
+        fail_msg: >-
+          mcp_http_bind='{{ mcp_http_bind }}' is not a Tailscale IPv4
+          (100.64.0.0/10) — this service must never bind 0.0.0.0 or a LAN address.
+
+    - name: "MCP HTTP | at least one server declared"
+      ansible.builtin.assert:
+        that: mcp_http_servers | length > 0
+        fail_msg: "mcp_http_servers is empty — enable does nothing without servers to expose."
+
+    - name: "MCP HTTP | derived client endpoint (by deploy_env)"
+      ansible.builtin.set_fact:
+        mcp_http_endpoint: "http://{{ mcp_http_endpoint_hosts[mcp_http_deploy_env] }}:{{ mcp_http_port }}"
+
+    - name: "MCP HTTP | service user (unprivileged, nologin)"
+      ansible.builtin.user:
+        name: "{{ mcp_http_user }}"
+        system: true
+        shell: /usr/sbin/nologin
+        create_home: false
+
+    - name: "MCP HTTP | directories"
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop:
+        - "{{ mcp_http_dir }}"
+        - "{{ mcp_http_conf_dir }}"
+
+    - name: "MCP HTTP | server table (names, argv, env-derived endpoint)"
+      ansible.builtin.template:
+        src: servers.json.j2
+        dest: "{{ mcp_http_conf_dir }}/servers.json"
+        owner: root
+        group: "{{ mcp_http_user }}"
+        mode: "0640"
+      register: mcp_http_table
+
+    - name: "MCP HTTP | gateway script (stdlib MCP-over-HTTP+SSE, httpx-sse wire compatible)"
+      ansible.builtin.template:
+        src: bridge.py.j2
+        dest: "{{ mcp_http_dir }}/bridge.py"
+        owner: root
+        group: root
+        mode: "0755"
+      register: mcp_http_script
+
+    - name: "MCP HTTP | systemd unit"
+      ansible.builtin.template:
+        src: "{{ mcp_http_service }}.service.j2"
+        dest: "/etc/systemd/system/{{ mcp_http_service }}.service"
+        owner: root
+        group: root
+        mode: "0644"
+      register: mcp_http_unit
+
+    - name: "MCP HTTP | restart on change"
+      ansible.builtin.systemd:
+        name: "{{ mcp_http_service }}"
+        state: restarted
+        enabled: true
+        daemon_reload: true
+      when: mcp_http_script.changed or mcp_http_unit.changed or mcp_http_table.changed
+
+    - name: "MCP HTTP | ensure started"
+      ansible.builtin.systemd:
+        name: "{{ mcp_http_service }}"
+        state: started
+        enabled: true
+
+    - name: "MCP HTTP | health answers on the tailnet bind"
+      ansible.builtin.uri:
+        url: "http://{{ mcp_http_bind }}:{{ mcp_http_port }}/health"
+        timeout: 10
+      register: mcp_http_health
+      retries: 6
+      delay: 2
+      until: mcp_http_health.status == 200

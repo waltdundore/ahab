@@ -101,6 +101,13 @@ file with a date in its name are append-only history — useful, never true.
   against a live service. One attempt per named pair; on 401 record the receipt
   and stop — no retry roulette. Read values at the call site; they never enter
   argv literals, prompts, files, commits, or logs.
+- **Two admins for every system (owner standing rule, 2026-12-07; source #24380).**
+  Every system added to this estate, from this point forward, grants
+  highest-authority admin to BOTH `wdundore` AND `fdundore`. No exceptions,
+  no "we will add her later". This is a continuity requirement, not a courtesy.
+  Measured 2026-12-07 (#24377, open): fdundore exists on nothing yet, so the
+  rule cannot be satisfied on day one — no system may ship with only one admin
+  account, and #24377 is the prerequisite that closes the gap.
 - **Trunk is `prod`/`dev`** (probe `git branch -r`; never assume `main`).
 
 ## Work intake and human handoff

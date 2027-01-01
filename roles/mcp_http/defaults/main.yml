@@ -1,0 +1,40 @@
+---
+# mcp_http — serve the estate's repo-local MCP servers (mcp/*/server.py, today
+# stdio-only on Walt Mac) over HTTP+SSE so tailnet clients (pi, Claude, feeders)
+# anywhere reach the same tools (DEV-ROLE split (a): dev is the LAN-side tool host).
+#
+# Default OFF everywhere (DEV-ROLE DR1): nothing is installed, bound, or started
+# until a host declares mcp_http_enabled: true. The whole point of this role is
+# the gate below, so the defaults make an un-gated enable impossible:
+#   * bind is the tailnet IPv4 ONLY (never 0.0.0.0 — estate pattern, precedent
+#     roles/llama_alert_intake); tasks/main.yml rejects empty, 0.0.0.0, and any
+#     address outside the Tailscale CGNAT range 100.64.0.0/10.
+#   * the client-facing endpoint is derived from deploy_env (GitOps ruling: the
+#     branch selects the env; the role derives the env from inventory group
+#     membership, production -> prod, dev/development -> dev) and the per-env
+#     endpoint host map (fleet.yml mcp.http.endpoint_hosts — tier-2 values,
+#     D-47: role code carries names, never addresses; unmeasured env -> "").
+mcp_http_enabled: false
+
+# Tailnet IPv4 to bind (set per host from inventory; e.g. fleet.yml mcp.http.bind).
+# Validated at run time — see the tailscale-bind gate in tasks/main.yml.
+mcp_http_bind: ""
+mcp_http_port: 8765
+
+# Deploy env: "" = derive from inventory groups; set explicitly to override
+# (e.g. -e mcp_http_deploy_env=dev).
+mcp_http_deploy_env: ""
+
+# deploy_env -> endpoint host clients use (set from fleet.yml mcp.http.endpoint_hosts;
+# "" for an env whose address has never been measured — enabling that env FAILS
+# rather than inventing an address).
+mcp_http_endpoint_hosts: {}
+
+# MCP servers to expose: name -> argv list of the stdio server to wrap
+# (e.g. {"beszel": ["python3", "/opt/mcp/beszel/server.py"]}).
+mcp_http_servers: {}
+
+mcp_http_dir: /usr/local/lib/mcp-http
+mcp_http_conf_dir: /etc/mcp-http
+mcp_http_user: mcphttp
+mcp_http_service: mcp-http

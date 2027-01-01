@@ -1,0 +1,23 @@
+# Managed by Ansible - do not edit.
+[Unit]
+Description=MCP HTTP+SSE gateway (tailscale-bind; estate MCP servers over HTTP)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{ mcp_http_user }}
+Group={{ mcp_http_user }}
+ExecStart=/usr/bin/python3 {{ mcp_http_dir }}/bridge.py \
+    --config {{ mcp_http_conf_dir }}/servers.json \
+    --bind {{ mcp_http_bind }}
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths={{ mcp_http_dir }} {{ mcp_http_conf_dir }}
+
+[Install]
+WantedBy=multi-user.target

@@ -14,6 +14,8 @@ prod/hosts.yml
 workstation/hosts.yml
 dev/network-switches.yml
 prod/network-switches.yml
+# Fleet-wide operator values (fleet.yml.example IS committed; real file is not)
+fleet.yml
 # Real RPi inventory (templates *.yml.example ARE committed; real rows are not)
 dev/raspberry-pi.yml
 dev/rpi-test.yml

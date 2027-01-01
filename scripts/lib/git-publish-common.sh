@@ -23,7 +23,7 @@ get_repo_branches() {
     local repo_name="$(get_repo_name)"
     case "$repo_name" in
         "ahab")
-            echo "dev prod master workstation milestone-system-v1"
+            echo "dev prod workstation milestone-system-v1"
             ;;
         "ahab-gui")
             echo "main"

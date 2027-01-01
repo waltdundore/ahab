@@ -8,8 +8,15 @@ useDefault = true
 # group_vars/all/vault.yml.template is a documentation template: every value is
 # a CHANGE_ME_* placeholder or an example PEM block, not a real secret. It is the
 # intended file to be committed, so allowlist the whole path.
+# .clean-publish-backup/ held only fake test secrets (test-secret-detection.sh,
+# SECRETS_REPOSITORY.md). The dirs are now untracked and gitignored; this path
+# entry silences the same content in history scans. History rewrite is NOT done
+# here: public-history purge remains operator decision ticket 24305.
 # NOTE: the top-level global allowlist uses the singular [allowlist] table;
 # a plural [[allowlists]] table at top level is ignored by gitleaks 8.21.
 [allowlist]
-description = "vault.yml.template ships placeholder/example secrets only"
-paths = [ '''group_vars/all/vault\.yml\.template''' ]
+description = "vault.yml.template placeholders + untracked clean-publish-backup test secrets"
+paths = [
+  '''group_vars/all/vault\.yml\.template''',
+  '''(^|/)\.clean-publish-backup/''',
+]

@@ -120,4 +120,20 @@ fully-factored brief; `spark-auditor` grants `AUDITED` — nothing self-certifie
 The full delegation contract lives in
 `../dundore-homelab/.opencode/skills/spark-delegation/` (names the pre-`pi` spark-builder/spark-auditor tooling; the role contract still holds).
 
+**Session start: read the contract first.** Every agent session in this repo
+begins by reading that working-model contract — the delegation contract named
+above — before planning, editing, or delegating; the rules below bind a
+session only once it has read them.
+
+Two more rules bind this model but keep their facts in one home each, so they
+are pointers, not summaries ("one question, one home"):
+
+- **No ad-hoc live host changes outside IaC.** The playbook/role edit is the
+  change. Law: `../dundore-homelab/AGENTS.md` § Hard rules, item 3 ("No live
+  host changes outside IaC") — this is a pointer, not a summary.
+- **Unattended (AFK) runs obey the watch contract** — every watch carries an
+  explicit deadline and a done-token. Law: `~/.pi/agent/AGENTS.md` §
+  "Unattended watch contract (owner ruling 2026-12-26)" — this is a pointer,
+  not a summary.
+
 *New human? Ignore this file and go to [START_HERE.md](START_HERE.md).*

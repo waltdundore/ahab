@@ -1,0 +1,66 @@
+---
+# deploy_env_test.yml — acceptance test for roles/deploy_env.
+#
+# Contract (BR-ENVVAR scout report, unit A1):
+#   deploy_env == prod for refs prod/production,
+#   deploy_env == dev  for ref dev,
+#   FAILS with the feature-branch message for feature/x.
+#
+# Run (from the repo root):
+#   ansible-playbook roles/deploy_env/tests/deploy_env_test.yml
+#
+# Method: build throwaway git repos in a temp dir (one per branch fixture),
+# point the role at them with deploy_env_git_dir, and run derive.yml for
+# each ref. Each case runs in its OWN play, so its assertions see that
+# case's deploy_env fact. The feature/x case is expected to fail; cases.yml
+# captures that expected failure with block/rescue and asserts the message,
+# so the playbook exits 0 when the role behaves correctly. No live machines,
+# no network, no secrets. Each case removes its fixture root when it finishes.
+
+- name: deploy_env acceptance test — prod
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    deploy_env_test_root: "{{ lookup('env', 'TMPDIR') | default('/tmp', true) }}/deploy_env_test_fixtures"
+    ref: prod
+    expect: prod
+  tasks:
+    - name: Run deploy_env acceptance cases
+      ansible.builtin.import_tasks: cases.yml
+
+- name: deploy_env acceptance test — production
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    deploy_env_test_root: "{{ lookup('env', 'TMPDIR') | default('/tmp', true) }}/deploy_env_test_fixtures"
+    ref: production
+    expect: prod
+  tasks:
+    - name: Run deploy_env acceptance cases
+      ansible.builtin.import_tasks: cases.yml
+
+- name: deploy_env acceptance test — dev
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    deploy_env_test_root: "{{ lookup('env', 'TMPDIR') | default('/tmp', true) }}/deploy_env_test_fixtures"
+    ref: dev
+    expect: dev
+  tasks:
+    - name: Run deploy_env acceptance cases
+      ansible.builtin.import_tasks: cases.yml
+
+- name: deploy_env acceptance test — feature-x
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    deploy_env_test_root: "{{ lookup('env', 'TMPDIR') | default('/tmp', true) }}/deploy_env_test_fixtures"
+    ref: feature-x
+    expect: FAIL
+  tasks:
+    - name: Run deploy_env acceptance cases
+      ansible.builtin.import_tasks: cases.yml

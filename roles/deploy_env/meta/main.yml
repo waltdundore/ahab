@@ -1,0 +1,35 @@
+---
+# deploy_env role metadata
+
+galaxy_info:
+  author: Ahab Project
+  description: >-
+    Derive deploy_env (prod|dev) from the checked-out git branch — the single
+    environment selector (Walt ruling 2026-12-30). Feature branches fail closed.
+  license: MIT
+  min_ansible_version: "2.14"
+
+  platforms:
+    - name: Fedora
+      versions:
+        - "38"
+        - "39"
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+    - name: Debian
+      versions:
+        - "bullseye"
+        - "bookworm"
+    - name: Ubuntu
+      versions:
+        - "focal"
+        - "jammy"
+
+  galaxy_tags:
+    - gitops
+    - deploy
+    - env
+
+dependencies: []

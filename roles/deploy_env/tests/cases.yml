@@ -1,0 +1,85 @@
+---
+# cases.yml — one acceptance case, imported by deploy_env_test.yml once per
+# branch ref. Expects vars: ref (fixture dir name) and expect (prod|dev|FAIL).
+#
+# Builds a throwaway git repo on branch <ref>, runs derive.yml against it,
+# and asserts the outcome. 'production' is the legacy alias of prod (trunk
+# rename rides BR-PLAN); feature/x must fail closed.
+
+- name: Remove stale fixture root
+  ansible.builtin.file:
+    path: "{{ deploy_env_test_root }}"
+    state: absent
+
+- name: Create fixture root
+  ansible.builtin.file:
+    path: "{{ deploy_env_test_root }}"
+    state: directory
+    mode: "0755"
+
+# feature-x is init'd with a dash then renamed to feature/x, because
+# `git init -b feature/x` rejects slashes on some git versions.
+- name: Build fixture repo
+  ansible.builtin.shell:
+    cmd: >-
+      mkdir -p {{ ref }} && cd {{ ref }} &&
+      git init -q -b {{ ref }} &&
+      git config user.email test@localhost &&
+      git config user.name test &&
+      git commit -q --allow-empty -m fixture
+    chdir: "{{ deploy_env_test_root }}"
+    creates: "{{ deploy_env_test_root }}/{{ ref }}/.git"
+
+- name: Rename feature fixture to feature/x
+  ansible.builtin.command:
+    cmd: git branch -m feature-x feature/x
+    chdir: "{{ deploy_env_test_root }}/{{ ref }}"
+  when: ref == 'feature-x'
+  changed_when: false
+
+- name: Derive deploy_env (feature/x expected to fail)
+  block:
+    - name: Run derive against the fixture checkout
+      ansible.builtin.include_role:
+        name: deploy_env
+        tasks_from: derive
+      vars:
+        deploy_env_git_dir: "{{ deploy_env_test_root }}/{{ ref }}"
+  rescue:
+    - name: Record the rescued failure
+      ansible.builtin.set_fact:
+        deploy_env_test_failed: true
+        deploy_env_test_msg: "{{ ansible_failed_result.msg | default('') }}"
+  always:
+    - name: Default the rescue marker
+      ansible.builtin.set_fact:
+        deploy_env_test_failed: "{{ deploy_env_test_failed | default(false) }}"
+        deploy_env_test_msg: "{{ deploy_env_test_msg | default('') }}"
+
+- name: Assert outcome for expect=FAIL
+  ansible.builtin.assert:
+    that:
+      - deploy_env_test_failed
+      - "'feature branches are Vagrant/local only' in deploy_env_test_msg"
+    fail_msg: "ref '{{ ref }}' must fail closed; got: {{ deploy_env_test_msg | default('(no failure)') }}"
+    success_msg: "ref '{{ ref }}' fails closed with the feature-branch message"
+  when: expect == 'FAIL'
+
+- name: Assert deploy_env for expect=prod|dev
+  when: expect != 'FAIL'
+  block:
+    - name: Resolve deploy_env
+      ansible.builtin.set_fact:
+        deploy_env_test_resolved: "{{ deploy_env | default('') }}"
+
+    - name: Assert resolved environment
+      ansible.builtin.assert:
+        that:
+          - deploy_env_test_resolved == expect
+        fail_msg: "ref '{{ ref }}' should resolve deploy_env={{ expect }}, got '{{ deploy_env_test_resolved }}'"
+        success_msg: "ref '{{ ref }}' resolves deploy_env={{ expect }}"
+
+- name: Remove fixture root
+  ansible.builtin.file:
+    path: "{{ deploy_env_test_root }}"
+    state: absent

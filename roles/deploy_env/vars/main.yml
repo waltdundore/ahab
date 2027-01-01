@@ -1,0 +1,21 @@
+---
+# deploy_env vars — the site dict. ONE fact (deploy_env), derived in
+# tasks/derive.yml, consumed everywhere. Everything else reads this dict;
+# nothing else hard-codes an environment (Walt ruling 2026-12-30).
+#
+# site.suffix: appended to a service name for its FQDN ('' on prod, '-dev'
+# on dev). gate: the approval posture of the environment.
+#
+# The lookup fails closed: an unknown deploy_env raises a templating error
+# rather than silently picking a default.
+#
+# Named deploy_env_site to satisfy ansible-lint var-naming (role prefix).
+deploy_env_site: >-
+  {{ {
+    'prod': {'suffix': '', 'gate': 'approval'},
+    'dev': {'suffix': '-dev', 'gate': 'none'},
+  }[deploy_env] }}
+
+# deploy_env_svc_fqdn: canonical service FQDN for the resolved environment.
+# service_name is supplied by the caller (module/service role context).
+deploy_env_svc_fqdn: "{{ service_name }}{{ deploy_env_site.suffix }}.dundore.net"

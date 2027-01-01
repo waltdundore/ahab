@@ -1,0 +1,12 @@
+---
+# deploy_env defaults — env-agnostic; zero site values (portability law).
+#
+# deploy_env_git_dir: the git checkout whose branch selects the environment.
+# Defaults to the playbook's repo root (playbook_dir/..). Override with
+# -e deploy_env_git_dir=/path/to/checkout when used from another repo.
+deploy_env_git_dir: "{{ playbook_dir + '/..' }}"
+
+# deploy_env: the resolved environment ('prod' | 'dev'). Empty by default;
+# derive.yml sets it from the checkout. There is no override: the branch
+# name is the single environment selector and derivation is not skippable.
+deploy_env: ""  # noqa: var-naming[no-role-prefix] — role's own fact

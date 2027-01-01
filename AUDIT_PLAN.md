@@ -11,6 +11,10 @@
 > banking, template — every doc claim, every milestone, every deprecated integration.
 > **STATUS:** DRAFT pending operator rulings (§7). Supersedes no law; canon wins.
 > **DATE:** 2026-09-16
+> **SSoT:** this file is the plan, not the record — live facts (service
+> up/down, inventory rows, ticket state) are read from the live channels named
+> in CONSUMES, never copied here; desired state = NetBox, current state =
+> Uptime-Kuma monitors (AGENTS.md Delta law, law 12).
 
 ---
 

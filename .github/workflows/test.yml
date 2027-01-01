@@ -36,7 +36,20 @@ jobs:
         # --only-binary :all: forbids arbitrary code execution at install time
         # (setup.py of a sdist); wheels only.
         pip3 install --only-binary :all: "ansible-core" "ansible-lint==25.12.2" --break-system-packages
-        ansible-galaxy collection install ansible.posix community.general community.docker
+        # galaxy.ansible.com intermittently returns HTTP 503. Retry with backoff
+        # so a transient outage does not redden an otherwise-green run.
+        ok=0
+        for attempt in 1 2 3 4 5; do
+          if ansible-galaxy collection install ansible.posix community.general community.docker; then
+            ok=1; break
+          fi
+          echo "galaxy collection install failed (attempt $attempt/5); retrying in $((attempt*30))s" >&2
+          sleep $((attempt*30))
+        done
+        if [ "$ok" -ne 1 ]; then
+          echo "galaxy collection install failed after 5 attempts" >&2
+          exit 1
+        fi
 
     - name: Ansible syntax check (all playbooks)
       run: |

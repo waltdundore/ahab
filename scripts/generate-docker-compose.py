@@ -216,7 +216,7 @@ class DockerComposeGenerator:
                 'DB_PORT': '3306',
                 'DB_NAME': '${MYSQL_DATABASE:-webapp}',
                 'DB_USER': '${MYSQL_USER:-webapp}',
-                'DB_PASSWORD': '${MYSQL_PASSWORD:-webapp123}'
+                'DB_PASSWORD': '${MYSQL_PASSWORD:-REPLACE_WITH_PASSWORD}'
             })
         
         # Add Redis connection if available

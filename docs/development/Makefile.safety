@@ -5,7 +5,7 @@
 #
 # Usage:
 #   make checkpoint MSG="before refactoring tests"
-#   make rollback-last
+#   make rollback-last CONFIRM=<tag>   # tag from `make show-checkpoints`
 #   make show-checkpoints
 # ==============================================================================
 
@@ -28,13 +28,32 @@ checkpoint: ## Save a git checkpoint of the tree; MSG="why" is required
 	@git tag "checkpoint-$$(date '+%Y%m%d-%H%M%S')" 2>/dev/null || true
 	@echo "✓ Checkpoint saved"
 	@echo ""
-	@echo "To rollback: make rollback-last"
+	@echo "To rollback: make rollback-last CONFIRM=$$(git tag -l 'checkpoint-*' | tail -1)"
 
-# Rollback to last checkpoint (non-interactive)
-rollback-last: ## Reset the tree hard to the most recent checkpoint tag
+# Rollback to last checkpoint (non-interactive, guarded)
+# Requires an explicit CONFIRM=<tag> token naming the tag to roll back to,
+# and refuses while the tree has uncommitted changes (checkpoint first, or
+# stash). Ticket 24522 / audit run B §2 #1: a bare `git reset --hard` with no
+# gate could destroy uncommitted work on a mistyped or accidental invocation.
+rollback-last: ## Reset the tree hard to a checkpoint tag; requires CONFIRM=<tag>
 	@LAST=$$(git tag -l "checkpoint-*" | tail -1); \
 	if [ -z "$$LAST" ]; then \
 		echo "No checkpoints found"; \
+		exit 1; \
+	fi; \
+	if [ -z "$(CONFIRM)" ]; then \
+		echo "❌ ERROR: rollback-last is guarded. To roll back to $$LAST:"; \
+		echo "  make rollback-last CONFIRM=$$LAST"; \
+		echo "(uncommitted changes are never discarded without a checkpoint)"; \
+		exit 1; \
+	fi; \
+	if [ "$(CONFIRM)" != "$$LAST" ]; then \
+		echo "❌ ERROR: CONFIRM=$(CONFIRM) does not match the latest checkpoint $$LAST"; \
+		exit 1; \
+	fi; \
+	if ! git diff-index --quiet HEAD -- 2>/dev/null; then \
+		echo "❌ ERROR: uncommitted changes present; rollback would destroy them."; \
+		echo "Run 'make checkpoint MSG=why' first, or stash, then retry."; \
 		exit 1; \
 	fi; \
 	echo "Rolling back to $$LAST..."; \

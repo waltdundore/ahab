@@ -10,6 +10,13 @@
 # Include safety system (optional - for advanced safety checks)
 -include docs/development/Makefile.safety
 
+# Ticket 24522 / audit run B §2 #2: without this, the -include above makes
+# Makefile.safety's first target (checkpoint: whole-tree git add -A/commit/tag)
+# the default goal, so a bare `make` checkpoints instead of printing help.
+# Retarget the default to `all` (alias of help); checkpoints stay explicit via
+# `make checkpoint MSG=...`.
+.DEFAULT_GOAL := all
+
 .PHONY: all help install clean status ssh test test-security test-security-standards test-integration-simple test-os-journey test-apache-docker test-os-versions test-e2e verify-install shellcheck-baseline test-shellcheck test-refs test-nasa test-unit test-property audit check-prerequisites install-prerequisites network-switches network-switches-version network-switches-test milestone-1 milestone-2 milestone-3 milestone-4 milestone-5 milestone-6 milestone-7 milestone-8 milestone-status milestone-reset ctx-audit ctx-audit-check
 
 # `make help` derives its list from the target lines themselves: every target
@@ -26,9 +33,10 @@ help: ## Print this list, generated from the comments on the target lines
 	@echo ''
 	@echo 'Unknown targets exit 2 (catch-all rule, D-39): a typo cannot fake success.'
 
-# Alias for `help` (plain `make` does NOT reach this: the -include above puts
-# the safety file's first target first, so .DEFAULT_GOAL is `checkpoint`).
-all: help ## Print this list (alias of help; plain 'make' resolves to checkpoint)
+# Alias for `help`. `.DEFAULT_GOAL := all` above makes this what plain `make`
+# runs (ticket 24522); before that fix the -include made `checkpoint` the
+# default goal.
+all: help ## Print this list (what plain 'make' runs)
 
 # Extract module arguments (everything after 'install' or 'generate-compose')
 MODULES := $(filter-out install generate-compose deploy,$(MAKECMDGOALS))

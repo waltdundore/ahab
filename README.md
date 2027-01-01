@@ -28,10 +28,10 @@ tree** — **D-29** records that `../dundore-homelab` runs the live machinery to
 
 ## Run it — read this first
 
-**Plain `make` here does not print help — the default goal is `checkpoint`**, which on
-`make checkpoint MSG=…` runs `git add -A` + `git commit` + `git tag`: it silently commits the
-**whole tree** (Makefile:11 includes [Makefile.safety](docs/development/Makefile.safety); confirmed by
-dry-run). Never run bare `make` "to see what happens"; name the target.
+Plain `make` prints the target list (`.DEFAULT_GOAL := all`, ticket 24522). Note that
+`make checkpoint MSG=…` runs `git add -A` + `git commit` + `git tag` on the **whole tree**
+(Makefile includes [Makefile.safety](docs/development/Makefile.safety)); it is no longer the
+default goal, but it is still a whole-tree commit — name it deliberately.
 
 ```bash
 make help                  # the target list — the only source of truth for targets
@@ -41,8 +41,9 @@ make test                  # local test legs — a subset of CI; writes local .t
 
 - **Mutates the machine:** `install-prerequisites`, `bootstrap` (clones the four-repo estate),
   `install` (`vagrant up`), `network-switches`, `setup-secrets`.
-- **Mutates git:** `checkpoint MSG=…` (whole-tree commit — and the default goal);
-  `rollback-last` (**unguarded `git reset --hard`**); `clean` (destroys the workstation VM).
+- **Mutates git:** `checkpoint MSG=…` (whole-tree commit);
+  `rollback-last CONFIRM=<tag>` (guarded `git reset --hard`: needs the exact tag
+  token and refuses a dirty tree); `clean` (destroys the workstation VM).
 - **Read-only by name:** `help`, `check-prerequisites`, `status`, `milestone-status`,
   `show-checkpoints`, `safety-check`, `check-secrets-access`.
 
@@ -60,7 +61,9 @@ unfinished milestone pipeline's red: [TESTING.md](TESTING.md).
 ## Recover
 
 - Before destructive work: `make safety-check`; save state deliberately with `make checkpoint MSG="why"` (stages the whole tree).
-- `make rollback-last` hard-resets to the last `checkpoint-*` tag with no prompt — look first with `make show-checkpoints`.
+- `make rollback-last CONFIRM=<tag>` hard-resets to that `checkpoint-*` tag; it refuses
+  unless the token matches the latest checkpoint and the tree is clean — look first with
+  `make show-checkpoints`.
 - `make clean` destroys the workstation VM only; git history is untouched.
 
 ## Deeper

@@ -63,8 +63,8 @@ Plan: [how to fix]"
 If push breaks something:
 
 ```bash
-# Local rollback
-make rollback-last
+# Local rollback (token = latest checkpoint tag from `make show-checkpoints`)
+make rollback-last CONFIRM=$(git tag -l 'checkpoint-*' | tail -1)
 
 # Remote rollback (if pushed)
 git revert HEAD

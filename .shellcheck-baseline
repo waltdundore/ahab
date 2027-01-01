@@ -12,9 +12,9 @@
 ./scripts/lib/setup-common.sh:SC2164
 ./scripts/lib/zero-trust-checking.sh:SC2034
 ./scripts/lib/zero-trust-checking.sh:SC2155
-./scripts/validators/lib/common.sh:SC2155
-./scripts/validators/lib/common.sh:SC2221
-./scripts/validators/lib/common.sh:SC2222
+./scripts/validators/lib/validator-common.sh:SC2155
+./scripts/validators/lib/validator-common.sh:SC2221
+./scripts/validators/lib/validator-common.sh:SC2222
 ./scripts/validators/validate-documentation.sh:SC2155
 ./tests/e2e/test-workstation.sh:SC2034
 ./tests/integration/test-apache-docker.sh:SC2034

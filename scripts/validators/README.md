@@ -7,7 +7,7 @@ This directory contains validation scripts for the pre-release checklist system.
 ```
 validators/
 ├── lib/
-│   └── common.sh              # Shared utility functions
+│   └── validator-common.sh              # Shared utility functions
 ├── validate-code-compliance.sh
 ├── validate-documentation.sh
 ├── validate-file-organization.sh
@@ -47,7 +47,7 @@ set -euo pipefail
 
 # Source common utilities
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$SCRIPT_DIR/lib/common.sh"
+source "$SCRIPT_DIR/lib/validator-common.sh"
 
 # Validator logic
 validate_example() {
@@ -83,7 +83,7 @@ main "$@"
 
 ## Available Utility Functions
 
-See `lib/common.sh` for complete documentation. Key functions:
+See `lib/validator-common.sh` for complete documentation. Key functions:
 
 ### Error Reporting
 - `report_error "message"` - Report an error

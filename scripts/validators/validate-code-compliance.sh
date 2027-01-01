@@ -15,7 +15,7 @@ set -euo pipefail
 
 # Source common utilities
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$SCRIPT_DIR/lib/common.sh"
+source "$SCRIPT_DIR/lib/validator-common.sh"
 
 # Project root
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"

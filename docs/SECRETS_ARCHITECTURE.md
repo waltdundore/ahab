@@ -12,6 +12,14 @@
 
 This architecture solves GitHub push protection issues while maintaining security testing capabilities by using a private repository for real patterns and public sanitized examples.
 
+> **Known open exposure (2026-12-17).** Credential-shaped values from earlier
+> revisions remain in this repository's **public git history** (helpdesk **#24305**);
+> the working-tree copies were redacted to `REPLACE_ME_*` tokens on 2026-12-17, but
+> rotation and any history rewrite are operator-owned. Related guard gap: 
+> `scripts/ci/scan-secrets.sh` excludes `*.md` and scans only the working tree, never
+> history, so a green scan does not prove the tree *or* history is clean (helpdesk
+> **#24429**).
+
 ---
 
 ## Repository Structure

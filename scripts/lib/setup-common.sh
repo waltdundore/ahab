@@ -62,7 +62,7 @@ setup_production_credentials() {
 database:
   host: "REPLACE_WITH_ACTUAL_HOST"
   username: "REPLACE_WITH_ACTUAL_USERNAME"
-  password: "REPLACE_WITH_ACTUAL_PASSWORD"
+  password: "REPLACE_ME_PASSWORD"
   database: "REPLACE_WITH_ACTUAL_DATABASE"
 EOF
     
@@ -93,13 +93,13 @@ switches:
   - name: "main-switch"
     ip: "192.168.1.1"
     username: "REPLACE_WITH_USERNAME"
-    password: "REPLACE_WITH_PASSWORD"
+    password: "REPLACE_ME_PASSWORD"
     type: "cisco"
   
   - name: "backup-switch"
     ip: "192.168.1.2"
     username: "REPLACE_WITH_USERNAME"
-    password: "REPLACE_WITH_PASSWORD"
+    password: "REPLACE_ME_PASSWORD"
     type: "cisco"
 EOF
     

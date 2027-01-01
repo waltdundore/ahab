@@ -74,11 +74,14 @@ This will:
 4. Verify installation
 5. Provide next steps
 
-**Supported Operating Systems:**
-- Fedora 39-43
-- Debian 11-13
-- Ubuntu 20.04-24.04
-- macOS (with Homebrew)
+**Supported Operating Systems** (derive, don't copy — D-45):
+- The tested band is what `Vagrantfile` provisions: `config.vm.box = get_box_name(CONFIG)`,
+  and an unknown OS there warns and falls back to **Fedora 43** (`Vagrantfile:51`).
+- Estate control hosts run **Fedora 45** (measured 2026-12-06 on d701/hub/sager,
+  helpdesk #24360).
+- The fixed list this section used to carry ("Fedora 39-43 / Debian 11-13 /
+  Ubuntu 20.04-24.04") was never reconciled with what the fleet runs; doc-wide
+  OS-band cleanup is tracked in helpdesk #24361.
 
 ### Method 2: Manual Installation
 

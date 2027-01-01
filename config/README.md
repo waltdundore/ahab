@@ -6,6 +6,12 @@ This directory contains configuration templates and settings for Ahab deployment
 
 **📖 For complete documentation, see the [main README](../README.md)**
 
+> **Reality check (2026-12-17).** `make setup-production`, `make test-production` and
+> `make validate-production-config` do not exist (verified: exit 2 via the catch-all
+> rule — helpdesk #24330 class), and the config **GUI is design-only**: no GUI code is
+> in the tree. Today's real entry point is `./scripts/setup-production-credentials.sh`
+> plus hand-editing the templates below; command lines have been corrected to match.
+
 ## What's in This Directory
 
 ### Configuration Templates (Committed to Git)
@@ -53,8 +59,8 @@ production-config.yml (source of truth)
 **Setup**:
 ```bash
 cd ahab
-make setup-production
-# Choose option 1: Passwordless sudo
+./scripts/setup-production-credentials.sh
+# (no option menu yet — read the script for what it actually does)
 ```
 
 **What it creates**:
@@ -70,8 +76,8 @@ make setup-production
 **Setup**:
 ```bash
 cd ahab
-make setup-production
-# Choose option 2: Password prompt
+./scripts/setup-production-credentials.sh
+# (no option menu yet — read the script for what it actually does)
 ```
 
 **What it creates**:
@@ -87,8 +93,8 @@ make setup-production
 **Setup**:
 ```bash
 cd ahab
-make setup-production
-# Choose option 3: Ansible Vault
+./scripts/setup-production-credentials.sh
+# (no option menu yet — read the script for what it actually does)
 ```
 
 **What it creates**:
@@ -141,6 +147,9 @@ credentials:
 
 ### Editing Workflow
 
+> **Design only** — the GUI described below is not built (no GUI code in the tree,
+> verified 2026-12-17).
+
 ```
 User opens GUI
     ↓
@@ -179,7 +188,7 @@ If user misconfigures:
 
 ```bash
 cd ahab
-make setup-production
+./scripts/setup-production-credentials.sh
 ```
 
 Follow the prompts to configure:
@@ -193,14 +202,15 @@ Follow the prompts to configure:
 # Edit the configuration file
 vim config/production-config.yml
 
-# Validate changes
-make validate-production-config
+# Validate changes (no validate target built yet — check the YAML by hand or with
+# your usual tool; nothing in this repo validates it for you)
+test -s config/production-config.yml && echo "config file readable and non-empty"
 
 # Apply changes (regenerates templates)
-make setup-production
+./scripts/setup-production-credentials.sh
 
 # Test configuration
-make test-production
+# (no make test-production target exists — use the checks in "Testing Configuration")
 ```
 
 ### Viewing Current Configuration
@@ -244,7 +254,7 @@ validation:
 
 ```bash
 # Test Ansible connection
-make test-production
+# (no make test-production target exists — the checks below are the real ones)
 
 # Test sudo access
 cd ahab
@@ -318,7 +328,7 @@ ansible localhost -m ping -b
 ```bash
 # Regenerate from templates
 cd ahab
-make setup-production
+./scripts/setup-production-credentials.sh
 
 # Verify files were updated
 ls -la ansible.cfg inventory/production
@@ -330,7 +340,7 @@ ls -la ansible.cfg inventory/production
 
 **Solution**:
 1. Check file permissions: `ls -la config/production-config.yml`
-2. Verify YAML syntax: `make validate-production-config`
+2. Verify YAML syntax by hand or with your usual tool (no validate target is built)
 3. Check GUI logs for specific error
 4. Try CLI: `vim config/production-config.yml`
 
@@ -350,7 +360,7 @@ sudo cat /etc/sudoers.d/ahab
 grep admin_user config/production-config.yml
 
 # Regenerate sudoers
-make setup-production
+./scripts/setup-production-credentials.sh
 ```
 
 ### Vault Password Issues
@@ -366,8 +376,7 @@ ls -la .vault_pass
 ansible-vault view inventory/group_vars/all.yml
 
 # Regenerate vault
-make setup-production
-# Choose option 3: Ansible Vault
+./scripts/setup-production-credentials.sh
 ```
 
 ## Links

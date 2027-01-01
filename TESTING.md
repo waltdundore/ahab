@@ -18,6 +18,11 @@ over the code. [`.github/workflows/test.yml`](.github/workflows/test.yml) fires 
 `playbooks/*.yml`, and no local leg runs `--syntax-check` — so green here is a **subset** of the
 workflow, not parity with it. Proof lands in [evidence/](evidence/).
 
+**Secrets-guard blind spots (helpdesk #24429):** `scripts/ci/scan-secrets.sh` excludes
+`*.md` files and scans only the working tree — it never scans git history. A green
+secrets scan is therefore weak evidence, not proof; the known history exposure is
+tracked in helpdesk #24305.
+
 **The milestone pipeline is unfinished by design — read the red correctly.** `make milestone-1` is
 the only built step; `milestone-2`…`milestone-8` exit non-zero via a shared helper ("not built
 yet") — that failure means *the gate does not exist yet*, not *your change broke the gate*.

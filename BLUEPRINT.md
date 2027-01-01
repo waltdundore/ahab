@@ -638,6 +638,9 @@ L3 naming/DNS dundore-dnscontrol — SEPARATE REPO, separate layer, own test loo
               test: dnscontrol preview diff == intent, then push, then dig
 L4 bootstrap  blank slate -> ansible_user/keys/baseline (vagrant gate FIRST)
               test: ansible <host> -m ping + base-role verify
+              NOTE: "baseline" here = user/keys/minimal packages ONLY — ahab
+              ships no host-security-baseline content today (see note below the
+              stack); helpdesk #24071 must be decided against that fact
 L5 platform   docker, traefik, kuma lattice, NFS mount
               test: kuma_expect.sh GREEN
 L6 services   netbox, auth, www, … then content repos (tier 3)
@@ -645,6 +648,14 @@ L6 services   netbox, auth, www, … then content repos (tier 3)
 ```
 You may not build Ln+1 against an Ln that has not passed its own test — this is
 why "everything is down" is felt at L6 when the break was at L2/L3.
+
+> **What L4's "baseline" contains — and doesn't (helpdesk #24071).** Measured
+> 2026-12-17: ahab carries **no** host-security-baseline content — `roles/` is apache,
+> chrony, mysql, php, and there is no fail2ban, SELinux, or sshd-hardening anywhere
+> (the `config-roles/` submodule holds only config.yml). L4's "baseline" therefore
+> means user/keys/minimal packages, not a security baseline; the G-08 unit
+> ("migrate fail2ban+SELinux into the ahab baseline") assumes a capability that must
+> be built before it can receive a migration.
 
 **Change law:** *keep changing, keep testing — a change without its layer test
 executed (evidence filed) is not a change, it is damage.* Vagrant is the L4
@@ -665,7 +676,7 @@ out of this file to [docs/state/PROBED-2026-09.md](docs/state/PROBED-2026-09.md)
 | # | Milestone | Status | Exit gate |
 |---|-----------|--------|-----------|
 | M0 | **Monitoring lattice + ground truth** (CURRENT) | IN PROGRESS | Kill-switch drill: stop sshd on dev → prod kuma RED + pi voter alert; public status page live and ui-ux.md-reviewed (calm at a glance, honest when RED); alert copy reviewed as human-to-human; AUDITED |
-| M1 | ahab control skeleton | SPEC drafted | SPEC accepted; module registry rewritten; **plug-in socket IMPLEMENTED** — probe 2026-09-12 measured **zero implementations estate-wide** (`modules/` and `config-roles/` empty; no `ahab-site.yml` in any repo; `scripts/ahab-compose.sh`, `kuma_expect.sh`, `site.yml`, `ahab.conf` absent; zero `.ahab/` manifests) ⇒ **no site module can plug in anywhere until M1 lands** (D-29); `origin/dev` hygiene |
+| M1 | ahab control skeleton | SPEC drafted | SPEC accepted; module registry rewritten; **plug-in socket IMPLEMENTED** — probe 2026-09-12 measured **zero implementations estate-wide** (`modules/` and `config-roles/` empty; no `ahab-site.yml` in any repo; `scripts/ahab-compose.sh`, `kuma_expect.sh`, `site.yml`, `ahab.conf` absent; zero `.ahab/` manifests) ⇒ **no site module can plug in anywhere until M1 lands** (D-29); `origin/dev` hygiene; **active decision (2026-12-17): helpdesk #24502** — measured duplication table proposes moving shared machinery (docker install, mgmt account, OS baseline, SELinux, Traefik edge) from aitora + dundore-homelab into ahab; the next build-out follows that ticket |
 |  |  |  | commits merged |
 | M2 | Site plug-in wiring | blocked by M0 | submodules replace symlinks; DNS flip pushed from control node; d701 `/etc/hosts` law-compliant |
 | M3 | NetBox inventory SSoT | blocked by M2; deploy target = **dev→prod boxes — hub is orchestrator-only** (operator ruling 2026-09-12, D-50) | seed→netbox switch; `enable: true`; kuma monitor on the netbox endpoint (law 2); AUDITED |

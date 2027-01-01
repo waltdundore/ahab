@@ -79,6 +79,11 @@ make install            # builds a Fedora VM with Docker + Ansible inside
 make status             # confirms the VM is up and what's running in it
 ```
 
+> **Known estate blocker (helpdesk #24293):** on d701 — the estate's main harness
+> host — libvirt's `qemu:///session` is unreachable for the runner, so the rungs 2–3
+> happy path (`make install` / `make status`) is **untestable from that machine**.
+> That is estate config, not a defect in this ladder; track #24293.
+
 `make check-prerequisites` only *checks* — it points at what's missing and then
 hands control back to you; installing those host tools is your one manual step.
 That's by design: the code refuses to pretend it installed something it can't.

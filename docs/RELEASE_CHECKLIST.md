@@ -4,11 +4,15 @@
 
 ## Pre-Push Validation (MANDATORY)
 
-Run this before every push to dev/main:
+Run this before every push to a trunk branch (`dev`/`prod`):
 
 ```bash
-make release-check
+./scripts/pre-release-check.sh    # validator orchestrator; --strict fails on warnings
+make test                         # local CI subset
 ```
+
+(There is no `make release-check` target — verified 2026-12-17: exits 2 via the
+catch-all rule; the script above is the real interface.)
 
 ## Manual Checklist
 
@@ -34,12 +38,12 @@ make release-check
 ## Release Types
 
 ### Dev Branch Push
-- Run: `make release-check`
+- Run: `./scripts/pre-release-check.sh` (plus `make test`)
 - Commit message: Clear, descriptive
 - Tag: Not required
 
 ### Main Branch Push (Production)
-- Run: `make release-check`
+- Run: `./scripts/pre-release-check.sh --strict` (plus `make test`)
 - Run: `make audit` (must pass)
 - Tag: Required (v0.x.x)
 - CHANGELOG: Required
@@ -82,6 +86,6 @@ After pushing:
 ## Contact
 
 If stuck: Open issue with:
-- Output of `make release-check`
+- Output of `./scripts/pre-release-check.sh`
 - Git log: `git log --oneline -5`
 - Error messages

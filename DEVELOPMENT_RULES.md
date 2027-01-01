@@ -167,38 +167,17 @@ make clean && make install && make verify-install
 
 **Timeout Protection for Long-Running Operations**:
 
-All long-running operations (like documentation audits) MUST be wrapped with timeout protection in Makefile targets:
+Any long-running operation added as a Makefile target MUST be wrapped with timeout
+protection (e.g. `perl -e 'alarm N; exec @ARGV' …`, state written to a per-run file,
+exit 142/124 handled with diagnostics). Fails fast beats hangs forever.
 
-```bash
-# ✅ GOOD: Makefile target with timeout
-make audit-docs           # 30s timeout, kills hung processes
-make audit-docs-fix       # 60s timeout for fixes
-make audit-docs-strict    # 30s timeout for CI/CD
-```
-
-**Why timeout protection matters**:
-- Catches hung processes (regex backtracking, file I/O blocks, infinite loops)
-- Provides diagnostic information (`.audit-state` file shows last known state)
-- Fails fast instead of hanging indefinitely
-- Makes operations safe for CI/CD pipelines
-
-**Implementation**:
-- Use `perl -e 'alarm N; exec @ARGV'` for cross-platform timeout (works on macOS and Linux)
-- Write state to `.audit-state` before processing each file
-- Exit code 142 or 124 indicates timeout
-- Display diagnostic information on timeout
-
-**Example from Makefile**:
-```makefile
-audit-docs:
-	@perl -e 'alarm 30; exec @ARGV' ./scripts/audit-documentation.sh || \
-		(if [ $$? -eq 142 ]; then \
-			echo "ERROR: Script hung"; \
-			cat .audit-state; \
-		fi)
-```
-
-**This is dogfooding**: We use `make audit-docs`, not the raw script. If it hangs for us, we fix it before you see it.
+> Reality check 2026-12-17: the `make audit-docs` / `audit-docs-fix` / `audit-docs-strict`
+> targets and the `./scripts/audit-documentation.sh` script this section previously
+> advertised **do not exist** (verified: `make audit-docs` exits 2 via the catch-all rule;
+> no `audit-docs:` recipe in Makefile or Makefile.safety) — helpdesk #24330 logged the same
+> drift. The timeout rule above is the requirement for such a target when it is built;
+> until then it is not dogfooding, it is spec. What exists today for docs gates:
+> `make test-refs` (Makefile/playbook reference check) and `make test` (the local suite).
 
 ---
 
@@ -426,7 +405,8 @@ Small commits with clear messages.
 - Error queue pattern
 
 ### Container-First
-- `make deploy-apache` uses Docker
+- Apache deploys through the shared playbook: `ansible-playbook playbooks/deploy-service.yml -e service=apache`
+  (there is no `make deploy-apache` target — verified 2026-12-17; the make surface is what `make help` prints)
 - Native requires confirmation
 - Targeting Fedora Silverblue
 
@@ -443,7 +423,7 @@ Small commits with clear messages.
 ```bash
 make install              # Create workstation
 make verify-install       # Verify installation
-make deploy-apache        # Deploy Apache (Docker)
+ansible-playbook playbooks/deploy-service.yml -e service=apache   # Deploy Apache (no make target exists)
 make test                 # Run tests
 make clean                # Destroy VM
 make help                 # Show all commands

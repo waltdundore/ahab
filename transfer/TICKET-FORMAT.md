@@ -69,14 +69,32 @@ Triage record 2026-12-04 (PM box): 112 non-closed tickets re-prioritized by titl
 
 ## Filing mechanics (Zammad 7.3 API, from the PM box)
 
-- Token: `~/.config/dundore/zammad_claude_api_token` (claude@dundore.net) can
-  create tickets; `zammad_api_token` (walt@dundore.org) is read-limited.
-- POST `/api/v1/tickets` REQUIRES `group_id: 1` and `customer_id` (else 422).
+### Agent accounts and what each token can do (measured 2026-12-22)
+
+| Zammad user | id | Token file (PM box) | Measured API rights |
+|---|---|---|---|
+| claude@dundore.net | 9 | `~/.config/dundore/zammad_claude_api_token` | create tickets; POST notes (`/api/v1/ticket_articles`); close (state 4); read tickets; `users` list |
+| walt@dundore.org | 3 | `~/.config/dundore/zammad_api_token` | read tickets/users; POST note REJECTED (403 "Not authorized", measured 2026-12-22) |
+| auditor@dundore.net | 11 | (none on PM box) | ticket customer role on audit tickets |
+| helpdesk / pm / builder / gitops-engineer | 7/8/6/10 | (none on PM box) | no API token |
+
+- **Agent role + group required for writes.** The API user must hold the
+  Agent role and belong to a group; owner assignment to a Customer-role user
+  is silently no-oped (measured, ticket #24295). The only group on this
+  instance is `Users` (id 1). POST `/api/v1/tickets` REQUIRES `group_id: 1`
+  and `customer_id` (else 422).
 - States: new=1 open=2 pending reminder=3 closed=4 merged=5 pending close=6.
   The claude token may set 4; state 5 (merged) is rejected — mark duplicates
   with a `[MERGED into <id>]` title and close with state 4.
-- `/articles` endpoints are blocked for both tokens: you cannot read or add
-  notes via API. Correct an existing ticket by PUT `/api/v1/tickets/<id>`
+- **Notes route is `/api/v1/ticket_articles`** (singular, no `s` before
+  `Articles`): POST `{ticket_id, subject, body, internal: true,
+  send_notification: false}` — works with the claude token (measured 2026-12-22,
+  article id 2899 posted and deleted as a probe). GET listing
+  `GET /api/v1/ticket_articles?ticket_id=<id>` returns 403 "Token authorization
+  failed" for BOTH tokens; `GET /api/v1/ticket_articles/<id>` is authorized
+  (404 for a missing id). Read notes via the MCP tool
+  (`/mcp`, `get_ticket`) or `scripts/helpdesk_ticket.sh read`.
+- Correct an existing ticket by PUT `/api/v1/tickets/<id>`
   with `{"text": "..."}` (replaces body) or `{"title": "..."}`.
 - Idempotency: the sanctioned path is `file-tickets.sh` on a host with
   /nas/secrets (`hd() { python3 scripts/helpdesk.py new --marker ... --title ...

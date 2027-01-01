@@ -178,13 +178,14 @@ test: ## Run the local suite: nasa, security standards, integration, refs, unit,
 	@echo "  5. Unit test suite (tests/unit/) — ticket 24317"
 	@echo "  6. Accountability audit (ticket 24329: a gate nobody runs normalizes ignoring red)"
 	@echo "  7. Shellcheck ratchet — new findings fail vs .shellcheck-baseline (debt grandfathered)"
+	@echo "  8. Handler reference integrity (ticket 24344 item 1: notify: refs exact-match handler names)"
 	@echo ""
 	@echo "NOTE: the property suite (tests/property/) is NOT gated here — 3 suites are"
 	@echo "      honest reds pending product/policy decisions (re-verified 2026-12-06 on"
 	@echo "      origin/dev @ 56d2436: 9/12 pass, 3 red; see 'make test-property')."
 	@echo "      Run it on demand: make test-property"
 	@echo ""
-	@if $(MAKE) test-nasa && $(MAKE) test-security-standards && $(MAKE) test-integration-simple && $(MAKE) test-refs && $(MAKE) test-unit && $(MAKE) audit && $(MAKE) test-shellcheck; then \
+	@if $(MAKE) test-nasa && $(MAKE) test-security-standards && $(MAKE) test-integration-simple && $(MAKE) test-refs && $(MAKE) test-unit && $(MAKE) audit && $(MAKE) test-shellcheck && $(MAKE) test-handlers; then \
 		echo ""; \
 		echo "=========================================="; \
 		echo "✅ All Tests Passed"; \
@@ -326,6 +327,12 @@ shellcheck-baseline: ## Regenerate .shellcheck-baseline (ratchet style debt down
 
 test-shellcheck: ## Ratchet check: shellcheck findings may not grow vs .shellcheck-baseline
 	@bash scripts/ci/check-shellcheck-ratchet.sh
+
+test-handlers: ## Exact-string notify:/handler-name integrity gate (ticket 24344 item 1)
+	$(call SHOW_SECTION,Handler Reference Check)
+	@echo "→ Running: python3 scripts/ci/check-handlers.py"
+	@echo "   Purpose: every notify: ref must exact-match a handler name (runtime matching is case-sensitive)"
+	@python3 scripts/ci/check-handlers.py
 
 verify-install: ## Verify a built install: VM running + core components answer (fails loudly)
 	$(call SHOW_SECTION,Verifying Installation)

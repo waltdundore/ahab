@@ -1,0 +1,15 @@
+title = "gitleaks config for ahab"
+
+# Keep gitleaks' built-in rule set active; this file only ADDS an allowlist.
+# Without this, a config that defines no [[rules]] would disable all detection.
+[extend]
+useDefault = true
+
+# group_vars/all/vault.yml.template is a documentation template: every value is
+# a CHANGE_ME_* placeholder or an example PEM block, not a real secret. It is the
+# intended file to be committed, so allowlist the whole path.
+# NOTE: the top-level global allowlist uses the singular [allowlist] table;
+# a plural [[allowlists]] table at top level is ignored by gitleaks 8.21.
+[allowlist]
+description = "vault.yml.template ships placeholder/example secrets only"
+paths = [ '''group_vars/all/vault\.yml\.template''' ]

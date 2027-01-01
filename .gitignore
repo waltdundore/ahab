@@ -154,3 +154,8 @@ roles/chrony/chrony/
 # - These files should be regenerated, not committed
 # - Symlinks (config.yml, inventory) are tracked in git
 # ==============================================================================
+
+# ------------------------------------------------------------------------------
+# clean-publish backup (was committed by accident; untracked)
+# ------------------------------------------------------------------------------
+.clean-publish-backup/

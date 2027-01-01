@@ -6,7 +6,6 @@
 #
 # Usage:
 #   ./scripts/release-module.sh <module-name> [version]
-#   make release-module MODULE=<module-name> VERSION=<version>
 #
 # Exit Codes:
 #   0 - Module released successfully

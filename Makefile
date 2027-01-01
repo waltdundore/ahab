@@ -30,8 +30,8 @@ help: ## Print this list, generated from the comments on the target lines
 # the safety file's first target first, so .DEFAULT_GOAL is `checkpoint`).
 all: help ## Print this list (alias of help; plain 'make' resolves to checkpoint)
 
-# Extract module arguments (everything after 'install' or 'generate-compose')
-MODULES := $(filter-out install generate-compose deploy,$(MAKECMDGOALS))
+# Extract module arguments (everything after 'install' — the only module-aware target)
+MODULES := $(filter-out install,$(MAKECMDGOALS))
 
 # ==============================================================================
 # Setup Commands
@@ -44,13 +44,13 @@ MODULES := $(filter-out install generate-compose deploy,$(MAKECMDGOALS))
 # preserve it). Setup is `make install` / the Learn Ladder (docs/learn/).
 
 check-prerequisites: ## Check that the tools this Makefile shells out to are installed
-	$(call SHOW_SECTION,Checking Ahab Prerequisites)
+	@echo "→ Checking Ahab Prerequisites"
 	@echo "→ Running: ./scripts/check-prerequisites.sh"
 	@echo "   Purpose: Verify all required tools are installed"
 	@./scripts/check-prerequisites.sh
 
 install-prerequisites: ## Install Vagrant, VirtualBox, Ansible, Docker on the control node
-	$(call SHOW_SECTION,Installing Ahab Prerequisites)
+	@echo "→ Installing Ahab Prerequisites"
 	@echo "→ Running: ansible-playbook playbooks/install-prerequisites.yml --ask-become-pass"
 	@echo "   Purpose: Install Vagrant, VirtualBox, Ansible, Docker on the control node"
 	@ansible-playbook playbooks/install-prerequisites.yml --ask-become-pass
@@ -62,7 +62,7 @@ install-prerequisites: ## Install Vagrant, VirtualBox, Ansible, Docker on the co
 #   cp inventory/dev/network-switches.yml.example inventory/dev/network-switches.yml
 
 network-switches: ## Run every network-switch task against the dev inventory
-	$(call SHOW_SECTION,Network Switches - All Tasks)
+	@echo "→ Network Switches - All Tasks"
 	@if [ ! -f inventory/dev/network-switches.yml ]; then \
 		echo "❌ Missing prerequisite: inventory/dev/network-switches.yml"; \
 		echo "   Fix: cp inventory/dev/network-switches.yml.example inventory/dev/network-switches.yml"; \
@@ -72,7 +72,7 @@ network-switches: ## Run every network-switch task against the dev inventory
 	@ansible-playbook -i inventory/dev/network-switches.yml playbooks/network-switches.yml
 
 network-switches-version: ## Show switch firmware versions only
-	$(call SHOW_SECTION,Network Switches - Version Info)
+	@echo "→ Network Switches - Version Info"
 	@if [ ! -f inventory/dev/network-switches.yml ]; then \
 		echo "❌ Missing prerequisite: inventory/dev/network-switches.yml"; \
 		echo "   Fix: cp inventory/dev/network-switches.yml.example inventory/dev/network-switches.yml"; \
@@ -81,7 +81,7 @@ network-switches-version: ## Show switch firmware versions only
 	@ansible-playbook -i inventory/dev/network-switches.yml playbooks/network-switches.yml --tags show_version
 
 network-switches-test: ## Test SSH connectivity to the switches
-	$(call SHOW_SECTION,Network Switches - Connectivity Test)
+	@echo "→ Network Switches - Connectivity Test"
 	@if [ ! -f inventory/dev/network-switches.yml ]; then \
 		echo "❌ Missing prerequisite: inventory/dev/network-switches.yml"; \
 		echo "   Fix: cp inventory/dev/network-switches.yml.example inventory/dev/network-switches.yml"; \
@@ -94,7 +94,7 @@ network-switches-test: ## Test SSH connectivity to the switches
 # ==============================================================================
 
 install: ## Create the workstation VM, and deploy MODULES=<names> when given
-	$(call SHOW_SECTION,Ahab - Install)
+	@echo "→ Ahab - Install"
 	@if [ -n "$(MODULES)" ]; then \
 		for m in $(MODULES); do \
 			if [ ! -f "modules/$$m/module.yml" ]; then \
@@ -134,7 +134,7 @@ install: ## Create the workstation VM, and deploy MODULES=<names> when given
 	@echo "✅ Ready - Access: vagrant ssh"
 
 status: ## Show workstation VM state and running containers
-	$(call SHOW_SECTION,System Status)
+	@echo "→ System Status"
 	@echo "→ Running: vagrant status"
 	@echo "   Purpose: Check workstation VM status"
 	@if vagrant status 2>/dev/null | grep -q "running"; then \
@@ -169,7 +169,7 @@ clean: ## Destroy the workstation VM and remove .vagrant
 # ==============================================================================
 
 test: ## Run the local suite: nasa, security standards, integration, refs, unit, accountability audit
-	$(call SHOW_SECTION,Running Ahab Test Suite)
+	@echo "→ Running Ahab Test Suite"
 	@echo "This runs:"
 	@echo "  1. NASA Power of 10 standards validation"
 	@echo "  2. Security standards validation"
@@ -204,7 +204,7 @@ test: ## Run the local suite: nasa, security standards, integration, refs, unit,
 	fi
 
 test-security: ## Validate security patterns without false positives
-	$(call SHOW_SECTION,Security Pattern Validation)
+	@echo "→ Security Pattern Validation"
 	@echo "→ Running: ./scripts/ci/validate-security-patterns.sh"
 	@echo "   Purpose: Validate security patterns without false positives"
 	@if [ -f "scripts/ci/validate-security-patterns.sh" ]; then \
@@ -215,7 +215,7 @@ test-security: ## Validate security patterns without false positives
 	fi
 
 test-security-standards: ## Validate security and code-quality standards
-	$(call SHOW_SECTION,Validating Security Standards)
+	@echo "→ Validating Security Standards"
 	@echo "→ Running: bash scripts/validate-security-standards.sh"
 	@echo "   Purpose: Validate security and code quality standards"
 	@if [ -f "scripts/validate-security-standards.sh" ]; then \
@@ -226,7 +226,7 @@ test-security-standards: ## Validate security and code-quality standards
 	fi
 
 test-integration-simple: ## Run the simple integration tests (no VM required)
-	$(call SHOW_SECTION,Running Simple Integration Tests)
+	@echo "→ Running Simple Integration Tests"
 	@echo "→ Running: bash tests/integration/test-apache-simple.sh"
 	@echo "   Purpose: Run simple integration tests"
 	@if [ -f "tests/integration/test-apache-simple.sh" ]; then \
@@ -237,7 +237,7 @@ test-integration-simple: ## Run the simple integration tests (no VM required)
 	fi
 
 test-unit: ## Run the unit test suite (tests/unit/) — ticket 24317
-	$(call SHOW_SECTION,Running Unit Test Suite)
+	@echo "→ Running Unit Test Suite"
 	@echo "→ Running: tests/unit/test-*.sh"
 	@echo "   Purpose: Unit tests for the dependency-audit tooling + script-usage policy"
 	@fail=0; \
@@ -252,7 +252,7 @@ test-unit: ## Run the unit test suite (tests/unit/) — ticket 24317
 	fi
 
 test-property: ## Run the property test suite (tests/property/) — ticket 24312
-	$(call SHOW_SECTION,Running Property Test Suite)
+	@echo "→ Running Property Test Suite"
 	@echo "→ Running: tests/property/test-*.sh"
 	@echo "   Purpose: Property tests for ci-cd-enforcement + dependency-minimization"
 	@echo "   NOTE: 3 suites are honest reds pending a product/policy decision (not regressions)."
@@ -274,7 +274,7 @@ test-property: ## Run the property test suite (tests/property/) — ticket 24312
 	fi
 
 test-os-journey: ## Run the OS install-journey integration test (VM-based; needs a running VM)
-	$(call SHOW_SECTION,Running OS Install Journey Test)
+	@echo "→ Running OS Install Journey Test"
 	@echo "→ Running: bash tests/integration/test-os-install-journey.sh"
 	@echo "   Purpose: Verify the complete install journey across Fedora/Debian/Ubuntu"
 	@if ! vagrant status 2>/dev/null | grep -q "running"; then \
@@ -284,7 +284,7 @@ test-os-journey: ## Run the OS install-journey integration test (VM-based; needs
 	@echo "✅ OS install journey test passed"
 
 test-apache-docker: ## Run the apache+docker integration test (VM-based; needs a running VM)
-	$(call SHOW_SECTION,Running Apache+Docker Integration Test)
+	@echo "→ Running Apache+Docker Integration Test"
 	@echo "→ Running: bash tests/integration/test-apache-docker.sh"
 	@echo "   Purpose: Verify apache serves a containerized app in the VM"
 	@if ! vagrant status 2>/dev/null | grep -q "running"; then \
@@ -294,7 +294,7 @@ test-apache-docker: ## Run the apache+docker integration test (VM-based; needs a
 	@echo "✅ Apache+docker integration test passed"
 
 test-os-versions: ## Run the OS-versions integration test (VM-based; needs a running VM)
-	$(call SHOW_SECTION,Running OS Versions Integration Test)
+	@echo "→ Running OS Versions Integration Test"
 	@echo "→ Running: bash tests/integration/test-os-versions.sh"
 	@echo "   Purpose: Verify OS version detection across the supported families"
 	@if ! vagrant status 2>/dev/null | grep -q "running"; then \
@@ -304,7 +304,7 @@ test-os-versions: ## Run the OS-versions integration test (VM-based; needs a run
 	@echo "✅ OS versions integration test passed"
 
 test-e2e: ## Run the e2e test suite (VM-based; needs a running VM) — ticket 24330
-	$(call SHOW_SECTION,Running E2E Test Suite)
+	@echo "→ Running E2E Test Suite"
 	@echo "→ Running: tests/e2e/test-*.sh"
 	@echo "   Purpose: End-to-end workstation + apache e2e tests inside the VM"
 	@if ! vagrant status 2>/dev/null | grep -q "running"; then \
@@ -328,7 +328,7 @@ test-shellcheck: ## Ratchet check: shellcheck findings may not grow vs .shellche
 	@bash scripts/ci/check-shellcheck-ratchet.sh
 
 verify-install: ## Verify a built install: VM running + core components answer (fails loudly)
-	$(call SHOW_SECTION,Verifying Installation)
+	@echo "→ Verifying Installation"
 	@if ! vagrant status 2>/dev/null | grep -q "running"; then \
 		echo "❌ VM not running - run: make install first"; exit 1; \
 	fi
@@ -336,7 +336,7 @@ verify-install: ## Verify a built install: VM running + core components answer (
 	@echo "✅ verify-install: core checks passed"
 
 test-refs: ## Fail if the Makefile or playbooks point at missing files or targets
-	$(call SHOW_SECTION,Reference Integrity Check)
+	@echo "→ Reference Integrity Check"
 	@echo "→ Running: bash scripts/ci/check-file-refs.sh"
 	@echo "   Purpose: Fail if the Makefile or playbooks reference missing files or make targets"
 	@if [ -f "scripts/ci/check-file-refs.sh" ]; then \
@@ -347,7 +347,7 @@ test-refs: ## Fail if the Makefile or playbooks point at missing files or target
 	fi
 
 ctx-audit:
-	$(call SHOW_SECTION,Context Consumption Audit)
+	@echo "→ Context Consumption Audit"
 	@echo "→ Running: node scripts/ctx-audit.mjs summary --sessions 10"
 	@echo "   Purpose: Report where recent pi session context is being spent"
 	@if [ -f "scripts/ctx-audit.mjs" ]; then \
@@ -358,7 +358,7 @@ ctx-audit:
 	fi
 
 ctx-audit-check:
-	$(call SHOW_SECTION,Context Budget Check)
+	@echo "→ Context Budget Check"
 	@echo "→ Running: node scripts/ctx-audit.mjs summary --sessions 10 --fail-over 150000"
 	@echo "   Purpose: Fail if any recent session peaks above 150k context tokens"
 	@if [ -f "scripts/ctx-audit.mjs" ]; then \
@@ -369,7 +369,7 @@ ctx-audit-check:
 	fi
 
 test-nasa: ## Validate code against the NASA Power of 10 standards
-	$(call SHOW_SECTION,Validating NASA Power of 10 Standards)
+	@echo "→ Validating NASA Power of 10 Standards"
 	@echo "→ Running: bash scripts/validate-nasa-standards.sh"
 	@echo "   Purpose: Validate code compliance with NASA safety-critical standards"
 	@if [ -f "scripts/validate-nasa-standards.sh" ]; then \
@@ -381,7 +381,7 @@ test-nasa: ## Validate code against the NASA Power of 10 standards
 	fi
 
 test-workstation: ## Run the in-VM suite from the host (needs a running VM)
-	$(call SHOW_SECTION,Testing Workstation VM Environment)
+	@echo "→ Testing Workstation VM Environment"
 	@echo "→ Running: vagrant ssh -c 'cd /home/vagrant/ahab && make test-on-workstation'"
 	@echo "   Purpose: Validate workstation environment before physical deployment"
 	@if ! vagrant status 2>/dev/null | grep -q "running"; then \
@@ -392,7 +392,7 @@ test-workstation: ## Run the in-VM suite from the host (needs a running VM)
 	@echo "✅ Workstation validation complete"
 
 test-on-workstation: ## Run the suite inside the workstation VM
-	$(call SHOW_SECTION,Running Tests ON Workstation VM)
+	@echo "→ Running Tests ON Workstation VM"
 	@echo "This validates the actual deployment environment:"
 	@echo "  1. Fedora 43 environment validation"
 	@echo "  2. Docker functionality testing"
@@ -417,7 +417,7 @@ test-on-workstation: ## Run the suite inside the workstation VM
 # ==============================================================================
 
 milestone-1: ## Verify the workstation installation (pipeline step 1)
-	$(call SHOW_SECTION,Milestone 1 - Workstation Installation Verification)
+	@echo "→ Milestone 1 - Workstation Installation Verification"
 	@echo "→ Running: ./scripts/milestone-1-verify-workstation.sh"
 	@echo "   Purpose: Verify workstation is properly installed and configured"
 	@./scripts/milestone-1-verify-workstation.sh
@@ -426,41 +426,41 @@ milestone-1: ## Verify the workstation installation (pipeline step 1)
 # but are not yet implemented. They fail LOUDLY via a shared helper instead of
 # pointing at scripts that do not exist (D-39: no fabricated success).
 milestone-2: ## Step 2: define the target server (not built yet; exits non-zero)
-	$(call SHOW_SECTION,Milestone 2 - Target Server Definition)
+	@echo "→ Milestone 2 - Target Server Definition"
 	@./scripts/lib/milestone-not-implemented.sh 2 "Target Server Definition"
 
 milestone-3: ## Step 3: verify connectivity (not built yet; exits non-zero)
-	$(call SHOW_SECTION,Milestone 3 - Connectivity Verification)
+	@echo "→ Milestone 3 - Connectivity Verification"
 	@./scripts/lib/milestone-not-implemented.sh 3 "Connectivity Verification"
 
 milestone-4: ## Step 4: deploy to a Vagrant test host (not built yet; exits non-zero)
-	$(call SHOW_SECTION,Milestone 4 - Vagrant Test Deployment)
+	@echo "→ Milestone 4 - Vagrant Test Deployment"
 	@./scripts/lib/milestone-not-implemented.sh 4 "Vagrant Test Deployment"
 
 milestone-5: ## Step 5: verify the playbooks (not built yet; exits non-zero)
-	$(call SHOW_SECTION,Milestone 5 - Playbook Verification)
+	@echo "→ Milestone 5 - Playbook Verification"
 	@./scripts/lib/milestone-not-implemented.sh 5 "Playbook Verification"
 
 milestone-6: ## Step 6: deploy to a real server (not built yet; exits non-zero)
-	$(call SHOW_SECTION,Milestone 6 - Real Server Deployment)
+	@echo "→ Milestone 6 - Real Server Deployment"
 	@./scripts/lib/milestone-not-implemented.sh 6 "Real Server Deployment"
 
 milestone-7: ## Step 7: verify the final system (not built yet; exits non-zero)
-	$(call SHOW_SECTION,Milestone 7 - Final System Verification)
+	@echo "→ Milestone 7 - Final System Verification"
 	@./scripts/lib/milestone-not-implemented.sh 7 "Final System Verification"
 
 milestone-8: ## Step 8: declare production readiness (not built yet; exits non-zero)
-	$(call SHOW_SECTION,Milestone 8 - Production Readiness)
+	@echo "→ Milestone 8 - Production Readiness"
 	@./scripts/lib/milestone-not-implemented.sh 8 "Production Readiness"
 
 milestone-status: ## Show progress through the 8 deployment steps
-	$(call SHOW_SECTION,Milestone Progress Status)
+	@echo "→ Milestone Progress Status"
 	@echo "→ Running: ./scripts/milestone-status.sh"
 	@echo "   Purpose: Show current progress through deployment pipeline"
 	@./scripts/milestone-status.sh
 
 milestone-reset: ## Reset milestone progress (not built yet; exits non-zero)
-	$(call SHOW_SECTION,Reset Milestone Progress)
+	@echo "→ Reset Milestone Progress"
 	@./scripts/lib/milestone-not-implemented.sh reset "Reset Milestone Progress"
 
 # ==============================================================================
@@ -468,14 +468,14 @@ milestone-reset: ## Reset milestone progress (not built yet; exits non-zero)
 # ==============================================================================
 
 audit: ## Run the accountability and empathy audit over the code
-	$(call SHOW_SECTION,Running Accountability Audit)
+	@echo "→ Running Accountability Audit"
 	@echo "→ Running: bash scripts/audit-accountability.sh"
 	@echo "   Purpose: Audit code for accountability and empathy standards"
 	@bash scripts/audit-accountability.sh
 
 .PHONY: audit-deps
 audit-deps:
-	$(call SHOW_SECTION,Running Dependency Minimization Audit)
+	@echo "→ Running Dependency Minimization Audit"
 	@echo "→ Running: bash scripts/audit-dependencies.sh"
 	@echo "   Purpose: Verify the Make-only, minimal-dependencies principle (NASA Rule 4)"
 	@bash scripts/audit-dependencies.sh

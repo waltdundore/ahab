@@ -1,0 +1,11 @@
+== DONE WHEN checks ==
+-- check 1 (PR exists) --
+run after push
+-- check 2 (Makefile filter) --
+PASS: filter-out line gone
+-- SHOW_SECTION gone --
+0
+-- scripts syntax --
+PASS
+-- make dry --
+make help rc=0 PASS

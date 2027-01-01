@@ -6,7 +6,6 @@
 #
 # Usage:
 #   ./scripts/create-module.sh <module-name>
-#   make create-module MODULE=<module-name>
 #
 # Exit Codes:
 #   0 - Module created successfully

@@ -87,6 +87,9 @@ If you want modules (real services) inside that VM too, the valid form is
 `make install MODULES=<name>` — the `MODULES=` part matters. Bare
 `make install <name>` is not the interface and will exit non-zero; that's the
 Makefile protecting you from a command that only *looks* like it worked.
+Note: no module is built yet — `modules/` is an uninitialized submodule and
+every `MODULE_REGISTRY.yml` entry is `status: planned`, so any `MODULES=<name>`
+run today stops at the "Unknown module" check.
 
 ### When a tool step fails (every failure has a next action)
 
